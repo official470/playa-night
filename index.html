@@ -2045,6 +2045,7 @@ $('#jumpBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); holdUp=tru
 
 function updatePlayer(dt,t,clock){
   if(sleepS){ updateSleep(dt,t); return; }
+  if(CP.pp){ cpPPPlayer(dt,t); return; }
   if(pState.art){ updateArtRide(dt,t); return; }
   if(pState.veh){ updateVehicle(dt,t); return; }
   if(pState.ride){ updateRide(dt,t); return; }
@@ -7032,8 +7033,8 @@ const SH_TR={
   green:{name:'그린 룸 그루브',bpm:124,root:34,kick:K4,hat:OFF,oh:OFF,clap:CL,bass:'0.0..0.0..c.0.7.',bt:'pluck',prog:[[0,'min7'],[5,'min7'],[3,'maj7'],[-2,'dom7']],chord:'x..x..x.......x.',ct:'stab'} };
 // the camera may sit behind a wall (the walls only show from inside) but never above the ceiling or among the ivy
 function shCam(){ const r=SHG.room; if(r==='out') return; const R=SH_R[r], c=camera.position, top=r[0]==='i'||r==='w5'||r[0]==='c'?R.h-.3:r==='green'?3.05:r==='lift'?R.h-.35:r==='gal'?4.1:R.h-2.2; if(c.y>top) c.y=top; if(c.y<pState.y+.6) c.y=pState.y+.6; }
-function shRoomAt(x,z){ for(const k of ['gal','lift','hall','green','i1','i2','i3','i4','i5','i6','w5','ist','cp','cp1','cp2','cp3']){ const R=SH_R[k]; if(Math.abs(x-R.cx)<R.w/2+4&&Math.abs(z-R.cz)<R.d/2+4) return k; } return 'out'; }
-function clampShanghai(){ const r=shRoomAt(pState.x,pState.z);
+function shRoomAt(x,z){ const c=cpRegion(x,z); if(c) return c; for(const k of ['gal','lift','hall','green','i1','i2','i3','i4','i5','i6','w5','ist']){ const R=SH_R[k]; if(Math.abs(x-R.cx)<R.w/2+4&&Math.abs(z-R.cz)<R.d/2+4) return k; } return 'out'; }
+function clampShanghai(){ const r=shRoomAt(pState.x,pState.z); if(r==='cp'||(r==='cp1'||r==='cp2'||r==='cp3')){ cpClamp(); return; }
   if(r==='out'){ const R=SH_R.out; pState.x=clamp(pState.x,R.x0,R.x1); pState.z=clamp(pState.z,R.z0,R.z1); return; }
   const R=SH_R[r]; pState.x=clamp(pState.x,R.cx-R.w/2+.45,R.cx+R.w/2-.45); pState.z=clamp(pState.z,R.cz-R.d/2+.45,R.cz+R.d/2-.45);
   if(r==='hall'){ const S=shStair(), lx=pState.x-R.cx, lz=pState.z-R.cz;
@@ -7534,9 +7535,10 @@ function insUpTick(t,dt){ if(MAP!=='shanghai') return; const r=SHG.room; if(!r||
 function insTurn(P,to,dt){ const r=P.root.rotation; let d=to-r.y; d=Math.atan2(Math.sin(d),Math.cos(d)); r.y+=d*Math.min(1,dt*6); }
 // only the room you are in is drawn and lit: other floors' groups and every Shanghai light outside your room are switched off
 function insVis(){ const r=MAP==='shanghai'?SHG.room:'-'; if(r===INSG.vr) return; INSG.vr=r;
-  for(const k in INSG.g){ const key=/^\d$/.test(k)?'i'+k:k; INSG.g[k].visible=key===r; }
+  const cpk=k=>k==='cp'||k==='cp1'||k==='cp2'||k==='cp3'; // C·PARK is one open floor: all of it shows together
+  for(const k in INSG.g){ const key=/^\d$/.test(k)?'i'+k:k; INSG.g[k].visible=key===r||(cpk(key)&&cpk(r)); }
   if(!INSG.shL){ INSG.shL=[]; const v=new THREE.Vector3(); scene.traverse(o=>{ if(!o.isPointLight&&!o.isSpotLight) return; o.getWorldPosition(v); if(v.z>-1500) return; let top=o; while(top.parent&&top.parent!==scene) top=top.parent; if((player&&top===player.root)||ALLP.some(P=>P.root===top)) return; let a=o.parent, inG=false; while(a){ if(Object.values(INSG.g).includes(a)){ inG=true; break; } a=a.parent; } if(!inG) INSG.shL.push({L:o,room:shRoomAt(v.x,v.z)}); }); }
-  for(const o of INSG.shL) o.L.visible=o.room===r; }
+  for(const o of INSG.shL) o.L.visible=o.room===r||(cpk(o.room)&&cpk(r)); }
 const INS_LINES={stage:['모자가 고민하고 있어요…','이 아이는… 용기가 있군!','다 같이 박수!'],potion:['시계 방향으로 세 번만 저어요','한 방울이면 충분해요','연기 색이 바뀌었어요!'],platform:['열차가 곧 떠나요!','벽을 향해 그대로 달려요!','트렁크 잊지 마세요'],
   duel:['엑스펠리아르무스!','프로테고!','결투 시작!'],library:['쉿, 금서 구역이에요','이 책이 답을 알고 있어요','책이 날아다녀요!'],owlery:['편지가 왔어요!','부엉이가 길을 알아요','답장은 내일 와요']};
 function insTick2(t,dt){ if(MAP!=='shanghai') return; const r=SHG.room;
@@ -7958,11 +7960,11 @@ function shTick(t,dt){ const inS=MAP==='shanghai'; document.body.classList.toggl
    Three places open off it, each its own room: 白雪 BAISUE (red and purple bar, sticker walls, a pallet DJ booth, a dog),
    黑白 BLACK & WHITE (racing game on the projector, a small exhibition, music to listen to) and
    CEDAR LAND (green walls, gold foil ceiling, ping-pong tables you can really play against an NPC, a DJ beside them). Free entry. */
-const CP={arm:true,X:SHX-196,Z:SHZ+1.5,g:{},dog:null,rally:null,scr:null,foil:[],lt:{},zones:{},ball:null};
-Object.assign(SH_R,{ cp:{cx:SHX+5300,cz:SHZ,w:56,d:12,h:4.4}, cp1:{cx:SHX+5400,cz:SHZ,w:26,d:20,h:5}, cp2:{cx:SHX+5500,cz:SHZ,w:28,d:20,h:6}, cp3:{cx:SHX+5600,cz:SHZ,w:28,d:22,h:4.6} });
-const CP_V={ cp1:{n:'白雪 BAISUE',sub:'레드·보라 조명 바 · 강아지',col:'#ff3d8a',dx:-12},
-  cp2:{n:'黑白 BLACK & WHITE',sub:'게임 · 전시 · 음악 감상',col:'#e8e8e8',dx:4},
-  cp3:{n:'CEDAR LAND',sub:'탁구장 · DJ',col:'#7aff4a',dx:18} };
+const CP={arm:true,X:SHX-58,Z:SHZ+1.5,g:{},dog:null,rally:null,scr:null,foil:[],lt:{},zones:{},ball:null};
+Object.assign(SH_R,{ cp:{cx:SHX+5300,cz:SHZ,w:92,d:12,h:4.4}, cp1:{cx:SHX+5268,cz:SHZ+16,w:26,d:20,h:5}, cp2:{cx:SHX+5297,cz:SHZ+16,w:28,d:20,h:6}, cp3:{cx:SHX+5327,cz:SHZ+17,w:28,d:22,h:4.6} });
+const CP_V={ cp1:{n:'白雪 BAISUE',sub:'레드·보라 조명 바 · 강아지',col:'#ff3d8a',dx:-32,ic:'🐶'},
+  cp2:{n:'黑白 BLACK & WHITE',sub:'게임 · 전시 · 음악 감상',col:'#e8e8e8',dx:-3,ic:'🎮'},
+  cp3:{n:'CEDAR LAND',sub:'탁구장 · DJ',col:'#7aff4a',dx:27,ic:'🏓'} };
 const CP_TR={
   cp1:{name:'白雪 레드 그루브',bpm:122,root:33,kick:K4,hat:OFF,clap:CL,bass:'0..0.0..0..0.0..',bt:'pluck',prog:[[0,'min7'],[5,'min7'],[3,'maj7'],[-2,'dom7']],chord:'x..x..x.......x.',ct:'stab'},
   cp2:{name:'흑백 리스닝',bpm:100,root:33,kick:'x.......x.......',hat:'..x...x...x...x.',bass:'0.......0.......',bt:'sub',prog:[[0,'min7'],[3,'maj7'],[5,'min7'],[-2,'maj7']],chord:'x...............',ct:'pad'},
@@ -7970,7 +7972,7 @@ const CP_TR={
 function cpGo(k,msg){ CP.arm=false; const R=SH_R[k]; SHG.st=false;
   if(k==='gate'){ shGo('out',CP.X,CP.Z-6,0,'C·PARK 입구예요. 계단을 내려가면 지하 음악 공원이에요'); return; }
   if(k==='cp') shGo('cp',R.cx-R.w/2+3,R.cz,Math.PI/2,msg||'C·PARK 지하 통로');
-  else shGo(k,R.cx,R.cz-R.d/2+3.4,0,msg||(CP_V[k].n+' · '+CP_V[k].sub)); }
+  else shGo(k,R.cx,R.cz-R.d/2+5.6,0,msg||(CP_V[k].n+' · '+CP_V[k].sub)); }
 function bwLook(){ const c=()=>pick(['#0c0c0e','#f2f2f0','#7a7a7a','#1a1a1c','#d8d8d4']);
   return {top:pick(['tee','long','hoodie']),topColor:c(),outer:Math.random()<.35?'jacket':'none',outerColor:c(),bottom:pick(['cargo','jeans']),bottomColor:c(),shoes:'sneakers',shoeColor:c(),hairColor:'#141414',head:Math.random()<.25?'beanie':'none',headColor:c(),extra:'none'}; }
 // a wall covered in stickers, photos and doodles (the 白雪 walls)
@@ -7995,7 +7997,55 @@ function cpDog(g){ const d=new THREE.Group(), fur=M('#d8a868'), wht=M('#f4efe6')
   const legs=[[-.1,.2],[.1,.2],[-.1,-.2],[.1,-.2]].map(([x,z])=>B(.08,.22,.08,fur,x,.11,z,d));
   const tl=new THREE.Group(); tl.position.set(0,.42,-.34); d.add(tl); mesh(G.sph,fur,0,.07,-.03,.05,.11,.05,tl); tl.rotation.x=-.6;
   g.add(d); return {g:d,head:h,tail:tl,legs,x:-3,z:-2,tx:-3,tz:-2,wait:1,happy:0}; }
-function buildCPark(){ const mine=[];
+// floors: terrazzo for the passage, dark planks for 白雪, a checkerboard for 黑白, a green sports floor for CEDAR LAND
+function cpFloorTex(kind,rx,ry){ const t=shTex(512,512,(x,w,h)=>{
+  if(kind==='terrazzo'){ x.fillStyle='#2c2824'; x.fillRect(0,0,w,h); for(let i=0;i<1400;i++){ x.fillStyle=pick(['#4a443c','#6a6258','#1a1714','#8a7a68','#3a3a40','#a89a88','#5a3a2a']); const s=1.5+Math.random()*5; x.beginPath(); x.ellipse(Math.random()*w,Math.random()*h,s,s*(.5+Math.random()*.5),Math.random()*3,0,7); x.fill(); }
+    x.strokeStyle='rgba(10,8,6,.8)'; x.lineWidth=3; for(let i=0;i<=4;i++){ x.beginPath(); x.moveTo(i*128,0); x.lineTo(i*128,h); x.moveTo(0,i*128); x.lineTo(w,i*128); x.stroke(); } }
+  else if(kind==='wood'){ for(let r=0;r<8;r++){ let px=-Math.random()*200; while(px<w){ const pw=160+Math.random()*180; x.fillStyle=`hsl(${18+Math.random()*8},${38+Math.random()*12}%,${13+Math.random()*7}%)`; x.fillRect(px,r*64,pw,64); x.strokeStyle='rgba(0,0,0,.25)'; x.lineWidth=1; for(let k=0;k<5;k++){ x.beginPath(); x.moveTo(px,r*64+8+k*11+Math.random()*4); x.bezierCurveTo(px+pw*.3,r*64+Math.random()*64,px+pw*.6,r*64+Math.random()*64,px+pw,r*64+8+k*11); x.stroke(); } x.fillStyle='#0a0604'; x.fillRect(px,r*64,2,64); px+=pw; } x.fillStyle='#0a0604'; x.fillRect(0,r*64,w,2); } }
+  else if(kind==='check'){ for(let i=0;i<8;i++) for(let j=0;j<8;j++){ x.fillStyle=(i+j)%2?'#1c1c1e':'#a8a8a4'; x.fillRect(i*64,j*64,64,64); } x.fillStyle='rgba(255,255,255,.05)'; x.fillRect(0,0,w,h/2); }
+  else { x.fillStyle='#2e7444'; x.fillRect(0,0,w,h); for(let i=0;i<2600;i++){ x.fillStyle=pick(['#3a8a52','#256238','#43995c','#1f5530']); x.fillRect(Math.random()*w,Math.random()*h,2,2); } } });
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx||1,ry||1); return t; }
+// a soft pool of coloured light on the floor (no real light needed)
+function cpPool(g,col,x,z,w,d,op){ const t=shTex(128,128,(c,W,H)=>{ const gr=c.createRadialGradient(W/2,H/2,0,W/2,H/2,W/2); gr.addColorStop(0,col); gr.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=gr; c.fillRect(0,0,W,H); });
+  const p=shPlane(g,new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:op||.55,blending:THREE.AdditiveBlending,depthWrite:false}),w,d,x,.03,z,0); p.rotation.x=-Math.PI/2; return p; }
+// a bay has no front wall: it opens onto the passage; where the bay is taller, a dark strip closes the gap above the opening
+function cpOpen(g,R){ g.remove(g.children[2]); const P=SH_R.cp; if(R.h>P.h) shPlane(g,M('#141416'),R.w,R.h-P.h,0,P.h+(R.h-P.h)/2,-R.d/2,0); }
+function cpPaddle(col,g){ const p=new THREE.Group(); g.add(p); const d=mesh(G.cyl,M(col),0,0,0,.15,.025,.15,p); d.rotation.z=Math.PI/2; B(.03,.14,.03,M('#c89a5a'),0,-.2,0,p); return p; }
+function cpBooth(){ const BX=CP.X-7, BZ=CP.Z+1.2, G0=new THREE.Group(); G0.position.set(BX,0,BZ); scene.add(G0); CP.bth={x:BX,z:BZ,g:G0,on:0,cd:0,paid:0};
+  const camo=shTex(512,512,(x,w,h)=>{ x.fillStyle='#c8503a'; x.fillRect(0,0,w,h); for(let i=0;i<90;i++){ x.fillStyle=pick(['#6a2a1e','#e8c8a8','#2a3a22','#a83a2a','#8a5a3a','#3a2a1a']); x.beginPath(); const cx=Math.random()*w, cy=Math.random()*h; x.moveTo(cx,cy); for(let k=0;k<7;k++) x.lineTo(cx+(Math.random()-.5)*120,cy+(Math.random()-.5)*90); x.closePath(); x.fill(); } });
+  const cm=new THREE.MeshLambertMaterial({map:camo});
+  B(4.4,.1,3.6,M('#e8e8e4'),0,.05,0,G0); B(4.5,.04,3.7,M('#ff8a2a',{glow:1.6}),0,.11,0,G0); cpPool(G0,'#ff7a1a',0,-1.6,5,3,.6);
+  B(2.9,3.4,.2,cm,0,2.02,1.1,G0); [-1,1].forEach(sd=>B(.32,3.4,2.4,cm,sd*1.29,2.02,0,G0)); B(3.1,.5,2.6,cm,0,3.9,0,G0); // open at the front: you see whoever is dancing inside B(2.7,.12,2.2,M('#141414'),0,4.2,0,G0);
+  [-1,1].forEach(sd=>{ const e=mesh(G.cyl,cm,sd*1.62,2.6,.1,.62,.3,.62,G0); e.rotation.z=Math.PI/2; mesh(G.cyl,M('#e04a2a'),sd*1.79,2.6,.1,.5,.06,.5,G0).rotation.z=Math.PI/2;
+    B(.36,2.6,.5,M('#1a1a1a'),sd*1.55,1.6,.6,G0); B(.06,2.4,.06,M('#1aff4a',{glow:.8}),sd*1.34,2.1,-1.23,G0); });
+  // the glass front with the lit inside (checker floor, white light) seen through it
+  [-1,1].forEach(sd=>B(.1,3,.1,M('#141414'),sd*1.1,1.95,-1.18,G0)); B(2.3,.1,.1,M('#141414'),0,3.4,-1.18,G0); B(2.3,.1,.1,M('#141414'),0,.5,-1.18,G0);
+  shPlane(G0,new THREE.MeshBasicMaterial({map:shTex(256,320,(x,w,h)=>{ const g=x.createLinearGradient(0,0,0,h); g.addColorStop(0,'#fff8e8'); g.addColorStop(.6,'#f4d8b0'); g.addColorStop(1,'#c8a070'); x.fillStyle=g; x.fillRect(0,0,w,h);
+    for(let i=0;i<6;i++) for(let j=0;j<3;j++){ x.fillStyle=(i+j)%2?'#3a6a4a':'#e89a6a'; x.beginPath(); const y0=h*.72+j*h*.093, y1=y0+h*.093, s0=.3+j*.12, s1=s0+.12; x.moveTo(w/2+(i-3)*w/6*s0*2.2,y0); x.lineTo(w/2+(i-2)*w/6*s0*2.2,y0); x.lineTo(w/2+(i-2)*w/6*s1*2.2,y1); x.lineTo(w/2+(i-3)*w/6*s1*2.2,y1); x.fill(); }
+    x.fillStyle='rgba(255,255,255,.55)'; x.fillRect(w*.12,h*.06,w*.76,h*.1); x.strokeStyle='rgba(255,255,255,.35)'; x.lineWidth=4; x.strokeRect(12,h*.24,w-24,h*.72); x.fillStyle='rgba(255,60,60,.5)'; x.font='900 34px sans-serif'; x.textAlign='center'; x.fillText('DANCE',w/2,h*.48); })}),2.26,3.2,0,1.95,.99,Math.PI);
+  shPlane(G0,new THREE.MeshBasicMaterial({color:0xfff4e0,transparent:true,opacity:.12,depthWrite:false}),2.1,2.8,0,1.95,-1.22,Math.PI); { const fl=shPlane(G0,M('#e89a6a'),2.26,2.2,0,.13,0,0); fl.rotation.x=-Math.PI/2; } { const lt=new THREE.Mesh(G.plane,M('#ffffff',{glow:2})); lt.scale.set(2,.3,1); lt.position.set(0,3.55,0); lt.rotation.x=Math.PI/2; G0.add(lt); }
+  CP.bthGlass=shPlane(G0,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}),2.1,2.8,0,1.95,-1.25,Math.PI);
+  // the round green logo on top and the yellow-green 出界跳舞机 box sign on the left
+  const logo=shTex(256,256,(x,w,h)=>{ x.clearRect(0,0,w,h); x.shadowColor='#3dff6a'; x.shadowBlur=16; x.fillStyle='#1a8a3a'; x.beginPath(); x.arc(w/2,h/2,112,0,7); x.fill(); x.lineWidth=10; x.strokeStyle='#e8ffe8'; x.stroke(); x.shadowBlur=0;
+    x.fillStyle='#f4fff4'; x.beginPath(); x.ellipse(w/2,h*.4,62,30,0,Math.PI,0); x.fill(); x.fillRect(w/2-62,h*.4-2,124,10); x.beginPath(); x.ellipse(w/2,h*.62,34,26,0,0,7); x.fill(); x.fillStyle='#1a8a3a'; x.fillRect(w/2-36,h*.55,72,7); });
+  shPlane(G0,new THREE.MeshBasicMaterial({map:logo,transparent:true}),1.6,1.6,0,5.1,-.4,Math.PI);
+  shPlane(G0,insWord([['DANCE BOOTH','900 120px "Arial Black",sans-serif','#e8ffe8',.5,24]],{w:1024,h:180}),2.6,.46,0,4.1,-1.32,Math.PI);
+  B(1.7,1,.16,M('#d8ff3a',{glow:1.2}),2.2,4.3,-1.2,G0); shPlane(G0,insWord([['出界','900 110px sans-serif','#c81a1a',.32,0],['跳舞机','900 110px sans-serif','#c81a1a',.78,0]],{w:512,h:300,bg:'#d8ff3a'}),1.56,.9,2.2,4.3,-1.29,Math.PI);
+  const pl=new THREE.PointLight(0xff9a4a,1,9); pl.position.set(0,1.6,-2.4); G0.add(pl); CP.bthLight=pl;
+  floatLabel('出界跳舞机 댄스 부스','들어가서 춤추면 영상이 찍혀요','#d8ff3a',0,6.5,0,G0).scale.set(6,1.5,1);
+  for(let i=0;i<(LOW?3:6);i++) addNPC(avantLook(),{x:BX+rand(-3,3),z:BZ-rand(3,5)},Math.PI*0+rand(-.6,.6),'talk',{talk:true});
+  INTER.push({pos:()=>MAP==='shanghai'&&inGame&&SHG.room==='out'?{x:BX,z:BZ-1.9}:FARV,r:2.2,prio:3,get label(){ return CP.bth.on>0?'댄스 부스에서 나오기':'出界 댄스 부스 들어가기 💃'; },act:cpBoothGo});
+  updaters.push(cpBoothTick); }
+function cpBoothGo(){ const T=CP.bth; if(T.on>0){ cpBoothEnd(false); return; }
+  pState.x=T.x; pState.z=T.z-.3; pState.vy=0; pState.face=Math.PI; yaw=Math.PI; pitch=.18; T.cam=camDist; camDist=4.2; T.on=12; danceOn=true; renderDanceChips();
+  toast('부스 안이에요! 12초 동안 춤을 추면 영상이 찍혀요. 숫자 키로 춤을 바꿔요'); }
+function cpBoothEnd(done){ const T=CP.bth; T.on=0; danceOn=false; renderDanceChips(); if(T.cam) camDist=T.cam; pState.x=T.x; pState.z=T.z-2.6; pState.y=0; CP.bthGlass.material.opacity=0;
+  if(done){ const now=Date.now(); if(now-T.paid>5*60e3){ T.paid=now; addCoins(5); toast('촬영 완료! 춤 영상이 찍혔어요 +5코인'); } else toast('촬영 완료! 춤 영상이 찍혔어요'); } else toast('부스에서 나왔어요'); }
+function cpBoothTick(t,dt){ const T=CP.bth; if(!T||MAP!=='shanghai') return;
+  if(T.on>0){ T.on-=dt; if(Math.hypot(pState.x-T.x,pState.z-(T.z-.3))>1.2){ T.on=0; danceOn=false; renderDanceChips(); if(T.cam) camDist=T.cam; CP.bthGlass.material.opacity=0; return; }
+    const k=(t*2.1)%1; CP.bthGlass.material.opacity=k<.12?.35:0; CP.bthLight.intensity=1.2+Math.sin(t*9)*.6; if(T.on<=0){ try{ chime(88,'triangle',.1,.4); }catch(e){} cpBoothEnd(true); } }
+  else CP.bthLight.intensity=.9+Math.sin(t*1.5)*.2; }
+function buildCPark(){ const mine=[]; cpBooth();
   // ---------- outside: the stair entrance on the riverside walk, the lit C PARK sign ----------
   { const IG=new THREE.Group(); IG.position.set(CP.X,0,CP.Z); scene.add(IG);
     shPlane(IG,M('#060606'),4.2,5.2,0,.02,2.2,0).rotation.x=-Math.PI/2;
@@ -8005,33 +8055,57 @@ function buildCPark(){ const mine=[];
     [[-2.7,-.9],[2.7,-.9],[-2.7,5.3],[2.7,5.3]].forEach(([x,z])=>B(.14,3.4,.14,M('#2a2a2e'),x,1.7,z,IG));
     shPlane(IG,new THREE.MeshBasicMaterial({map:shTex(512,160,(x,w,h)=>{ x.fillStyle='#0a0a0c'; x.fillRect(0,0,w,h); x.shadowColor='#fff'; x.shadowBlur=18; x.strokeStyle='#fff'; x.lineWidth=12; x.beginPath(); x.arc(80,80,50,.6,5.7); x.stroke(); x.beginPath(); x.arc(80,80,22,.8,5.5); x.stroke();
       x.fillStyle='#fff'; x.font='900 64px "Arial Black",sans-serif'; x.fillText('PARK',160,74); x.font='800 44px sans-serif'; x.fillText('纯音乐公园',160,134); })}),5.4,1.7,0,4.4,-.95,Math.PI);
-    floatLabel('C·PARK 纯音乐公园','지하 음악 공원 · 바 3곳 · 무료','#ffffff',0,7,2,IG); }
+    for(let i=0;i<8;i++) B(4,.03,.06,M('#ffd8a0',{glow:1.4}),0,.06,.2+i*.6-.25,IG);
+    const py=shTex(256,1024,(x,w,h)=>{ x.fillStyle='#08080a'; x.fillRect(0,0,w,h); x.strokeStyle='#fff'; x.shadowColor='#fff'; x.shadowBlur=22; x.lineWidth=16; x.beginPath(); x.arc(w/2,140,80,.6,5.7); x.stroke(); x.beginPath(); x.arc(w/2,140,36,.8,5.5); x.stroke();
+      x.fillStyle='#fff'; x.textAlign='center'; x.font='900 62px "Arial Black",sans-serif'; x.fillText('PARK',w/2,300); x.font='900 96px sans-serif'; ['纯','音','乐','公','园'].forEach((c,i)=>x.fillText(c,w/2,420+i*104));
+      x.shadowColor='#ff3d8a'; x.fillStyle='#ff3d8a'; x.font='900 70px sans-serif'; x.fillText('B1 ↓',w/2,h-24); });
+    B(1.3,7,.5,M('#141416'),3.6,3.5,-.6,IG); [1,-1].forEach(sd=>shPlane(IG,new THREE.MeshBasicMaterial({map:py}),1.2,4.7,3.6,4.2,-.6-sd*.26,sd>0?Math.PI:0));
+    [['#ff3d8a',-.4],['#e8e8e8',0],['#7aff4a',.4]].forEach(([c,dx])=>B(.08,6.9,.08,M(c,{glow:2}),3.6+dx,3.5,-.86,IG));
+    cpPool(IG,'rgba(255,200,140,.9)',0,1.6,6,7,.35);
+    floatLabel('C·PARK 纯音乐公园','지하 음악 공원 · 바 3곳 · 무료 · INS 옆','#ffffff',0,8.4,2,IG); }
   // ---------- B1 passage: slatted wood ceiling, poster light boxes, three shopfronts ----------
   { const R=SH_R.cp, W=R.w, D=R.d, H=R.h;
     const slat=shTex(256,64,(x,w,h)=>{ x.fillStyle='#0a0806'; x.fillRect(0,0,w,h); for(let i=0;i<8;i++){ x.fillStyle='#5a4a38'; x.fillRect(i*32+4,0,22,h); x.fillStyle='rgba(255,220,160,.25)'; x.fillRect(i*32+4,0,4,h); } }); slat.wrapS=slat.wrapT=THREE.RepeatWrapping; slat.repeat.set(1,22);
-    const g=CP.g.cp=shRoom(R,M('#1c1916'),M('#2a2622'),new THREE.MeshBasicMaterial({map:slat})); slat.rotation=Math.PI/2;
+    const wall=shTex(512,256,(x,w,h)=>{ x.fillStyle='#3a3631'; x.fillRect(0,0,w,h); for(let i=0;i<300;i++){ x.fillStyle=`rgba(${pick(['0,0,0','255,240,220'])},${(Math.random()*.06).toFixed(3)})`; x.fillRect(Math.random()*w,Math.random()*h*.6,10+Math.random()*60,4+Math.random()*30); }
+      x.fillStyle='rgba(0,0,0,.35)'; for(let i=1;i<4;i++) for(let k=0;k<6;k++){ x.beginPath(); x.arc(k*90+40,i*40,3,0,7); x.fill(); }
+      x.fillStyle='#0c0c0e'; x.fillRect(0,h*.66,w,h*.34); x.strokeStyle='#26262a'; x.lineWidth=2; for(let k=0;k<=16;k++){ x.beginPath(); x.moveTo(k*32,h*.66); x.lineTo(k*32,h); x.stroke(); } for(let r=0;r<3;r++){ x.beginPath(); x.moveTo(0,h*.66+r*29); x.lineTo(w,h*.66+r*29); x.stroke(); }
+      x.fillStyle='rgba(255,255,255,.07)'; x.fillRect(0,h*.66,w,6); }); wall.wrapS=THREE.RepeatWrapping; wall.repeat.set(8,1);
+    const g=CP.g.cp=shRoom(R,new THREE.MeshLambertMaterial({map:wall}),new THREE.MeshLambertMaterial({map:cpFloorTex('terrazzo',W/6,D/6)}),new THREE.MeshBasicMaterial({map:slat})); slat.rotation=Math.PI/2;
+    [-1,1].forEach(sd=>B(W-1,.03,.05,M('#ffd8a0',{glow:1.4}),0,.03,sd*(D/2-.12),g));
     B(W-2,.04,.25,M('#ffd8a0',{glow:1.4}),0,H-.06,-2,g); B(W-2,.04,.25,M('#ffd8a0',{glow:1.4}),0,H-.06,2,g);
     // the C PARK sign and the light-box column, like the real entrance
     shPlane(g,new THREE.MeshBasicMaterial({map:shTex(512,160,(x,w,h)=>{ x.fillStyle='#0a0a0c'; x.fillRect(0,0,w,h); x.shadowColor='#fff'; x.shadowBlur=18; x.strokeStyle='#fff'; x.lineWidth=12; x.beginPath(); x.arc(80,80,50,.6,5.7); x.stroke(); x.beginPath(); x.arc(80,80,22,.8,5.5); x.stroke(); x.fillStyle='#fff'; x.font='900 64px "Arial Black",sans-serif'; x.fillText('PARK',160,74); x.font='800 44px sans-serif'; x.fillText('纯音乐公园',160,134); })}),5,1.56,-2,3.4,-D/2+.06,0);
     [[0,'#5a6a4a',-3.6,2.4],[1,'#c81a2a',-.4,2.4],[2,'#2a6a3a',-2,1.1],[3,'#3a2a5a',-6,2]].forEach(([s,c,x,y])=>shPlane(g,cpPoster(s,c),1.5,2.1,x,y,-D/2+.07,0));
     [[4,'#8a5a2a',-20],[5,'#1a3a6a',-15],[1,'#6a1a4a',9],[3,'#2a5a5a',14],[2,'#5a2a1a',22]].forEach(([s,c,x])=>{ B(1.8,2.6,.2,M('#141416'),x,1.6,-D/2+.12,g); shPlane(g,cpPoster(s,c),1.5,2.2,x,1.6,-D/2+.24,0); });
-    // the shopfronts
-    for(const k of ['cp1','cp2','cp3']){ const V=CP_V[k], x=V.dx;
-      shPlane(g,new THREE.MeshLambertMaterial({color:0x08080a,emissive:new THREE.Color(V.col),emissiveIntensity:.08}),9,H-.6,x,(H-.6)/2,D/2-.06,Math.PI);
-      shPlane(g,M(V.col,{glow:.7}),2.4,2.9,x,1.45,D/2-.08,Math.PI); shPlane(g,M('#050505'),2.1,2.7,x,1.35,D/2-.09,Math.PI);
-      [-1.25,1.25].forEach(dx=>B(.08,2.95,.08,M(V.col,{glow:1.6}),x+dx,1.47,D/2-.12,g)); B(2.58,.08,.08,M(V.col,{glow:1.6}),x,2.95,D/2-.12,g);
-      shPlane(g,insWord([[V.n,'900 84px sans-serif',V.col,.42,18],[V.sub,'700 40px sans-serif','#e8e8e8',.8,0]],{w:1024,h:200,bg:'rgba(6,6,8,.9)'}),5.2,1,x,3.55,D/2-.1,Math.PI); }
+    // the three places open straight off the passage: the north wall only stays between them
+    g.remove(g.children[3]);
+    { const xs=[-W/2]; for(const k of ['cp1','cp2','cp3']){ const R2=SH_R[k]; xs.push(R2.cx-R.cx-R2.w/2,R2.cx-R.cx+R2.w/2); } xs.push(W/2);
+      for(let i=0;i<xs.length;i+=2){ const a=xs[i], b=xs[i+1]; if(b-a<.05) continue; const wt=wall.clone(); wt.needsUpdate=true; wt.repeat.set(Math.max(.3,(b-a)/11),1); shPlane(g,new THREE.MeshLambertMaterial({map:wt}),b-a,H,(a+b)/2,H/2,D/2,Math.PI); } }
+    for(const k of ['cp1','cp2','cp3']){ const V=CP_V[k], R2=SH_R[k], x=R2.cx-R.cx, hw=R2.w/2;
+      [-1,1].forEach(sd=>{ B(.5,H,.5,M('#141416'),x+sd*hw,H/2,D/2,g); B(.06,H-.4,.06,M(V.col,{glow:2}),x+sd*(hw-.3),H/2,D/2-.27,g); });
+      B(R2.w-.6,.08,.08,M(V.col,{glow:2}),x,H-.12,D/2-.1,g);
+      shPlane(g,insWord([[V.n,'900 84px sans-serif',V.col,.42,18],[V.ic+' '+V.sub,'700 40px sans-serif','#e8e8e8',.8,0]],{w:1024,h:200,bg:'rgba(6,6,8,.92)'}),5.6,1.1,x,H-.8,D/2-.12,Math.PI);
+      // a blade sign on the pillar, readable from down the passage
+      B(.1,1.1,1.9,M('#0a0a0c'),x+hw-.1,2.9,D/2-1.2,g); [1,-1].forEach(sd=>shPlane(g,insWord([[V.n,'900 92px sans-serif',V.col,.45,24],[V.ic+' '+V.sub.split(' · ')[0],'700 40px sans-serif','#f4f4f4',.82,0]],{w:512,h:300,bg:'#0a0a0c'}),1.8,1.05,x+hw-.1+sd*.056,2.9,D/2-1.2,sd*Math.PI/2));
+      B(.04,.04,1.9,M(V.col,{glow:2}),x+hw-.1,2.33,D/2-1.2,g); B(.04,.04,1.9,M(V.col,{glow:2}),x+hw-.1,3.47,D/2-1.2,g);
+      cpPool(g,V.col,x,D/2-1.4,R2.w*.7,3.4,.55); const pl=new THREE.PointLight(new THREE.Color(V.col),.9,10); pl.position.set(x,2.6,D/2-1.8); g.add(pl); }
     // the stairs back up, painted on the end wall, with a green exit sign
     shPlane(g,new THREE.MeshBasicMaterial({map:shTex(256,256,(x,w,h)=>{ x.fillStyle='#1a1816'; x.fillRect(0,0,w,h); for(let i=0;i<10;i++){ const t=i/10; x.fillStyle=i%2?'#3a3632':'#4a4642'; x.fillRect(w*(.1+t*.25),h*(.95-t*.7),w*(.8-t*.5),h*.07); } x.fillStyle='#ffffff'; x.globalAlpha=.4; x.fillRect(w*.4,0,w*.2,h*.2); })}),7,H,-W/2+.06,H/2,0,Math.PI/2);
     shPlane(g,insWord([['↑ 지상 출구 EXIT','900 70px sans-serif','#3dff6a',.5,16]],{w:512,h:128,bg:'#041008'}),2.4,.6,-W/2+.08,H-.6,0,Math.PI/2);
+    { const grn=M('#3dff6a',{glow:2}); [-1.6,1.6].forEach(dz=>B(.14,3.4,.14,grn,-W/2+.12,1.7,dz,g)); B(.14,.14,3.34,grn,-W/2+.12,3.4,0,g);
+      const ch=shTex(256,128,(x,w,h)=>{ x.strokeStyle='#3dff6a'; x.lineWidth=14; x.lineCap='round'; x.shadowColor='#3dff6a'; x.shadowBlur=12; for(let i=0;i<3;i++){ const X=200-i*70; x.beginPath(); x.moveTo(X+30,20); x.lineTo(X-10,h/2); x.lineTo(X+30,h-20); x.stroke(); } });
+      const a=shPlane(g,new THREE.MeshBasicMaterial({map:ch,transparent:true,opacity:.8,depthWrite:false}),2.4,1.2,-W/2+2.4,.035,0,0); a.rotation.x=-Math.PI/2; cpPool(g,'rgba(61,255,106,.9)',-W/2+1.4,0,3,4,.45);
+      const lb=floatLabel('↑ 지상 출구','황푸강변 · INS 앞','#3dff6a',-W/2+1.2,H-.4,0,g); lb.scale.set(3.4,.85,1); }
     const l1=new THREE.PointLight(0xffc890,1,32); l1.position.set(-12,H-.6,0); g.add(l1); const l2=new THREE.PointLight(0xffc890,1,32); l2.position.set(12,H-.6,0); g.add(l2);
     for(let i=0;i<(LOW?6:12);i++){ const x=rand(-W/2+5,W/2-3), z=rand(-D/2+1.6,D/2-2.2); mine.push(addNPC(Math.random()<.5?avantLook():{},{x:R.cx+x,z:R.cz+z},rand(0,6.28),'talk',{talk:true}).P); } }
   // ---------- 白雪 BAISUE: red and purple light, sticker walls, rattan chairs on carpets, a pallet DJ booth, a dog ----------
   { const R=SH_R.cp1, W=R.w, D=R.d, H=R.h, st=cpStickerTex(); st.wrapS=THREE.RepeatWrapping; st.repeat.set(3,1);
-    const g=CP.g.cp1=shRoom(R,new THREE.MeshLambertMaterial({map:st}),M('#3a2a2a'),M('#0a0608'));
+    const g=CP.g.cp1=shRoom(R,new THREE.MeshLambertMaterial({map:st}),new THREE.MeshLambertMaterial({map:cpFloorTex('wood',W/5,D/5)}),M('#0a0608')); cpOpen(g,R);
+    { const bulb=M('#ffcf7a',{glow:2.2}), wire=M('#141414'); [-5,0,5].forEach((z,ri)=>{ for(let i=0;i<=20;i++){ const f=i/20, x=-W/2+1+f*(W-2), y=H-.35-Math.sin(f*Math.PI)*.9; mesh(G.sph,i%3===ri%3?M('#ff5ab4',{glow:2.2}):bulb,x,y,z,.07,.09,.07,g); } }); }
+    [-1,1].forEach(sd=>B(W-2,.05,.05,M('#b04aff',{glow:2.4}),0,H-.12,sd*(D/2-.6),g)); cpPool(g,'#ff2a6a',0,4,12,9,.4); cpPool(g,'#8a3aff',-7,1,10,8,.35);
     const cpt=new THREE.MeshLambertMaterial({map:cpCarpetTex()}); [[-7,-1,8,6],[-7,5,7,4],[0,4,9,5]].forEach(([x,z,w,d])=>{ const p=shPlane(g,cpt,w,d,x,.02,z,0); p.rotation.x=-Math.PI/2; });
     // white fabric hanging from the ceiling, pipes
-    for(let i=0;i<7;i++){ const p=shPlane(g,M('#e8dcdc',{glow:.15,side:true}),1.4,2.4,-10+i*3.4,H-1.1,rand(-6,6),rand(0,3)); p.rotation.z=rand(-.4,.4); }
+    { const veil=new THREE.MeshBasicMaterial({color:0xffd8ec,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false}); for(let i=0;i<9;i++){ const p=shPlane(g,veil,1.6,1.8,-10.5+i*2.6,H-.95,rand(-6,5),rand(0,3)); p.rotation.z=rand(-.25,.25); } }
     [-4,3].forEach(z=>B(W,.18,.18,M('#4a4248'),0,H-.4,z,g));
     // the pallet DJ booth with blue light, the pine painting and the green 白雪 sign behind it
     B(5.2,1.1,1.3,new THREE.MeshLambertMaterial({map:st}),0,.55,D/2-1.6,g); B(5.2,.08,1.3,M('#c8a878'),0,1.12,D/2-1.6,g); [-1.2,1.2].forEach(x=>B(1.4,.05,.05,M('#2a4aff',{glow:2.4}),x,.5,D/2-2.26,g));
@@ -8062,7 +8136,8 @@ function buildCPark(){ const mine=[];
     CP.dog=cpDog(g); CP.bar1={x:R.cx+W/2-3.6,z:R.cz+2}; }
   // ---------- 黑白 BLACK & WHITE: a racing game on the projector, a small exhibition, records to listen to ----------
   { const R=SH_R.cp2, W=R.w, D=R.d, H=R.h;
-    const g=CP.g.cp2=shRoom(R,M('#bdbdb8'),M('#2a2a2a'),M('#141414'));
+    const g=CP.g.cp2=shRoom(R,M('#bdbdb8'),new THREE.MeshLambertMaterial({map:cpFloorTex('check',W/7,D/7)}),M('#141414')); cpOpen(g,R);
+    for(let i=0;i<4;i++){ B(.2,.2,.3,M('#141414'),-W/2+1.2,H-.3,-6+i*4,g); cpPool(g,'rgba(255,255,255,.8)',-W/2+1.4,-6+i*4,2.4,2.4,.25); }
     [-3,3].forEach(z=>B(W-2,.04,.12,M('#ffffff',{glow:1.6}),0,H-.05,z,g));
     // the exhibition: white walls, black and white works, a TV on a draped plinth with headphones
     shPlane(g,M('#ecebe6'),D,H,-W/2+.05,H/2,0,Math.PI/2);
@@ -8087,9 +8162,12 @@ function buildCPark(){ const mine=[];
     CP.bar2={x:R.cx+5,z:R.cz-6.2}; CP.art={x:R.cx-W/2+2.4,z:R.cz}; CP.game={x:R.cx+9,z:R.cz-4}; }
   // ---------- CEDAR LAND: green walls, a gold foil ceiling, ping-pong tables and a DJ right beside them ----------
   { const R=SH_R.cp3, W=R.w, D=R.d, H=R.h;
-    const g=CP.g.cp3=shRoom(R,M('#3aa83a'),M('#8a8a86'),M('#1a1a14'));
-    const foil=new THREE.MeshPhongMaterial({color:0xd8b040,specular:0xffffff,shininess:90,emissive:0x4a3400,side:THREE.DoubleSide});
-    for(let r=0;r<6;r++) for(let i=0;i<(LOW?7:12);i++){ const p=shPlane(g,foil,1.1,.55,-W/2+1.5+i*(W-3)/((LOW?7:12)-1),H-.35,-D/2+2+r*3.6,0); CP.foil.push({p,ph:Math.random()*6}); }
+    const gold=shTex(512,512,(x,w,h)=>{ x.fillStyle='#b8902a'; x.fillRect(0,0,w,h); for(let i=0;i<700;i++){ const px=Math.random()*w, py=Math.random()*h, s=8+Math.random()*30; x.fillStyle=pick(['#f4d86a','#8a6418','#e8c048','#fff0b0','#6a4a10','#d4a838']); x.beginPath(); x.moveTo(px,py); for(let k=0;k<4;k++) x.lineTo(px+(Math.random()-.5)*s*2,py+(Math.random()-.5)*s*2); x.closePath(); x.fill(); } }); gold.wrapS=gold.wrapT=THREE.RepeatWrapping; gold.repeat.set(4,3);
+    const g=CP.g.cp3=shRoom(R,M('#3aa83a'),new THREE.MeshLambertMaterial({map:cpFloorTex('court',W/6,D/6)}),new THREE.MeshPhongMaterial({map:gold,specular:0xffffff,shininess:60,emissive:0x2a1c00})); cpOpen(g,R);
+    const foil=new THREE.MeshPhongMaterial({color:0xe8c050,specular:0xffffff,shininess:90,emissive:0x5a4000,side:THREE.DoubleSide});
+    for(let i=0;i<(LOW?10:22);i++){ const p=shPlane(g,foil,.5,rand(.5,1.1),rand(-W/2+1,W/2-1),H-.6,rand(-D/2+1.5,D/2-1.5),rand(0,3)); CP.foil.push({p,ph:Math.random()*6}); }
+    [[-4,-4.2],[-4,.8]].forEach(([x,z])=>{ [-.45,.45].forEach(dz=>B(2.6,.06,.1,M('#ffffff',{glow:2.2}),x,H-.4,z+dz,g)); cpPool(g,'rgba(255,255,240,.8)',x,z,5,3.6,.3); });
+    shPlane(g,new THREE.MeshBasicMaterial({map:shTex(512,160,(x,w,h)=>{ x.fillStyle='#0c1a0a'; x.fillRect(0,0,w,h); x.shadowColor='#ff5ab4'; x.shadowBlur=24; x.strokeStyle='#ff5ab4'; x.lineWidth=8; x.strokeRect(12,12,w-24,h-24); x.fillStyle='#ffd0ec'; x.font='italic 900 80px "Arial Black",sans-serif'; x.textAlign='center'; x.fillText('PING PONG',w/2,108); })}),3.6,1.1,-W/2+.08,3.4,-3,Math.PI/2);
     const tape=M('#ffd23d',{glow:.3}); [[-4,-6.8,8.4,.12],[-4,3.2,8.4,.12],[-8.2,-1.8,.12,10],[.2,-1.8,.12,10]].forEach(([x,z,w,d])=>{ const p=shPlane(g,tape,w,d,x,.02,z,0); p.rotation.x=-Math.PI/2; });
     const table=(x,z)=>{ B(2.74,.05,1.525,M('#1d4f8a'),x,.76,z,g); B(2.74,.052,.03,M('#f4f4f4'),x,.765,z,g); B(.03,.052,1.525,M('#f4f4f4'),x-1.355,.765,z,g); B(.03,.052,1.525,M('#f4f4f4'),x+1.355,.765,z,g);
       B(.02,.15,1.6,M('#e8e8e8',{op:.8}),x,.86,z,g); [[-1.1,-.6],[1.1,-.6],[-1.1,.6],[1.1,.6]].forEach(([a,b])=>B(.06,.74,.06,M('#2a2a2e'),x+a,.37,z+b,g)); };
@@ -8109,44 +8187,55 @@ function buildCPark(){ const mine=[];
     shPlane(g,M('#9aa0a6'),1.3,2.3,4,1.15,D/2-.06,Math.PI); shPlane(g,insWord([['CEDAR KITCHEN','900 54px sans-serif','#1a1a1a',.5,0]],{w:512,h:96,bg:'#d8d8d0'}),1.2,.24,4,2.05,D/2-.08,Math.PI);
     shPlane(g,M('#ff6a3a'),4,2.4,4,1.5,D/2-.04,Math.PI);
     shPlane(g,M('#4a8aff',{glow:.7}),1.6,.9,-2,2.8,D/2-.07,Math.PI); mesh(G.sph,M('#d8dce4',{glow:.4}),0,H-.8,0,.28,.28,.28,g);
-    shPlane(g,insWord([['CEDAR LAND','900 110px "Arial Black",sans-serif','#ffe040',.55,20]],{w:1024,h:180,bg:'#1a3a12'}),5,.9,0,3.6,-D/2+.07,0);
+    shPlane(g,insWord([['CEDAR LAND','900 110px "Arial Black",sans-serif','#ffe040',.55,20]],{w:1024,h:180,bg:'#1a3a12'}),5,.9,7,3.4,-D/2+.07,0);
     const l1=new THREE.PointLight(0xfff0d0,1.4,26); l1.position.set(-4,H-.9,-1.5); g.add(l1); const l2=new THREE.PointLight(0x9aff7a,1,22); l2.position.set(7,H-.9,3); g.add(l2); CP.lt.cp3=[l1,l2];
     CP.zones.cp3=makeZone('sh-cp3',R.cx+W/2-5,R.cz-2,16,CP_TR.cp3); CP.zones.cp3.vol=.8;
     mine.push(addNPC(Math.random()<.5?avantLook():{},{x:R.cx+W/2-3.8,z:R.cz-2},-Math.PI/2,'dj',{zone:CP.zones.cp3}).P);
     for(let i=0;i<(LOW?4:8);i++) mine.push(addNPC({},{x:R.cx+rand(2,8),z:R.cz+rand(-8,3)},rand(0,6.28),'dance',{dance:pick(['sway','twostep','hands']),zone:CP.zones.cp3,talk:true}).P);
     for(let i=0;i<(LOW?2:4);i++) mine.push(addNPC({},{x:R.cx+rand(-3,9),z:R.cz+D/2-.7},Math.PI,'sit',{talk:true}).P);
-    CP.ppAt={x:R.cx-4,z:R.cz-4.2-1.3}; CP.kitchen={x:R.cx+4,z:R.cz+D/2-1.4}; }
+    CP.ppPad=cpPaddle('#d82a2a',g); CP.ppPad.visible=false; CP.ppPadAI=cpPaddle('#141414',g); CP.ppPadAI.position.set(PPT.HA,1,PPT.TZ);
+    CP.ppBall=mesh(G.sph,M('#ffffff',{glow:.6}),0,1,0,.04,.04,.04,g); CP.ppBall.visible=false;
+    CP.ppTex=shTex(512,160,()=>{}); B(.06,.9,2.2,M('#141414'),PPT.TX-2.9,2.5,PPT.TZ,g); shPlane(g,new THREE.MeshBasicMaterial({map:CP.ppTex}),2.1,.66,PPT.TX-2.86,2.5,PPT.TZ,Math.PI/2); cpPPBoard();
+    CP.opp.P.root.position.set(R.cx+PPT.AX,0,R.cz+PPT.TZ-.28);
+    CP.ppAt={x:R.cx+PPT.PX,z:R.cz+PPT.TZ}; CP.kitchen={x:R.cx+4,z:R.cz+D/2-1.4}; }
   Object.assign(INSG.g,CP.g); // only the room you are in is drawn (see insVis)
   mine.forEach(P=>{ if(!ALLP.includes(P)) ALLP.push(P); if(!TALKP.includes(P)) TALKP.push(P); });
   const at=(room,p)=>()=>MAP==='shanghai'&&inGame&&SHG.room===room?p:FARV;
-  INTER.push({pos:()=>MAP==='shanghai'&&inGame&&SHG.room==='out'?{x:CP.X,z:CP.Z}:FARV,r:3.6,prio:2,label:'C·PARK 지하로 내려가기',act:()=>cpGo('cp','계단을 내려가 지하 C·PARK에 왔어요. 통로를 걸으며 바 세 곳에 들어갈 수 있어요')});
+  INTER.push({pos:()=>MAP==='shanghai'&&inGame&&SHG.room==='out'?{x:CP.X,z:CP.Z}:FARV,r:3.6,prio:2,label:'C·PARK 지하로 내려가기',act:()=>cpGo('cp','계단을 내려가 지하 C·PARK에 왔어요. 문 없이 열린 바 세 곳을 걸어서 왔다 갔다 해요')});
   INTER.push({pos:at('cp1',CP.bar1),r:2.4,prio:1,label:'白雪 바',act:()=>openShop({id:'cpbar1',name:'白雪 BAISUE 바',sub:'맥주, 샷, 칵테일, 물',items:[ITEMS['플라야 라거'],ITEMS['데킬라 샷'],ITEMS['선셋 칵테일'],ITEMS['생수']].filter(Boolean)})});
   INTER.push({pos:()=>MAP==='shanghai'&&inGame&&SHG.room==='cp1'&&CP.dog?{x:SH_R.cp1.cx+CP.dog.x,z:SH_R.cp1.cz+CP.dog.z}:FARV,r:1.9,prio:2,label:'강아지 쓰다듬기 🐶',act:()=>{ CP.dog.happy=2.5; CP.dog.wait=3; try{ chime(88,'sine',.06,.3); }catch(e){} toast(pick(['꼬리를 세차게 흔들어요','손을 핥아요','배를 보이고 벌러덩 누웠어요','폴짝폴짝 뛰어요'])); }});
   INTER.push({pos:at('cp2',CP.bar2),r:2.4,prio:1,label:'黑白 바',act:()=>openShop({id:'cpbar2',name:'黑白 BLACK & WHITE 바',sub:'맥주, 칵테일, 물',items:[ITEMS['플라야 라거'],ITEMS['선셋 칵테일'],ITEMS['생수']].filter(Boolean)})});
   INTER.push({pos:at('cp2',CP.art),r:2.6,prio:1,label:'전시 보기',act:()=>openSp('흑백 전시','벽에 걸린 작품과 바닥의 영상 작업',`<p class='quote'>${pick(['검은 원과 회색 띠가 겹쳐요. 음악에 맞춰 보면 리듬처럼 보여요','헤드폰을 쓰니 바닥 TV 영상의 소리가 들려요','작가가 지하 통로에서 찍은 사진을 흑백으로 다시 그렸대요'])}</p><div class='acts'><button data-act='ok' class='hot'>좋아요</button></div>`,()=>closeSp())});
   INTER.push({pos:at('cp2',CP.game),r:2.4,prio:1,label:'레이싱 게임 한 판',act:()=>{ const rk=1+Math.floor(Math.random()*6); toast(rk===1?'1등! 바 사람들이 박수를 쳐 줘요 (+10코인)':`${rk}등으로 들어왔어요. 한 판 더?`); if(rk===1) addCoins(10); }});
-  INTER.push({pos:at('cp3',CP.ppAt),r:2.4,prio:2,label:'탁구 치기 🏓 (NPC와 7점 내기)',act:cpPong});
+  INTER.push({pos:at('cp3',CP.ppAt),r:2.2,prio:3,get label(){ return CP.pp?'탁구 그만하기':'탁구 치기 🏓 (샤오린과 7점 내기)'; },act:()=>CP.pp?cpPPStop('탁구를 그만뒀어요'):cpPPStart()});
+  addEventListener('keydown',e=>{ if(e.code==='Escape'&&CP.pp) cpPPStop('탁구를 그만뒀어요'); });
   INTER.push({pos:at('cp3',CP.kitchen),r:2.2,prio:1,label:'세다 키친',act:()=>openShop({id:'cpkitchen',name:'CEDAR KITCHEN',sub:'버블티, 맥주, 물 · 외부 음료 반입 금지',items:[ITEMS['버블티'],ITEMS['플라야 라거'],ITEMS['생수']].filter(Boolean)})});
   updaters.push(cpTick); }
 // walking into a shopfront or back out of a bar goes through the door
-function cpDoorAt(){ const r=SHG.room, x=pState.x, z=pState.z;
-  if(r==='cp'){ const R=SH_R.cp, lx=x-R.cx, lz=z-R.cz; if(lx<-R.w/2+1.1) return 'up'; for(const k in CP_V) if(Math.abs(lx-CP_V[k].dx)<1.2&&lz>R.d/2-1) return k; return ''; }
-  if(CP_V[r]){ const R=SH_R[r]; if(Math.abs(x-R.cx)<1.5&&z-R.cz<-R.d/2+.9) return 'back'; } return ''; }
+function cpRegion(x,z){ const P=SH_R.cp, lx=x-P.cx, lz=z-P.cz; if(Math.abs(lx)>P.w/2+1||lz<-P.d/2-1||lz>P.d/2+24) return null; if(lz<=P.d/2) return 'cp';
+  for(const k of ['cp1','cp2','cp3']){ const R=SH_R[k]; if(Math.abs(x-R.cx)<=R.w/2+.5&&z-R.cz<=R.d/2+1) return k; } return 'cp'; }
+function cpClamp(){ const P=SH_R.cp, r=SHG.room, top=P.cz+P.d/2-.45; let x=pState.x, z=pState.z;
+  if(z>top){ let k=CP_V[r]?r:null; if(!k) for(const q of ['cp1','cp2','cp3']){ const R=SH_R[q]; if(Math.abs(x-R.cx)<R.w/2-.45){ k=q; break; } }
+    if(k){ const R=SH_R[k]; x=clamp(x,R.cx-R.w/2+.45,R.cx+R.w/2-.45); z=Math.min(z,R.cz+R.d/2-.45); } else z=top; }
+  if(z<=P.cz+P.d/2){ x=clamp(x,P.cx-P.w/2+.45,P.cx+P.w/2-.45); z=Math.max(z,P.cz-P.d/2+.45); }
+  pState.x=x; pState.z=z; }
+function cpDoorAt(){ if(SHG.room!=='cp') return ''; const R=SH_R.cp; return pState.x-R.cx<-R.w/2+1.1?'up':''; }
 function cpTick(t,dt){ if(MAP!=='shanghai') return; const r=SHG.room; if(r!=='cp'&&!CP_V[r]) return;
   const d=cpDoorAt(); if(!d) CP.arm=true; else if(CP.arm&&$('#sp').hidden&&$('#fade').style.opacity!=='1'){ CP.arm=false;
     if(d==='up') shGo('out',CP.X,CP.Z-4,Math.PI,'지상으로 올라왔어요. 황푸강변이에요');
     else if(d==='back'){ const R=SH_R.cp; shGo('cp',R.cx+CP_V[r].dx,R.cz+R.d/2-3,Math.PI,'C·PARK 지하 통로'); }
     else cpGo(d); }
-  scene.fog.near={cp:8,cp1:3,cp2:6,cp3:10}[r]; scene.fog.far={cp:56,cp1:30,cp2:40,cp3:52}[r]; hemi.intensity={cp:.3,cp1:.16,cp2:.3,cp3:.5}[r];
+  scene.fog.near=8; scene.fog.far=70; hemi.intensity={cp:.32,cp1:.2,cp2:.3,cp3:.45}[r];
   const Z=CP.zones[r], b=Z&&Z.running?boothBeat(Z,t):t*2.05, k=Math.exp(-(((b%1)+1)%1)*4);
-  if(r==='cp1'){ const L=CP.lt.cp1; L[0].intensity=1.3+.8*k; L[1].intensity=1.2+.6*Math.sin(t*.7);
+  { const L=CP.lt.cp1; L[0].intensity=1.3+.8*k; L[1].intensity=1.2+.6*Math.sin(t*.7);
     const D=CP.dog; if(D){ D.happy=Math.max(0,D.happy-dt); const dx=D.tx-D.x, dz=D.tz-D.z, dist=Math.hypot(dx,dz);
       if(dist<.15){ D.wait-=dt; if(D.wait<=0){ const R=SH_R.cp1, px=pState.x-R.cx, pz=pState.z-R.cz; if(Math.random()<.35&&Math.abs(px)<12&&Math.abs(pz)<9){ D.tx=px+rand(-.8,.8); D.tz=pz+rand(-.8,.8); } else { D.tx=rand(-10,8); D.tz=rand(-7,6); } D.tx=clamp(D.tx,-11,9); D.tz=clamp(D.tz,-8,6.5); D.wait=rand(1.5,4.5); } }
       else { const sp=Math.min(dist,dt*1.1); D.x+=dx/dist*sp; D.z+=dz/dist*sp; const want=Math.atan2(dx,dz); let df=want-D.g.rotation.y; df=Math.atan2(Math.sin(df),Math.cos(df)); D.g.rotation.y+=df*Math.min(1,dt*6); }
       const moving=dist>=.15; D.g.position.set(D.x,D.happy>0?Math.abs(Math.sin(t*9))*.18:0,D.z); D.legs.forEach((l,i)=>l.rotation.x=moving?Math.sin(t*12+(i%2?Math.PI:0)+(i>1?Math.PI:0))*.5:0);
       D.tail.rotation.y=Math.sin(t*(D.happy>0?28:10))*.6; D.head.rotation.x=moving?0:Math.sin(t*.8)*.12; } }
-  else if(r==='cp2'){ if(CP.tv) CP.tv.color.setScalar(.45+.25*Math.random()); if(t-(CP.scrT||0)>.08){ CP.scrT=t; cpScreen(t); } CP.lt.cp2[1].intensity=.6+.3*k; }
-  else if(r==='cp3'){ CP.foil.forEach(F=>{ F.p.rotation.x=Math.sin(t*1.3+F.ph)*.25; }); const L=CP.lt.cp3; L[1].intensity=.7+.6*k;
+  { if(CP.tv) CP.tv.color.setScalar(.45+.25*Math.random()); if(t-(CP.scrT||0)>.08){ CP.scrT=t; cpScreen(t); } CP.lt.cp2[1].intensity=.6+.3*k; }
+  { CP.foil.forEach(F=>{ F.p.rotation.x=Math.sin(t*1.3+F.ph)*.25; }); const L=CP.lt.cp3; L[1].intensity=.7+.6*k;
+    if(!CP.pp&&CP.ppPadAI){ CP.ppPadAI.position.set(PPT.HA,1,PPT.TZ); }
     if(CP.ball){ const u=(t*.85)%2, f=u<1?u:2-u, x=-5.25+f*2.5, y=.82+Math.abs(Math.sin(f*Math.PI*2))*.42; CP.ball.position.set(x,y,.8+Math.sin(t*1.7)*.4); CP.rally.forEach((S,i)=>{ const hit=i===0?f<.1:f>.9; S.P.root.position.y=hit?.04:0; }); } } }
 // the racing game on the 黑白 projector, drawn in black and white
 function cpScreen(t){ const c=CP.scr.image, x=c.getContext('2d'), w=c.width, h=c.height; const sky=x.createLinearGradient(0,0,0,h*.5); sky.addColorStop(0,'#3a3a3a'); sky.addColorStop(1,'#9a9a9a'); x.fillStyle=sky; x.fillRect(0,0,w,h*.5);
@@ -8156,44 +8245,53 @@ function cpScreen(t){ const c=CP.scr.image, x=c.getContext('2d'), w=c.width, h=c
   x.fillStyle='#d8d8d8'; x.fillRect(w/2-44,h-92,88,46); x.fillStyle='#1a1a1a'; x.fillRect(w/2-36,h-86,72,20); x.fillStyle='#f4f4f4'; [-30,22].forEach(o=>x.fillRect(w/2+o,h-56,10,8));
   x.strokeStyle='#f4f4f4'; x.lineWidth=4; x.beginPath(); x.arc(w-60,h-50,34,Math.PI*.8,Math.PI*2.2); x.stroke(); x.save(); x.translate(w-60,h-50); x.rotate(Math.PI*.8+((Math.sin(t)+1)/2)*Math.PI*1.3); x.fillRect(0,-2,28,4); x.restore();
   x.fillStyle='#f4f4f4'; x.font='700 20px monospace'; x.fillText('LAP 2/3  0'+(1+Math.floor(t/60)%9)+':'+String(Math.floor(t)%60).padStart(2,'0'),16,30); x.font='900 34px sans-serif'; x.fillText((1+Math.floor(t/7)%8)+'th',16,h-20); CP.scr.needsUpdate=true; }
-// CEDAR LAND ping-pong: a real little game against the NPC, first to 7
-function cpPong(){ const NAME='샤오린', WIN=7;
-  openSp('🏓 CEDAR LAND 탁구',`${NAME}와 ${WIN}점 내기 · 이기면 30코인`,`<canvas id='ppC' width='300' height='440' style='display:block;margin:0 auto;height:min(440px,66vh);width:auto;max-width:100%;touch-action:none;border-radius:12px;background:#2a7a3a'></canvas><p class='quote' id='ppMsg' style='text-align:center'>화면을 누르거나 스페이스로 서브해요 · 마우스, 손가락, ←→로 라켓을 움직여요</p><div class='acts'><button data-act='quit'>그만하기</button></div>`,a=>{ if(a==='quit') closeSp(); });
-  const cv=$('#ppC'); if(!cv) return; $('#sp').classList.add('pp'); const x=cv.getContext('2d'), W=300, H=440, T={x0:30,x1:270,y0:40,y1:400}, PW=56, PY=H-30, AY=30, BR=6;
-  const S={me:0,ai:0,px:150,ax:150,dir:0,serve:'me',wait:0,over:false,err:0,b:null,flash:0};
-  const msg=m=>{ const e=$('#ppMsg'); if(e) e.textContent=m; };
-  const hit=()=>{ try{ chime(86+Math.floor(Math.random()*4),'sine',.05,.12); }catch(e){} };
-  const reset=()=>{ const me=S.serve==='me'; S.b={x:me?S.px:S.ax,y:me?PY-14:AY+14,vx:0,vy:0,live:false}; S.err=rand(-24,24); if(!me) S.wait=.9; };
-  const launch=()=>{ const me=S.serve==='me', b=S.b; b.vy=me?-240:240; b.vx=rand(-70,70); b.live=true; hit(); };
-  const point=who=>{ S[who]++; S.flash=.5; if((S.me+S.ai)%2===0) S.serve=S.serve==='me'?'ai':'me';
-    if(S.me>=WIN||S.ai>=WIN){ S.over=true; if(S.me>S.ai){ addCoins(30); toast(`${NAME}를 이겼어요! +30코인`); msg(`이겼어요 ${S.me}:${S.ai} · 누르면 다시 해요`); } else msg(`${NAME} 승리 ${S.ai}:${S.me} · 누르면 다시 해요`); }
-    else msg(who==='me'?`득점! ${S.me}:${S.ai}`:`${NAME} 득점 ${S.me}:${S.ai}`); reset(); };
-  const tap=()=>{ if(S.over){ Object.assign(S,{me:0,ai:0,over:false,serve:'me'}); reset(); msg('새 게임! 눌러서 서브해요'); return; } if(S.serve==='me'&&!S.b.live) launch(); };
-  const setX=e=>{ const r=cv.getBoundingClientRect(); S.px=clamp((e.clientX-r.left)/r.width*W,T.x0,T.x1); };
-  cv.addEventListener('pointermove',setX); cv.addEventListener('pointerdown',e=>{ setX(e); tap(); });
-  const kh=e=>{ const L=e.code==='ArrowLeft'||e.code==='KeyA', Rt=e.code==='ArrowRight'||e.code==='KeyD'; if(!L&&!Rt&&e.code!=='Space') return; e.preventDefault(); e.stopPropagation();
-    if(e.type==='keydown'){ if(e.code==='Space'){ if(!e.repeat) tap(); } else S.dir=L?-1:1; } else if((L&&S.dir<0)||(Rt&&S.dir>0)) S.dir=0; };
-  addEventListener('keydown',kh,true); addEventListener('keyup',kh,true); reset();
-  let last=performance.now();
-  const step=now=>{ if($('#sp').hidden||!document.body.contains(cv)){ $('#sp').classList.remove('pp'); removeEventListener('keydown',kh,true); removeEventListener('keyup',kh,true); return; }
-    const dt=Math.min(.033,(now-last)/1000); last=now; const b=S.b; S.flash=Math.max(0,S.flash-dt);
-    S.px=clamp(S.px+S.dir*330*dt,T.x0,T.x1);
-    const tgt=b.live&&b.vy<0?b.x+S.err:(S.serve==='ai'&&!b.live?150:150+(b.x-150)*.3); S.ax+=clamp(tgt-S.ax,-230*dt,230*dt); S.ax=clamp(S.ax,T.x0,T.x1);
-    if(!S.over){ if(!b.live){ if(S.serve==='me') b.x=S.px; else { b.x=S.ax; S.wait-=dt; if(S.wait<=0) launch(); } }
-      else { b.x+=b.vx*dt; b.y+=b.vy*dt; if(b.x<T.x0-12){ b.x=T.x0-12; b.vx=Math.abs(b.vx); } if(b.x>T.x1+12){ b.x=T.x1+12; b.vx=-Math.abs(b.vx); }
-        if(b.vy>0&&b.y>=PY-8&&b.y<=PY+8&&Math.abs(b.x-S.px)<PW/2+BR){ b.vy=-Math.min(560,Math.abs(b.vy)*1.07); b.vx=clamp(b.vx+(b.x-S.px)*6,-320,320); S.err=rand(-30,30)*(1+Math.abs(b.vy)/400); hit(); }
-        if(b.vy<0&&b.y<=AY+8&&b.y>=AY-8&&Math.abs(b.x-S.ax)<PW/2+BR){ b.vy=Math.min(560,Math.abs(b.vy)*1.05); b.vx=clamp(b.vx+(b.x-S.ax)*5+rand(-50,50),-300,300); hit(); }
-        if(b.y>H+12) point('ai'); else if(b.y<-12) point('me'); } }
-    // draw: the table, the net, two bats, the ball and its shadow
-    x.fillStyle='#2a7a3a'; x.fillRect(0,0,W,H); x.fillStyle='#1d4f8a'; x.fillRect(T.x0,T.y0,T.x1-T.x0,T.y1-T.y0); x.strokeStyle='#fff'; x.lineWidth=3; x.strokeRect(T.x0,T.y0,T.x1-T.x0,T.y1-T.y0); x.beginPath(); x.moveTo(W/2,T.y0); x.lineTo(W/2,T.y1); x.lineWidth=1.5; x.stroke();
-    x.fillStyle='#e8e8e8'; x.fillRect(T.x0-10,H/2-3,T.x1-T.x0+20,6); x.fillStyle='rgba(0,0,0,.3)'; x.fillRect(T.x0-10,H/2+3,T.x1-T.x0+20,4);
-    const bat=(px,py,col)=>{ x.fillStyle='#8a5a2a'; x.fillRect(px-4,py+(py>H/2?10:-22),8,12); x.fillStyle=col; x.beginPath(); x.ellipse(px,py,PW/2,9,0,0,7); x.fill(); };
-    bat(S.ax,AY,'#111'); bat(S.px,PY,'#d82a2a');
-    const f=clamp((b.y-AY)/(PY-AY),0,1), hgt=Math.abs(Math.sin(f*Math.PI*2))*10; x.fillStyle='rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(b.x+4,b.y+4,BR,BR*.6,0,0,7); x.fill(); x.fillStyle='#fff'; x.beginPath(); x.arc(b.x,b.y-hgt,BR+hgt*.15,0,7); x.fill();
-    x.fillStyle=S.flash>0?'#ffe040':'rgba(255,255,255,.75)'; x.font='900 17px sans-serif'; x.textAlign='left'; x.fillText(`${NAME} ${S.ai}`,8,H/2-12); x.fillText(`나 ${S.me}`,8,H/2+30);
-    if(!b.live&&!S.over&&S.serve==='me'){ x.textAlign='center'; x.font='700 15px sans-serif'; x.fillText('눌러서 서브',W/2,PY-34); }
-    requestAnimationFrame(step); };
-  requestAnimationFrame(step); }
+// CEDAR LAND ping-pong, played by your own character at the table: you stand at the near end, slide left and right,
+// and the bat swings by itself when the ball reaches you. Where the ball meets the bat sets the angle. 샤오린 plays the far end. First to 7.
+const PPT={TX:-4,TZ:-4.2,PX:-1.75,AX:-6.25,HM:-2.2,HA:-5.8,TOP:.81,W:.74};
+function cpPPBoard(){ const P=CP.pp||{me:0,ai:0}, c=CP.ppTex.image, x=c.getContext('2d'), w=c.width, h=c.height; x.fillStyle='#0a1a0c'; x.fillRect(0,0,w,h); x.strokeStyle='#7aff4a'; x.lineWidth=6; x.strokeRect(6,6,w-12,h-12);
+  x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='#ffe040'; x.font='900 84px "Arial Black",sans-serif'; x.fillText(P.me+' : '+P.ai,w/2,h/2+4); x.font='800 30px sans-serif'; x.fillStyle='#f4f4f4'; x.fillText('나',60,h/2); x.fillText('샤오린',w-80,h/2); CP.ppTex.needsUpdate=true; }
+function cpPPHud(){ let h=$('#ppHud'); if(!h){ h=document.createElement('div'); h.id='ppHud'; h.style.cssText='position:fixed;left:50%;top:calc(118px + var(--sat,0px));transform:translateX(-50%);z-index:40;background:rgba(8,22,10,.8);color:#fff;border:1px solid rgba(122,255,74,.5);border-radius:14px;padding:8px 16px;text-align:center;font:700 12.5px sans-serif;pointer-events:none;max-width:92vw'; document.body.appendChild(h); }
+  const P=CP.pp; h.innerHTML=`<div style='font:900 22px sans-serif'>🏓 나 ${P.me} : ${P.ai} 샤오린</div><div style='opacity:.85;margin-top:3px'>${isTouch?'조이스틱을 좌우로 밀어 움직여요 · 공이 오면 저절로 쳐요':'A·D 또는 ←→로 움직여요 · 공이 오면 저절로 쳐요 · 스페이스 서브 · E 그만하기'}</div><div style='opacity:.6;margin-top:2px'>라켓 가운데로 받으면 안전하고, 끝으로 받으면 각이 커져요 · 7점 먼저 내면 30코인</div>`; cpPPBoard(); }
+function cpPPStart(){ if(CP.pp||SHG.room!=='cp3') return; const R=SH_R.cp3;
+  CP.pp={me:0,ai:0,serve:'me',hold:true,wait:2.4,f:null,az:PPT.TZ,pz:PPT.TZ,err:0,sw:0,asw:0,rally:0,sp:true,cam:{camDist,pitch}};
+  pState.x=R.cx+PPT.PX; pState.z=R.cz+PPT.TZ+.28; pState.y=0; pState.vy=0; pState.face=-Math.PI/2; yaw=Math.PI/2; pitch=.62; camDist=4.6;
+  CP.ppPad.visible=true; CP.ppBall.visible=true; cpPPHud(); toast('샤오린과 탁구 시작! 공이 오면 저절로 쳐요'); }
+function cpPPStop(msg){ const P=CP.pp; if(!P) return; CP.pp=null; camDist=P.cam.camDist; pitch=P.cam.pitch; pState.vy=0;
+  if(CP.ppPad) CP.ppPad.visible=false; if(CP.ppBall) CP.ppBall.visible=false; const h=$('#ppHud'); if(h) h.remove(); cpPPBoard(); if(msg) toast(msg); }
+function cpPPHit(){ try{ chime(86+Math.floor(Math.random()*4),'sine',.05,.12); }catch(e){} }
+// one shot: from the hitter's bat over the net, a bounce on the far half (at fb of the way), on to the receiver's bat line
+function cpPPShot(who,off){ const P=CP.pp, serve=P.hold; P.hold=false; if(!serve) P.rally++;
+  const fz=who==='me'?P.pz:P.az, fx=who==='me'?PPT.HM:PPT.HA, tx=who==='me'?PPT.HA:PPT.HM;
+  let L; if(who==='me') L=PPT.TZ+clamp((off==null?rand(-.4,.4):off)*.82+rand(-.08,.08),-.95,.95);
+  else { L=PPT.TZ+rand(-.62,.62)*Math.min(1,.7+P.rally*.05); if(!serve&&Math.random()<.07) L=PPT.TZ+(Math.random()<.5?-1:1)*rand(.8,.95); }
+  const fb=.6; P.f={fx,fz,tx,tz:fz+(L-fz)/fb,T:serve?1.15:clamp(1.05-P.rally*.035,.6,1.05),el:0,fb,to:who==='me'?'ai':'me',out:false,chk:false,done:false};
+  if(who==='me'){ P.sw=.28; P.err=rand(-.36,.36)*(1+P.rally*.05); } else P.asw=.28; cpPPHit(); }
+function cpPPPoint(w,why){ const P=CP.pp; P[w]++; P.f=null; P.rally=0; if((P.me+P.ai)%2===0) P.serve=P.serve==='me'?'ai':'me'; P.hold=true; P.wait=P.serve==='me'?2.2:1.2;
+  if(P.me>=7||P.ai>=7){ if(P.me>P.ai){ addCoins(30); toast(`샤오린을 ${P.me}:${P.ai}로 이겼어요! +30코인 · 그만하려면 E`); try{ chime(84,'triangle',.12,.8); }catch(e){} } else toast(`샤오린 승리 ${P.ai}:${P.me} · 바로 한 판 더 해요. 그만하려면 E`);
+    P.me=0; P.ai=0; P.serve='me'; P.wait=3.4; }
+  else toast((why?why+' ':'')+(w==='me'?`득점! ${P.me}:${P.ai}`:`샤오린 득점 ${P.me}:${P.ai}`)); cpPPHud(); }
+function cpPPPlayer(dt,t){ const P=CP.pp, R=SH_R.cp3; if(MAP!=='shanghai'||SHG.room!=='cp3'||!inGame){ cpPPStop(); return; }
+  const ix=clamp((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+jv.x,-1,1);
+  P.pz=clamp(P.pz-ix*3.6*dt,PPT.TZ-1.45,PPT.TZ+1.45); pState.x=R.cx+PPT.PX; pState.z=R.cz+P.pz+.28; pState.y=0; pState.vy=0; pState.face=-Math.PI/2;
+  player.root.position.set(pState.x,0,pState.z); player.root.rotation.set(0,pState.face,0); poseChar(player,Math.abs(ix)>.1?'walk':'idle',t,0); pAct='idle';
+  P.sw=Math.max(0,P.sw-dt); P.asw=Math.max(0,P.asw-dt);
+  CP.ppPad.position.set(PPT.HM,1,P.pz); CP.ppPad.rotation.set(0,P.sw>0?Math.sin(P.sw/.28*Math.PI)*1.1:0,0);
+  // 샤오린 follows the ball (with a little error that grows with the rally) and returns to the middle otherwise
+  const F=P.f; let tgt=PPT.TZ; if(F&&F.to==='ai'&&!F.out) tgt=F.tz+P.err; else if(P.hold&&P.serve==='ai') tgt=P.az;
+  const asp=1.7+P.rally*.04; P.az=clamp(P.az+clamp(tgt-P.az,-asp*dt,asp*dt),PPT.TZ-1.5,PPT.TZ+1.5);
+  const O=CP.opp.P.root; O.position.set(R.cx+PPT.AX,0,R.cz+P.az-.28); O.rotation.y=Math.PI/2; CP.ppPadAI.position.set(PPT.HA,1,P.az); CP.ppPadAI.rotation.set(0,P.asw>0?-Math.sin(P.asw/.28*Math.PI)*1.1:0,0);
+  const b=CP.ppBall, sp=!!keys.Space, tap=sp&&!P.sp; P.sp=sp;
+  if(P.hold){ const me=P.serve==='me'; b.position.set(me?PPT.HM-.05:PPT.HA+.05,1.05+Math.abs(Math.sin(t*4))*.18,me?P.pz:P.az); P.wait-=dt;
+    if((me&&(tap||P.wait<=0))||(!me&&P.wait<=0)) cpPPShot(P.serve); return; }
+  if(!F) return; F.el+=dt; const f=F.el/F.T, bx=F.fx+(F.tx-F.fx)*f, bz=F.fz+(F.tz-F.fz)*f; let by;
+  if(f<F.fb){ const u=f/F.fb; by=1+(PPT.TOP-1)*u+.32*4*u*(1-u); }
+  else if(F.out){ by=Math.max(.04,PPT.TOP-(f-F.fb)*2.2); }
+  else if(f<1){ const u=(f-F.fb)/(1-F.fb); by=PPT.TOP+(1-PPT.TOP)*u+.26*4*u*(1-u); }
+  else by=Math.max(.04,1-(f-1)*2.4);
+  b.position.set(bx,by,bz);
+  if(!F.chk&&f>=F.fb){ F.chk=true; const lz=F.fz+(F.tz-F.fz)*F.fb; if(Math.abs(lz-PPT.TZ)>PPT.W) F.out=true; else { try{ chime(93,'sine',.03,.06); }catch(e){} } }
+  if(!F.done&&f>=1){ F.done=true; if(!F.out){ const rec=F.to, pz=rec==='me'?P.pz:P.az, reach=rec==='me'?.46:.36; if(Math.abs(bz-pz)<reach){ cpPPShot(rec,(bz-pz)/reach); return; } } }
+  if(F.done&&f>=1.45){ if(F.out) cpPPPoint(F.to,'아웃!'); else cpPPPoint(F.to==='me'?'ai':'me'); } }
 const SH_SPOTS=[{n:'INS LAND 티켓 오피스 (ALL PASS)',x:SHX-90,z:SHZ-2,cat:'ins'},{n:'1F 위저드 시어터 (이머시브 연극)',ins:1,cat:'ins'},{n:'2F HUSH (힙합)',ins:2,cat:'ins'},{n:'3F KEZEE · RADI (라이브)',ins:3,cat:'ins'},{n:'4F DIRTY HOUSE (테크노)',ins:4,cat:'ins'},{n:'5F FRIENDS (대기실)',ins:5,cat:'ins'},{n:'6F JUMP STAGE 팡팡',ins:6,cat:'ins'},
   {n:'C·PARK 입구 (지하 계단)',cp:'gate',cat:'cp'},{n:'C·PARK 지하 통로',cp:'cp',cat:'cp'},{n:'白雪 BAISUE (레드·보라 바 · 강아지)',cp:'cp1',cat:'cp'},{n:'黑白 BLACK & WHITE (게임 · 전시)',cp:'cp2',cat:'cp'},{n:'CEDAR LAND (탁구 · DJ)',cp:'cp3',cat:'cp'},
   {n:'미술관 입구 (SYSTEM)',x:SHX+1,z:SHZ+1,cat:'sys'},{n:'SYSTEM 줄 끝 (1km)',x:SHX+1080,z:SHZ-2,cat:'sys'},{n:'1·2F 조니 뎁 그림전',room:'gal',cat:'sys'},{n:'화물 엘리베이터 (드럼통 DJ)',room:'lift',cat:'sys'},{n:'4F SYSTEM 메인 스테이지',room:'hall',cat:'sys'},{n:'5F 그린 룸 (계단)',room:'green',cat:'sys'},
@@ -8726,6 +8824,20 @@ updaters.push((t,dt)=>{ const P=skyLogoSpot(); SKYL.on+=((P?1:0)-SKYL.on)*Math.m
 // add an entry here whenever a new club, experience zone or shop opens. opened = when it went live; everything below shows for 3 days from then.
 // route points are map-local [x,z]; steps are [index of the route point where the step starts, text].
 const NEW_SPACES=[
+ {id:'cpark',map:'shanghai',mapName:'상하이',name:'C·PARK 纯音乐公园',kind:'지하 음악 공원',opened:Date.parse('2026-12-06T09:00:00Z'),
+  cards:[{img:'assets/news/cpark-1.jpg',h:'INS 옆 계단을 내려가면 C·PARK',p:'황푸강변 INS LAND 건물 앞, C PARK 기둥 간판 아래 계단으로 내려가요. 입장은 무료예요.'},
+    {img:'assets/news/cpark-2.jpg',h:'지하 통로를 따라 바 세 곳',p:'나무 천장 아래 긴 통로에 白雪, 黑白, CEDAR LAND가 문 없이 나란히 열려 있어요. 그대로 걸어 들어가 왔다 갔다 해요.'},
+    {img:'assets/news/cpark-3.jpg',h:'白雪 BAISUE: 강아지가 사는 바',p:'레드·보라 조명, 스티커 벽, 팔레트 DJ 부스. 돌아다니는 강아지를 쓰다듬어 줘요.'},
+    {img:'assets/news/cpark-4.jpg',h:'CEDAR LAND: 내 캐릭터로 탁구',p:'탁구대 앞에서 E를 누르면 샤오린과 7점 내기. 좌우로 움직이면 저절로 쳐요. 이기면 30코인, 옆에서는 DJ가 틀어요.'},
+    {img:'assets/news/cpark-5.jpg',h:'계단 앞 出界 댄스 부스',p:'C·PARK 계단 옆 카모 캡슐 부스에 들어가 12초 동안 춤추면 영상이 찍혀요. 유리 너머로 다들 구경해요.'}],
+  route:{pts:[[60,-3018],[10,-3012],[-40,-3006],[-58,-3004.5],[-58,-3001]],spot:[-58,-3004.5],pad:[30,24,10,20],
+    steps:[[0,'강변 산책로를 따라 INS LAND 쪽으로 걸어요'],[2,'미술관을 지나 INS 건물 앞, C PARK 기둥 간판을 찾아요'],[3,'계단 앞에서 E를 누르면 지하로 내려가요']]}},
+ {id:'ins',map:'shanghai',mapName:'상하이',name:'INS LAND 新乐园',kind:'클럽 빌딩',opened:Date.parse('2026-11-28T08:38:00Z'),promo:Date.parse('2026-12-06T09:00:00Z'),
+  cards:[{img:'assets/news/ins-1.jpg',h:'1층부터 6층까지 통째로 클럽',p:'황푸강변 SYSTEM 미술관 옆 황금빛 건물이에요. 티켓 오피스에서 ALL PASS 하나로 모든 층에 들어가요.'},
+    {img:'assets/news/ins-2.jpg',h:'1F 위저드 시어터',p:'촛불 켜진 대연회장 위로 황금용이 날아다니고, 배우들이 이머시브 연극을 해요.'},
+    {img:'assets/news/ins-3.jpg',h:'층마다 다른 클럽, 스티커 카드',p:'2F HUSH 힙합, 3F KEZEE 라이브, 4F DIRTY HOUSE 테크노, 6F 점프 스테이지. 처음 들어가는 층마다 스티커 카드와 프리드링크 쿠폰을 줘요.'}],
+  route:{pts:[[60,-3018],[10,-3012],[-60,-3006],[-90,-3002],[-94,-2997]],spot:[-94,-3000],pad:[30,24,10,20],
+    steps:[[0,'강변 산책로를 따라 미술관 쪽으로 걸어요'],[2,'미술관을 지나면 황금빛 INS LAND 건물이에요'],[3,'빨간 문 앞에서 E를 누르면 티켓 오피스예요']]}},
  {id:'edm',map:'playa',mapName:'사막점',name:'EDM 메인 스테이지',kind:'스테이지',opened:Date.parse('2026-11-12T13:45:00Z'),
   cards:[{img:'assets/news/edm-1.jpg',h:'사막점에 EDM 메인 스테이지가 열렸어요',p:'도착 게이트 뒤편, 사막점에서 가장 큰 무대예요. 하늘로 솟는 빛기둥을 찾으세요.'},
     {img:'assets/news/edm-2.jpg',h:'무지개 왕관과 움직이는 조명',p:'스크린 벽 위로 왕관 모양 조형물이 빛나고, 타워 네 개에서 빔이 쉬지 않고 움직여요.'},
@@ -8754,7 +8866,7 @@ const NEW_SPACES=[
     steps:[[0,'거리 입구에서 앞으로 쭉 걸어요'],[1,'횡단보도를 지나면 왼쪽에 초록 네온 간판이 보여요'],[3,'검은 건물 옆 골목으로 들어가요'],[4,'경호원에게 신분증을 보여 주고 초록 스티커를 받아요'],[5,'계단을 끝까지 올라가면 링이에요']]}}];
 const NS={cur:null,mode:'',raf:0,t0:0,arr:0};
 const NS_DAYS=3;
-function nsActive(){ const now=schNow(); return NEW_SPACES.filter(s=>now>=s.opened&&now<s.opened+NS_DAYS*864e5); }
+function nsActive(){ const now=schNow(); return NEW_SPACES.filter(s=>{ const st=s.promo||s.opened; return now>=st&&now<st+NS_DAYS*864e5; }); } // promo: a place that opened without a popup gets its 3 days from then
 function nsAge(s){ const h=(schNow()-s.opened)/36e5; return h<24?'오늘 오픈':`오픈 ${Math.floor(h/24)+1}일째`; }
 // each popup comes back on every visit for the 3 days, until the player taps "다시 안 보기" (remembered on this device)
 function nsOff(k){ try{ return localStorage.getItem('playa-ns-off-'+k)==='1'; }catch(e){ return false; } }
@@ -8791,6 +8903,10 @@ NS_DRAW.playa=function(x,P,k){ const T=(s,lx,z,c,f)=>{ const p=P(lx,z); x.fillSt
   { const c=P(0,0); x.fillStyle='#3a2f3a'; x.beginPath(); x.arc(c[0],c[1],300*k,0,6.3); x.fill(); x.fillStyle='#ffb347'; x.beginPath(); x.arc(c[0],c[1],5,0,6.3); x.fill(); }
   BOOTHS.forEach(b=>{ const p=P(b.pos.x,b.pos.z), me=b.id==='edm'; x.fillStyle=me?'#ff3df0':b.col; x.beginPath(); x.arc(p[0],p[1],me?26:11,0,6.3); x.fill(); if(me){ x.strokeStyle='#3dff6a'; x.lineWidth=5; x.stroke(); } T(me?'EDM':b.name,b.pos.x,b.pos.z-(me?-13:9),me?'#fff':'#cfd0d8',me?'900 30px sans-serif':'600 20px sans-serif'); });
   { const p=P(0,136); x.fillStyle='#8a6a4a'; x.fillRect(p[0]-26,p[1]-5,52,10); T('도착 게이트',0,125,'#e9e6df','600 22px sans-serif'); } };
+{ const base=NS_DRAW.shanghai; NS_DRAW.shanghai=function(x,P,k){ base(x,P,k); // INS LAND and the C·PARK stairs next to the museum
+  const a=P(-48,-2994), b=P(-140,-2950); x.fillStyle='#3a2c10'; x.fillRect(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));
+  const T=(s,lx,z,c,f)=>{ const p=P(lx,z); x.fillStyle=c; x.font=f; x.textAlign='center'; x.textBaseline='middle'; x.fillText(s,p[0],p[1]); };
+  T('INS LAND',-94,-2975,'#ffb040','900 40px sans-serif'); const c=P(-58,-3000.5); x.fillStyle='#7aff4a'; x.beginPath(); x.arc(c[0],c[1],9,0,6.3); x.fill(); T('C·PARK ↓',-58,-3006,'#7aff4a','900 22px sans-serif'); }; }
 const NS_ORG={itaewon:()=>OX,nami:()=>NX,sphere:()=>SPX,playa:()=>0,shanghai:()=>SHX};
 function nsRoute(s){ const el=$('#nsPop'); NS.cur=s; NS.mode='route'; const R=s.route;
   el.querySelector('.ns-in').innerHTML=`<div class='ns-head'><b><span class='tag'>NEW</span>${esc(s.name)} 가는 길</b><button class='ns-x' data-ns='x'>닫기</button></div>
@@ -8828,7 +8944,7 @@ updaters.push(t=>{ if(t-(NS.ck||0)<.5) return; NS.ck=t; const A=nsActive();
   // first screen: the card news, once per visit
   if(!inGame){ if(t>1.2&&!$('#creator').hidden&&!document.body.classList.contains('dressing')){ const s=A.find(s=>!nsSeen('news-'+s.id)); if(s){ nsMark('news-'+s.id); nsNews(s); } } return; }
   // arriving on a map that has a new place: how to get there, once per visit
-  const s=A.find(s=>s.map===MAP&&!nsSeen('route-'+s.id)); if(!s){ NS.arr=0; return; } if(!NS.arr){ NS.arr=t; return; } if(t-NS.arr<1.4||BM.mode||!$('#sp').hidden) return;
+  const s=A.find(s=>s.map===MAP&&!nsSeen('route-'+s.id)); if(!s){ NS.arr=0; return; } if(!NS.arr){ NS.arr=t; return; } if(t-NS.arr<1.4||BM.mode||!$('#sp').hidden||CP.pp||(MAP==='shanghai'&&SHG.room!=='out')) return; // never over a game or inside a club
   nsMark('route-'+s.id); nsRoute(s); });
 
 /* ================= BOOT ================= */
