@@ -480,6 +480,7 @@ body.dressing .mapsel{display:none}
 #danceChips .chip{flex:none;font-size:12px;padding:6px 10px;min-height:32px}
 #danceChips .chip.pv{outline:2px solid var(--ember);outline-offset:1px}
 #danceChips{flex-wrap:wrap!important;max-height:108px;overflow-y:auto}
+#sp.pp{max-height:96vh;bottom:calc(8px + var(--sab))}
 #sp.float{bottom:auto;transform:translate(-50%,-100%);width:min(290px,86vw);max-height:52vh;padding:8px 10px;border-radius:14px;overflow:visible}
 #sp.float #spBody{max-height:calc(52vh - 50px);overflow-y:auto}
 #sp.float::after{content:'';position:absolute;left:var(--ax,50%);bottom:-7px;width:13px;height:13px;background:var(--panel);transform:translateX(-50%) rotate(45deg);border-right:1px solid var(--panel-line);border-bottom:1px solid var(--panel-line)}
@@ -2910,7 +2911,7 @@ function drawScope(cv,k){ const x=cv.getContext('2d'), W=cv.width, H=cv.height, 
   else { x.save(); x.translate(cx,cy); x.rotate(.5); x.scale(1,.35); for(let i=0;i<2200;i++){ const r=Math.pow(Math.random(),1.8)*140, a=Math.random()*Math.PI*2; x.fillStyle=`rgba(${230+Math.random()*25|0},${205+Math.random()*40|0},255,${(.15+Math.random()*.5).toFixed(2)})`; x.fillRect(Math.cos(a)*r,Math.sin(a)*r,1.5,1.5); }
     const core=x.createRadialGradient(0,0,0,0,0,40); core.addColorStop(0,'rgba(255,245,230,.95)'); core.addColorStop(1,'rgba(255,245,230,0)'); x.fillStyle=core; x.beginPath(); x.arc(0,0,40,0,Math.PI*2); x.fill(); x.restore(); }
   const v=x.createRadialGradient(cx,cy,W*.32,cx,cy,W*.5); v.addColorStop(0,'rgba(0,0,0,0)'); v.addColorStop(1,'rgba(0,0,0,1)'); x.fillStyle=v; x.fillRect(0,0,W,H); }
-function openSp(title,sub,html,handler){ for(const k in keys) keys[k]=false; const spE=$('#sp'); spE.classList.remove('float'); spE.style.top=''; spE.style.left=''; spFloat=null; $('#spTitle').textContent=title; $('#spSub').textContent=sub||''; $('#spBody').innerHTML=html; spHandler=handler||null; $('#sp').hidden=false; }
+function openSp(title,sub,html,handler){ for(const k in keys) keys[k]=false; const spE=$('#sp'); spE.classList.remove('float','pp'); spE.style.top=''; spE.style.left=''; spFloat=null; $('#spTitle').textContent=title; $('#spSub').textContent=sub||''; $('#spBody').innerHTML=html; spHandler=handler||null; $('#sp').hidden=false; }
 function closeSp(){ $('#sp').hidden=true; spHandler=null; spFloat=null; }
 $('#spClose').addEventListener('click',closeSp);
 $('#spBody').addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(b&&spHandler) spHandler(b.dataset.act,b); });
@@ -4615,7 +4616,7 @@ function musicTarget(){ let best=null, bv=.02;
   if(best.kind==='booth') return Object.assign(best,{name:best.b.name+' 부스',key:'booth:'+best.b.id});
   const Z=best.Z, nz=(typeof NM!=='undefined'&&NM.zones||[]).find(z=>z.Z===Z);
   return Object.assign(best,{name:nz?nz.name:(MC_ZN[Z.id]||Z.id),key:'zone:'+Z.id}); }
-const MC_ZN={'sh-lift':'상하이 화물 엘리베이터','sh-hall':'상하이 4F SYSTEM 홀','sh-green':'상하이 5F 그린 룸','sh-i2':'INS 2F HUSH','sh-i3':'INS 3F KEZEE','sh-i4':'INS 4F DIRTY HOUSE','sh-i5':'INS 5F FRIENDS','sh-i6':'INS 6F 점프 스테이지',studio:'익스텐디드 스튜디오',ring:'링',teller:'B1 텔러',shelter:'4F 쉘터',paper:'5F 페이퍼',sphere:'스피어',jazz:'재즈 라운지',disco:'디스코',potty:'파티 포티','bm-war':'테크노 아트카','bm-bus':'하우스 아트카 버스'};
+const MC_ZN={'sh-cp1':'C·PARK 白雪 BAISUE','sh-cp2':'C·PARK 黑白 BLACK & WHITE','sh-cp3':'C·PARK CEDAR LAND','sh-lift':'상하이 화물 엘리베이터','sh-hall':'상하이 4F SYSTEM 홀','sh-green':'상하이 5F 그린 룸','sh-i2':'INS 2F HUSH','sh-i3':'INS 3F KEZEE','sh-i4':'INS 4F DIRTY HOUSE','sh-i5':'INS 5F FRIENDS','sh-i6':'INS 6F 점프 스테이지',studio:'익스텐디드 스튜디오',ring:'링',teller:'B1 텔러',shelter:'4F 쉘터',paper:'5F 페이퍼',sphere:'스피어',jazz:'재즈 라운지',disco:'디스코',potty:'파티 포티','bm-war':'테크노 아트카','bm-bus':'하우스 아트카 버스'};
 // each genre pulls recent shows from official DJ / label channels
 // each genre: Korean name, official DJ / label channels, and the Mixcloud tag whose most-played mixes join the pool
 const MC_G={techno:['테크노',['residentadvisor','CarlCox'],'techno'],house:['하우스',['Defectedrecords'],'house'],afro:['아프로 하우스',['keinemusik'],'afro-house'],
@@ -4629,7 +4630,7 @@ function mcMusicOnly(c){ const n=c&&c.name||'', a=c&&c.audio_length||0; return !
 const MC_ORIGIN='https://player-widget.mixcloud.com';
 const MC_NOVOL=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const MC={iframe:null,target:null,genre:'',list:[],idx:0,cur:null,playing:false,paused:false,vol:-1,mid:0,fails:0,cache:{},showT:0};
-const MC_DEF={edm:'edm','sh-lift':'techno','sh-hall':'techno','sh-green':'house','sh-i2':'deephouse','sh-i3':'edm','sh-i4':'techno','sh-i5':'house','sh-i6':'edm',studio:'house',ring:'house',teller:'techno',techno:'techno',house:'house',afro:'afro',melodic:'melodic',trance:'trance',dnb:'dnb',psy:'psy',dubstep:'dubstep',hardstyle:'hardstyle',
+const MC_DEF={edm:'edm','sh-cp1':'house','sh-cp2':'deephouse','sh-cp3':'house','sh-lift':'techno','sh-hall':'techno','sh-green':'house','sh-i2':'deephouse','sh-i3':'edm','sh-i4':'techno','sh-i5':'house','sh-i6':'edm',studio:'house',ring:'house',teller:'techno',techno:'techno',house:'house',afro:'afro',melodic:'melodic',trance:'trance',dnb:'dnb',psy:'psy',dubstep:'dubstep',hardstyle:'hardstyle',
   shelter:'techno',paper:'house',sphere:'edm',jazz:'jazz',disco:'house',potty:'house','nm-jandi':'house','nm-hanok':'afro','nm-soop':'techno','nm-exp':'eclectic','nm-hut':'deephouse','nm-aero':'house','bm-war':'techno','bm-bus':'house'};
 // every stage plays only its own genre
 function mcDefault(T){ return MC_DEF[T.kind==='booth'?T.b.id:T.Z.id]||'deephouse'; }
@@ -6293,7 +6294,7 @@ function presListen(){ if(PRES.listening||!AUTH.db) return; PRES.listening=true;
 function presStart(){ if(!AUTH.db||!AUTH.user) return; presListen(); PRES.ref=AUTH.db.ref('presence/'+AUTH.user.uid); PRES.ref.onDisconnect().remove(); PRES.lookSig=''; PRES.lastSent=null; }
 
 function presInside(){ try{ if(MAP==='itaewon'){ if(TEL.in) return 'teller'; if(RING.in) return 'ring'; if(IT.floor===3) return 'shelter'; if(IT.floor===4) return 'paper'; } if(MAP==='sphere'&&SPH.inside) return 'sphere'; if(MAP==='shanghai'){ const r=shRoomAt(pState.x,pState.z); if(r!=='out') return 'sh-'+r; } }catch(e){} return ''; }
-const IN_NAME={'sh-gal':'상하이 그림전 안','sh-lift':'상하이 화물 엘리베이터 안','sh-hall':'상하이 4F SYSTEM 홀 안','sh-green':'상하이 5F 그린 룸 안','sh-i2':'INS 2F HUSH 안','sh-i3':'INS 3F KEZEE 안','sh-i4':'INS 4F DIRTY HOUSE 안','sh-i5':'INS 5F FRIENDS 안','sh-i6':'INS 6F 점프 스테이지 안',teller:'B1 텔러 안',ring:'링 안',shelter:'4F 쉘터 안',paper:'5F 페이퍼 안',sphere:'지구본점 공연장 안'};
+const IN_NAME={'sh-cp':'상하이 C·PARK 지하 통로','sh-cp1':'C·PARK 白雪 BAISUE 안','sh-cp2':'C·PARK 黑白 BLACK & WHITE 안','sh-cp3':'C·PARK CEDAR LAND 안','sh-gal':'상하이 그림전 안','sh-lift':'상하이 화물 엘리베이터 안','sh-hall':'상하이 4F SYSTEM 홀 안','sh-green':'상하이 5F 그린 룸 안','sh-i2':'INS 2F HUSH 안','sh-i3':'INS 3F KEZEE 안','sh-i4':'INS 4F DIRTY HOUSE 안','sh-i5':'INS 5F FRIENDS 안','sh-i6':'INS 6F 점프 스테이지 안',teller:'B1 텔러 안',ring:'링 안',shelter:'4F 쉘터 안',paper:'5F 페이퍼 안',sphere:'지구본점 공연장 안'};
 const MAP_NAME={playa:'🏜 사막점',itaewon:'🇰🇷 이태원',nami:'🌲 동물원점',sphere:'🔮 지구본점',shanghai:'🇨🇳 상하이점'};
 // who is online right now (fresh within 30s), me excluded
 function presOnline(){ const now=Date.now(), me=AUTH.user&&AUTH.user.uid; return Object.entries(PRES.others).filter(([u,v])=>u!==me&&v&&now-(v.t||0)<120000).map(([uid,v])=>({uid,...v})); }
@@ -7030,8 +7031,8 @@ const SH_TR={
   hall:{name:'화이트 노이즈 시스템',bpm:132,root:29,kick:K4,hat:OFF,h16:1,rim:'..x...x...x...x.',bass:'.0.0.0.0.0.0.0.0',bt:'rumble',prog:[[0,'min'],[0,'min'],[-2,'min'],[0,'min']]},
   green:{name:'그린 룸 그루브',bpm:124,root:34,kick:K4,hat:OFF,oh:OFF,clap:CL,bass:'0.0..0.0..c.0.7.',bt:'pluck',prog:[[0,'min7'],[5,'min7'],[3,'maj7'],[-2,'dom7']],chord:'x..x..x.......x.',ct:'stab'} };
 // the camera may sit behind a wall (the walls only show from inside) but never above the ceiling or among the ivy
-function shCam(){ const r=SHG.room; if(r==='out') return; const R=SH_R[r], c=camera.position, top=r[0]==='i'||r==='w5'?R.h-.3:r==='green'?3.05:r==='lift'?R.h-.35:r==='gal'?4.1:R.h-2.2; if(c.y>top) c.y=top; if(c.y<pState.y+.6) c.y=pState.y+.6; }
-function shRoomAt(x,z){ for(const k of ['gal','lift','hall','green','i1','i2','i3','i4','i5','i6','w5','ist']){ const R=SH_R[k]; if(Math.abs(x-R.cx)<R.w/2+4&&Math.abs(z-R.cz)<R.d/2+4) return k; } return 'out'; }
+function shCam(){ const r=SHG.room; if(r==='out') return; const R=SH_R[r], c=camera.position, top=r[0]==='i'||r==='w5'||r[0]==='c'?R.h-.3:r==='green'?3.05:r==='lift'?R.h-.35:r==='gal'?4.1:R.h-2.2; if(c.y>top) c.y=top; if(c.y<pState.y+.6) c.y=pState.y+.6; }
+function shRoomAt(x,z){ for(const k of ['gal','lift','hall','green','i1','i2','i3','i4','i5','i6','w5','ist','cp','cp1','cp2','cp3']){ const R=SH_R[k]; if(Math.abs(x-R.cx)<R.w/2+4&&Math.abs(z-R.cz)<R.d/2+4) return k; } return 'out'; }
 function clampShanghai(){ const r=shRoomAt(pState.x,pState.z);
   if(r==='out'){ const R=SH_R.out; pState.x=clamp(pState.x,R.x0,R.x1); pState.z=clamp(pState.z,R.z0,R.z1); return; }
   const R=SH_R[r]; pState.x=clamp(pState.x,R.cx-R.w/2+.45,R.cx+R.w/2-.45); pState.z=clamp(pState.z,R.cz-R.d/2+.45,R.cz+R.d/2-.45);
@@ -7933,7 +7934,7 @@ function shTick(t,dt){ const inS=MAP==='shanghai'; document.body.classList.toggl
   if(dust) dust.visible=false; stormNext=Math.max(stormNext,30); if(stormOn){ stormOn=false; stormLeft=0; }
   const room=shRoomAt(pState.x,pState.z); SHG.room=room; const u=sky.material.uniforms;
   if(room==='out'){ u.top.value.set(0x03040c); u.hor.value.set(0x3a2448); u.bot.value.set(0x0a0a14); scene.fog.color.set(0x12142a); scene.fog.near=180; scene.fog.far=LOW?650:1300; hemi.intensity=.5; }
-  else { scene.fog.color.set({gal:0xd8d4cc,lift:0x14081e,hall:0x111113,green:0x4a7a62,i1:0x140c1e,i2:0x1a0804,i3:0x0c0618,i4:0x200202,i5:0x140a12,i6:0x140404,w5:0x1a1640,ist:0x2a1a1a}[room]); scene.fog.near=room==='gal'?60:room==='hall'?3:room==='green'?1:30; scene.fog.far=room==='hall'?58:room==='gal'?160:room==='green'?19:110; hemi.intensity=room==='gal'?.9:room==='hall'?.16:.35; }
+  else { scene.fog.color.set({gal:0xd8d4cc,lift:0x14081e,hall:0x111113,green:0x4a7a62,i1:0x140c1e,i2:0x1a0804,i3:0x0c0618,i4:0x200202,i5:0x140a12,i6:0x140404,w5:0x1a1640,ist:0x2a1a1a,cp:0x14100c,cp1:0x1a0614,cp2:0x161616,cp3:0x0e1a0a}[room]); scene.fog.near=room==='gal'?60:room==='hall'?3:room==='green'?1:30; scene.fog.far=room==='hall'?58:room==='gal'?160:room==='green'?19:110; hemi.intensity=room==='gal'?.9:room==='hall'?.16:.35; }
   renderer.setClearColor(scene.fog.color);
   if(room==='out'&&SHG.sights){ for(const S of SHG.sights){ if(S.seen) continue; if(Math.hypot(S.x-pState.x,S.z-pState.z)<11){ S.seen=true; toast(S.fact); break; } }
     if(SHG.clock){ const d=new Date(); SHG.clock.forEach(C=>{ C.mm.rotation.z=-d.getMinutes()/60*Math.PI*2; C.hh.rotation.z=-(d.getHours()%12+d.getMinutes()/60)/12*Math.PI*2; }); }
@@ -7952,15 +7953,258 @@ function shTick(t,dt){ const inS=MAP==='shanghai'; document.body.classList.toggl
   if(room==='green'){ const Z=SHG.zones.green, b=Z.running?boothBeat(Z,t):t*2.07, ph=((b%1)+1)%1, k=Math.exp(-ph*4), beat=Math.floor(b);
     SHG.greenL.intensity=1.1+1.1*k; SHG.lm.opacity=0; if(SHG.fuzz) SHG.fuzz.uniforms.uT.value=t; if(SHG.pink) SHG.pink.opacity=.55+.35*k; SHG.lasers.forEach(L=>{ L.l.rotation.y=Math.PI+(L.k-4)*.18+Math.sin(t*.9+L.ph)*.35; L.l.rotation.x=.12+Math.sin(t*.6+L.ph)*.12; });
     if(SHG.tiles&&SHG.tiles.beat!==beat){ SHG.tiles.beat=beat; const T=SHG.tiles, c=T.c; for(let i=0;i<T.n;i++){ const on=Math.random()<.35; c.setRGB(on?.15:.01,on?1:.12,on?.35:.04); T.m.setColorAt(i,c.multiplyScalar(.45)); } T.m.instanceColor.needsUpdate=true; } } }
+/* ================= SHANGHAI · C·PARK 纯音乐公园: an underground music park under Zhaohua Road, off Yan'an West Road =================
+   Stairs from the riverside walk go down to one long underground passage (slatted wood ceiling, poster light boxes).
+   Three places open off it, each its own room: 白雪 BAISUE (red and purple bar, sticker walls, a pallet DJ booth, a dog),
+   黑白 BLACK & WHITE (racing game on the projector, a small exhibition, music to listen to) and
+   CEDAR LAND (green walls, gold foil ceiling, ping-pong tables you can really play against an NPC, a DJ beside them). Free entry. */
+const CP={arm:true,X:SHX-196,Z:SHZ+1.5,g:{},dog:null,rally:null,scr:null,foil:[],lt:{},zones:{},ball:null};
+Object.assign(SH_R,{ cp:{cx:SHX+5300,cz:SHZ,w:56,d:12,h:4.4}, cp1:{cx:SHX+5400,cz:SHZ,w:26,d:20,h:5}, cp2:{cx:SHX+5500,cz:SHZ,w:28,d:20,h:6}, cp3:{cx:SHX+5600,cz:SHZ,w:28,d:22,h:4.6} });
+const CP_V={ cp1:{n:'白雪 BAISUE',sub:'레드·보라 조명 바 · 강아지',col:'#ff3d8a',dx:-12},
+  cp2:{n:'黑白 BLACK & WHITE',sub:'게임 · 전시 · 음악 감상',col:'#e8e8e8',dx:4},
+  cp3:{n:'CEDAR LAND',sub:'탁구장 · DJ',col:'#7aff4a',dx:18} };
+const CP_TR={
+  cp1:{name:'白雪 레드 그루브',bpm:122,root:33,kick:K4,hat:OFF,clap:CL,bass:'0..0.0..0..0.0..',bt:'pluck',prog:[[0,'min7'],[5,'min7'],[3,'maj7'],[-2,'dom7']],chord:'x..x..x.......x.',ct:'stab'},
+  cp2:{name:'흑백 리스닝',bpm:100,root:33,kick:'x.......x.......',hat:'..x...x...x...x.',bass:'0.......0.......',bt:'sub',prog:[[0,'min7'],[3,'maj7'],[5,'min7'],[-2,'maj7']],chord:'x...............',ct:'pad'},
+  cp3:{name:'세다 랜드 핑퐁',bpm:126,root:36,kick:K4,hat:OFF,oh:OFF,clap:CL,bass:'0.0..0.0..c.0.7.',bt:'pluck',prog:[[0,'maj7'],[5,'maj7'],[-3,'min7'],[2,'dom7']],chord:'x..x..x.......x.',ct:'stab'} };
+function cpGo(k,msg){ CP.arm=false; const R=SH_R[k]; SHG.st=false;
+  if(k==='gate'){ shGo('out',CP.X,CP.Z-6,0,'C·PARK 입구예요. 계단을 내려가면 지하 음악 공원이에요'); return; }
+  if(k==='cp') shGo('cp',R.cx-R.w/2+3,R.cz,Math.PI/2,msg||'C·PARK 지하 통로');
+  else shGo(k,R.cx,R.cz-R.d/2+3.4,0,msg||(CP_V[k].n+' · '+CP_V[k].sub)); }
+function bwLook(){ const c=()=>pick(['#0c0c0e','#f2f2f0','#7a7a7a','#1a1a1c','#d8d8d4']);
+  return {top:pick(['tee','long','hoodie']),topColor:c(),outer:Math.random()<.35?'jacket':'none',outerColor:c(),bottom:pick(['cargo','jeans']),bottomColor:c(),shoes:'sneakers',shoeColor:c(),hairColor:'#141414',head:Math.random()<.25?'beanie':'none',headColor:c(),extra:'none'}; }
+// a wall covered in stickers, photos and doodles (the 白雪 walls)
+function cpStickerTex(){ return shTex(512,512,(x,w,h)=>{ x.fillStyle='#6a3a4a'; x.fillRect(0,0,w,h);
+  for(let i=0;i<26;i++){ const pw=40+Math.random()*90, ph=30+Math.random()*70, px=Math.random()*w, py=Math.random()*h; x.fillStyle=pick(['#c86a7a','#e89aa8','#8a4a6a','#f4d0b0','#b05070','#d8a0c0']); x.fillRect(px,py,pw,ph); x.fillStyle='rgba(30,10,20,.55)'; x.beginPath(); x.arc(px+pw/2,py+ph*.45,ph*.18,0,7); x.fill(); x.fillRect(px+pw/2-ph*.15,py+ph*.62,ph*.3,ph*.38); }
+  for(let i=0;i<60;i++){ x.save(); x.translate(Math.random()*w,Math.random()*h); x.rotate(Math.random()-.5); const s=10+Math.random()*22; x.fillStyle=pick(['#ffe14a','#4ad6ff','#ff5a3a','#ffffff','#7aff6a','#ff8ad0','#222']);
+    if(Math.random()<.5){ x.beginPath(); x.arc(0,0,s,0,7); x.fill(); } else x.fillRect(-s,-s*.5,s*2,s); x.fillStyle='#1a1a1a'; x.font='900 '+(s*.55|0)+'px sans-serif'; x.textAlign='center'; x.fillText(pick(['GAME','中國','★','OK','♥','SUN','急','LOVE','UFO','88']),0,s*.2); x.restore(); }
+  x.strokeStyle='#141414'; x.lineWidth=14; x.lineCap='round'; x.beginPath(); x.moveTo(40,470); x.quadraticCurveTo(120,380,180,470); x.moveTo(230,480); x.lineTo(260,390); x.lineTo(300,480); x.moveTo(350,470); x.arc(390,440,36,3.4,9.3); x.stroke(); }); }
+function cpCarpetTex(){ return shTex(256,256,(x,w,h)=>{ x.fillStyle='#8a2a22'; x.fillRect(0,0,w,h); x.strokeStyle='#d8a060'; x.lineWidth=6; x.strokeRect(10,10,w-20,h-20); x.strokeStyle='#2a3a6a'; x.lineWidth=4; x.strokeRect(24,24,w-48,h-48);
+  x.fillStyle='#e8c890'; x.beginPath(); x.moveTo(w/2,40); x.lineTo(w-40,h/2); x.lineTo(w/2,h-40); x.lineTo(40,h/2); x.closePath(); x.fill(); x.fillStyle='#8a2a22'; x.beginPath(); x.moveTo(w/2,70); x.lineTo(w-70,h/2); x.lineTo(w/2,h-70); x.lineTo(70,h/2); x.closePath(); x.fill();
+  for(let i=0;i<40;i++){ x.fillStyle=pick(['#2a3a6a','#e8c890','#d86a3a']); x.fillRect(30+Math.random()*(w-60),30+Math.random()*(h-60),5,5); } }); }
+function cpPoster(seed,col){ return new THREE.MeshBasicMaterial({map:shTex(256,360,(x,w,h)=>{ const g=x.createLinearGradient(0,0,0,h); g.addColorStop(0,col); g.addColorStop(1,'#120a10'); x.fillStyle=g; x.fillRect(0,0,w,h);
+  x.fillStyle='rgba(255,255,255,.85)'; x.textAlign='center';
+  if(seed===0){ x.fillStyle='#f4f0ea'; x.beginPath(); x.ellipse(128,200,70,50,0,0,7); x.fill(); x.beginPath(); x.arc(170,150,34,0,7); x.fill(); x.beginPath(); x.moveTo(150,124); x.lineTo(158,96); x.lineTo(170,118); x.moveTo(178,118); x.lineTo(192,96); x.lineTo(196,126); x.fill(); x.fillStyle='#3a2a1a'; x.beginPath(); x.ellipse(100,190,26,20,0,0,7); x.fill(); }
+  else { for(let i=0;i<5;i++){ x.strokeStyle=`hsla(${(seed*70+i*30)%360},90%,60%,.8)`; x.lineWidth=8; x.beginPath(); x.arc(128,170,30+i*18,seed,seed+3.6); x.stroke(); } }
+  x.fillStyle='#fff'; x.font='900 30px sans-serif'; x.fillText(['纯音乐 LIVE','DJ NIGHT','巡演 TOUR 2026','展览 EXHIBITION','TATTOO · ART','B1 PARTY'][seed%6],128,310); x.font='700 16px sans-serif'; x.fillText('C·PARK · SHANGHAI',128,338); })}); }
+// a dog that wanders around 白雪 and comes to say hello
+function cpDog(g){ const d=new THREE.Group(), fur=M('#d8a868'), wht=M('#f4efe6'), dk=M('#1e140c');
+  mesh(G.sph,fur,0,.34,0,.2,.17,.36,d); mesh(G.sph,wht,0,.28,.06,.16,.12,.28,d);
+  const h=new THREE.Group(); h.position.set(0,.52,.34); d.add(h); mesh(G.sph,fur,0,0,0,.15,.14,.15,h); mesh(G.sph,wht,0,-.04,.12,.08,.07,.09,h); mesh(G.sph,dk,0,-.01,.21,.028,.025,.025,h);
+  [-1,1].forEach(s=>{ const e=mesh(G.cone,fur,s*.08,.15,-.01,.055,.13,.04,h); e.rotation.z=-s*.25; mesh(G.sph,dk,s*.06,.03,.12,.022,.022,.022,h); });
+  const legs=[[-.1,.2],[.1,.2],[-.1,-.2],[.1,-.2]].map(([x,z])=>B(.08,.22,.08,fur,x,.11,z,d));
+  const tl=new THREE.Group(); tl.position.set(0,.42,-.34); d.add(tl); mesh(G.sph,fur,0,.07,-.03,.05,.11,.05,tl); tl.rotation.x=-.6;
+  g.add(d); return {g:d,head:h,tail:tl,legs,x:-3,z:-2,tx:-3,tz:-2,wait:1,happy:0}; }
+function buildCPark(){ const mine=[];
+  // ---------- outside: the stair entrance on the riverside walk, the lit C PARK sign ----------
+  { const IG=new THREE.Group(); IG.position.set(CP.X,0,CP.Z); scene.add(IG);
+    shPlane(IG,M('#060606'),4.2,5.2,0,.02,2.2,0).rotation.x=-Math.PI/2;
+    for(let i=0;i<8;i++){ const s=shPlane(IG,M(i%2?'#2a2a2c':'#3a3a3e'),4,.5,0,.03,.2+i*.6,0); s.rotation.x=-Math.PI/2; }
+    [-2.2,2.2].forEach(x=>{ B(.12,1,5.2,M('#8a8a90'),x,.5,2.2,IG); B(.08,.08,5.2,M('#d8d8de'),x,1.02,2.2,IG); });
+    B(5.6,.18,6.4,M('#141416'),0,3.4,2.2,IG); B(5.8,.06,6.6,M('#ffffff',{glow:.6}),0,3.3,2.2,IG);
+    [[-2.7,-.9],[2.7,-.9],[-2.7,5.3],[2.7,5.3]].forEach(([x,z])=>B(.14,3.4,.14,M('#2a2a2e'),x,1.7,z,IG));
+    shPlane(IG,new THREE.MeshBasicMaterial({map:shTex(512,160,(x,w,h)=>{ x.fillStyle='#0a0a0c'; x.fillRect(0,0,w,h); x.shadowColor='#fff'; x.shadowBlur=18; x.strokeStyle='#fff'; x.lineWidth=12; x.beginPath(); x.arc(80,80,50,.6,5.7); x.stroke(); x.beginPath(); x.arc(80,80,22,.8,5.5); x.stroke();
+      x.fillStyle='#fff'; x.font='900 64px "Arial Black",sans-serif'; x.fillText('PARK',160,74); x.font='800 44px sans-serif'; x.fillText('纯音乐公园',160,134); })}),5.4,1.7,0,4.4,-.95,Math.PI);
+    floatLabel('C·PARK 纯音乐公园','지하 음악 공원 · 바 3곳 · 무료','#ffffff',0,7,2,IG); }
+  // ---------- B1 passage: slatted wood ceiling, poster light boxes, three shopfronts ----------
+  { const R=SH_R.cp, W=R.w, D=R.d, H=R.h;
+    const slat=shTex(256,64,(x,w,h)=>{ x.fillStyle='#0a0806'; x.fillRect(0,0,w,h); for(let i=0;i<8;i++){ x.fillStyle='#5a4a38'; x.fillRect(i*32+4,0,22,h); x.fillStyle='rgba(255,220,160,.25)'; x.fillRect(i*32+4,0,4,h); } }); slat.wrapS=slat.wrapT=THREE.RepeatWrapping; slat.repeat.set(1,22);
+    const g=CP.g.cp=shRoom(R,M('#1c1916'),M('#2a2622'),new THREE.MeshBasicMaterial({map:slat})); slat.rotation=Math.PI/2;
+    B(W-2,.04,.25,M('#ffd8a0',{glow:1.4}),0,H-.06,-2,g); B(W-2,.04,.25,M('#ffd8a0',{glow:1.4}),0,H-.06,2,g);
+    // the C PARK sign and the light-box column, like the real entrance
+    shPlane(g,new THREE.MeshBasicMaterial({map:shTex(512,160,(x,w,h)=>{ x.fillStyle='#0a0a0c'; x.fillRect(0,0,w,h); x.shadowColor='#fff'; x.shadowBlur=18; x.strokeStyle='#fff'; x.lineWidth=12; x.beginPath(); x.arc(80,80,50,.6,5.7); x.stroke(); x.beginPath(); x.arc(80,80,22,.8,5.5); x.stroke(); x.fillStyle='#fff'; x.font='900 64px "Arial Black",sans-serif'; x.fillText('PARK',160,74); x.font='800 44px sans-serif'; x.fillText('纯音乐公园',160,134); })}),5,1.56,-2,3.4,-D/2+.06,0);
+    [[0,'#5a6a4a',-3.6,2.4],[1,'#c81a2a',-.4,2.4],[2,'#2a6a3a',-2,1.1],[3,'#3a2a5a',-6,2]].forEach(([s,c,x,y])=>shPlane(g,cpPoster(s,c),1.5,2.1,x,y,-D/2+.07,0));
+    [[4,'#8a5a2a',-20],[5,'#1a3a6a',-15],[1,'#6a1a4a',9],[3,'#2a5a5a',14],[2,'#5a2a1a',22]].forEach(([s,c,x])=>{ B(1.8,2.6,.2,M('#141416'),x,1.6,-D/2+.12,g); shPlane(g,cpPoster(s,c),1.5,2.2,x,1.6,-D/2+.24,0); });
+    // the shopfronts
+    for(const k of ['cp1','cp2','cp3']){ const V=CP_V[k], x=V.dx;
+      shPlane(g,new THREE.MeshLambertMaterial({color:0x08080a,emissive:new THREE.Color(V.col),emissiveIntensity:.08}),9,H-.6,x,(H-.6)/2,D/2-.06,Math.PI);
+      shPlane(g,M(V.col,{glow:.7}),2.4,2.9,x,1.45,D/2-.08,Math.PI); shPlane(g,M('#050505'),2.1,2.7,x,1.35,D/2-.09,Math.PI);
+      [-1.25,1.25].forEach(dx=>B(.08,2.95,.08,M(V.col,{glow:1.6}),x+dx,1.47,D/2-.12,g)); B(2.58,.08,.08,M(V.col,{glow:1.6}),x,2.95,D/2-.12,g);
+      shPlane(g,insWord([[V.n,'900 84px sans-serif',V.col,.42,18],[V.sub,'700 40px sans-serif','#e8e8e8',.8,0]],{w:1024,h:200,bg:'rgba(6,6,8,.9)'}),5.2,1,x,3.55,D/2-.1,Math.PI); }
+    // the stairs back up, painted on the end wall, with a green exit sign
+    shPlane(g,new THREE.MeshBasicMaterial({map:shTex(256,256,(x,w,h)=>{ x.fillStyle='#1a1816'; x.fillRect(0,0,w,h); for(let i=0;i<10;i++){ const t=i/10; x.fillStyle=i%2?'#3a3632':'#4a4642'; x.fillRect(w*(.1+t*.25),h*(.95-t*.7),w*(.8-t*.5),h*.07); } x.fillStyle='#ffffff'; x.globalAlpha=.4; x.fillRect(w*.4,0,w*.2,h*.2); })}),7,H,-W/2+.06,H/2,0,Math.PI/2);
+    shPlane(g,insWord([['↑ 지상 출구 EXIT','900 70px sans-serif','#3dff6a',.5,16]],{w:512,h:128,bg:'#041008'}),2.4,.6,-W/2+.08,H-.6,0,Math.PI/2);
+    const l1=new THREE.PointLight(0xffc890,1,32); l1.position.set(-12,H-.6,0); g.add(l1); const l2=new THREE.PointLight(0xffc890,1,32); l2.position.set(12,H-.6,0); g.add(l2);
+    for(let i=0;i<(LOW?6:12);i++){ const x=rand(-W/2+5,W/2-3), z=rand(-D/2+1.6,D/2-2.2); mine.push(addNPC(Math.random()<.5?avantLook():{},{x:R.cx+x,z:R.cz+z},rand(0,6.28),'talk',{talk:true}).P); } }
+  // ---------- 白雪 BAISUE: red and purple light, sticker walls, rattan chairs on carpets, a pallet DJ booth, a dog ----------
+  { const R=SH_R.cp1, W=R.w, D=R.d, H=R.h, st=cpStickerTex(); st.wrapS=THREE.RepeatWrapping; st.repeat.set(3,1);
+    const g=CP.g.cp1=shRoom(R,new THREE.MeshLambertMaterial({map:st}),M('#3a2a2a'),M('#0a0608'));
+    const cpt=new THREE.MeshLambertMaterial({map:cpCarpetTex()}); [[-7,-1,8,6],[-7,5,7,4],[0,4,9,5]].forEach(([x,z,w,d])=>{ const p=shPlane(g,cpt,w,d,x,.02,z,0); p.rotation.x=-Math.PI/2; });
+    // white fabric hanging from the ceiling, pipes
+    for(let i=0;i<7;i++){ const p=shPlane(g,M('#e8dcdc',{glow:.15,side:true}),1.4,2.4,-10+i*3.4,H-1.1,rand(-6,6),rand(0,3)); p.rotation.z=rand(-.4,.4); }
+    [-4,3].forEach(z=>B(W,.18,.18,M('#4a4248'),0,H-.4,z,g));
+    // the pallet DJ booth with blue light, the pine painting and the green 白雪 sign behind it
+    B(5.2,1.1,1.3,new THREE.MeshLambertMaterial({map:st}),0,.55,D/2-1.6,g); B(5.2,.08,1.3,M('#c8a878'),0,1.12,D/2-1.6,g); [-1.2,1.2].forEach(x=>B(1.4,.05,.05,M('#2a4aff',{glow:2.4}),x,.5,D/2-2.26,g));
+    shPlane(g,new THREE.MeshBasicMaterial({map:shTex(256,320,(x,w,h)=>{ x.fillStyle='#d88a7a'; x.fillRect(0,0,w,h); x.fillStyle='#2a3a2a'; x.fillRect(118,120,18,200); for(let i=0;i<5;i++){ x.beginPath(); x.ellipse(128+(i%2?40:-40),100+i*30,70-i*6,18,(i%2?.2:-.2),0,7); x.fill(); } x.fillStyle='rgba(255,255,255,.35)'; x.fillRect(0,250,w,70); })}),3.2,4,0,2.6,D/2-.07,Math.PI);
+    shPlane(g,insWord([['Baisue 白雪','900 120px sans-serif','#3dff8a',.55,26]],{w:1024,h:200,bg:'#06100a'}),4.4,.86,0,4.35,D/2-.1,Math.PI);
+    for(let i=0;i<8;i++) shPlane(g,M(pick(['#e8c8a0','#a8c8e8','#e8a8b8','#c8e8a8'])),.7,.55,-6+i*1.7-(i>3?-3.4:0)+(i>3?2:0),3.2+(i%2)*.8,D/2-.06,Math.PI);
+    [-2.9,2.9].forEach(x=>{ mesh(G.sph,M('#ff2a2a',{glow:1.6}),x,2.8,D/2-.6,.26,.32,.26,g); mesh(G.cone,M('#2a6a3a'),x*1.3,1.4,D/2-.8,.6,1.6,.6,g); mesh(G.cyl,M('#2a6a3a'),x*1.3,.4,D/2-.8,.25,.8,.25,g); mesh(G.sph,M('#c8a060'),x*1.65,.7,D/2-.7,.35,.7,.35,g); });
+    // the bar on the right with a glowing fridge and a red neon tube along the walls
+    B(1.2,1.1,8,M('#2a1418'),W/2-2.4,.55,2,g); B(1.3,.06,8.1,M('#ff3d6a',{glow:1}),W/2-2.4,1.13,2,g); B(1.6,2.2,1,M('#141418'),W/2-.6,1.1,-5,g); shPlane(g,M('#ff5a7a',{glow:1.2}),1.2,1.8,W/2-1.11,1.15,-5,-Math.PI/2);
+    B(.06,.06,D-2,M('#ff2a4a',{glow:2.2}),W/2-.1,H-.5,0,g); B(W-2,.06,.06,M('#ff2a4a',{glow:2.2}),0,H-.5,-D/2+.1,g);
+    shPlane(g,insWord([['STOUT','900 60px Georgia,serif','#e8d8b0',.5,0]],{w:256,h:256,bg:'#141418'}),.9,.9,W/2-.07,3,6,-Math.PI/2);
+    // the oval FAKIE neon on the left wall
+    shPlane(g,new THREE.MeshBasicMaterial({map:shTex(512,256,(x,w,h)=>{ x.fillStyle='#0a0606'; x.fillRect(0,0,w,h); x.shadowColor='#ff8a2a'; x.shadowBlur=24; x.strokeStyle='#ffb04a'; x.lineWidth=10; x.beginPath(); x.ellipse(w/2,h/2,220,100,0,0,7); x.stroke(); x.fillStyle='#ffc86a'; x.font='italic 900 110px "Arial Black",sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('FAKiE',w/2,h/2+6); }),transparent:true}),2.6,1.3,-W/2+.07,3.1,2,Math.PI/2);
+    // rattan chairs around oil-drum tables
+    const rat=M('#b8864a'), drum=M('#1a1c1e');
+    [[-8,-2],[-6,3],[-9.5,5],[-3.5,-4]].forEach(([x,z])=>{ mesh(G.cyl,drum,x,.45,z,.42,.9,.42,g); B(.86,.02,.86,M('#3a3a3e'),x,.91,z,g);
+      [[-1,0,Math.PI/2],[1,0,-Math.PI/2]].forEach(([s,_,ry])=>{ const c=new THREE.Group(); c.position.set(x+s*1.05,0,z); c.rotation.y=ry; g.add(c); B(.7,.12,.6,rat,0,.42,0,c); B(.7,.7,.08,rat,0,.78,-.3,c); B(.06,.42,.6,rat,-.34,.21,0,c); B(.06,.42,.6,rat,.34,.21,0,c); B(.6,.05,.5,M('#d84a4a'),0,.5,0,c);
+        if(Math.random()<.75) mine.push(addNPC(Math.random()<.6?avantLook():{},{x:R.cx+x+s*1.05,z:R.cz+z},ry,'sit',{talk:true}).P); }); });
+    // the shop corner by the door: a masked mannequin and a rail of striped shirts
+    mesh(G.cyl,M('#c89a7a'),-W/2+1.6,1,-D/2+1.8,.22,1,.18,g); mesh(G.sph,M('#f4f0ee',{glow:.2}),-W/2+1.6,2.1,-D/2+1.8,.16,.2,.16,g);
+    B(2.4,.05,.05,M('#2a2a2e'),-W/2+3.6,1.9,-D/2+1.2,g); for(let i=0;i<8;i++) shPlane(g,M(i%2?'#f4f0ee':'#d83a3a',{side:true}),.12,1.1,-W/2+2.6+i*.28,1.32,-D/2+1.2,Math.PI/2);
+    const l1=new THREE.PointLight(0xff1a3a,1.7,24); l1.position.set(-4,H-1,0); g.add(l1); const l2=new THREE.PointLight(0x7a3aff,1.5,22); l2.position.set(5,H-1,4); g.add(l2); CP.lt.cp1=[l1,l2];
+    CP.zones.cp1=makeZone('sh-cp1',R.cx,R.cz+3,16,CP_TR.cp1); CP.zones.cp1.vol=.85;
+    mine.push(addNPC(Object.assign(avantLook(),{extra:'none'}),{x:R.cx,z:R.cz+D/2-.8},Math.PI,'dj',{zone:CP.zones.cp1}).P);
+    mine.push(addNPC({top:'tee',topColor:'#141414',extra:'none'},{x:R.cx+W/2-1.2,z:R.cz+2},-Math.PI/2,'talk',{}).P);
+    for(let i=0;i<(LOW?6:12);i++) mine.push(addNPC(Math.random()<.5?avantLook():{},{x:R.cx+rand(-4,4),z:R.cz+rand(2.5,7)},Math.PI+rand(-.5,.5),'dance',{dance:pick(['sway','twostep','hands','jack']),zone:CP.zones.cp1,talk:true}).P);
+    for(let i=0;i<(LOW?3:6);i++) mine.push(addNPC({},{x:R.cx+W/2-4,z:R.cz-1.5+i*1.1},Math.PI/2,'talk',{talk:true}).P);
+    CP.dog=cpDog(g); CP.bar1={x:R.cx+W/2-3.6,z:R.cz+2}; }
+  // ---------- 黑白 BLACK & WHITE: a racing game on the projector, a small exhibition, records to listen to ----------
+  { const R=SH_R.cp2, W=R.w, D=R.d, H=R.h;
+    const g=CP.g.cp2=shRoom(R,M('#bdbdb8'),M('#2a2a2a'),M('#141414'));
+    [-3,3].forEach(z=>B(W-2,.04,.12,M('#ffffff',{glow:1.6}),0,H-.05,z,g));
+    // the exhibition: white walls, black and white works, a TV on a draped plinth with headphones
+    shPlane(g,M('#ecebe6'),D,H,-W/2+.05,H/2,0,Math.PI/2);
+    for(let i=0;i<4;i++){ const art=shTex(256,320,(x,w,h)=>{ x.fillStyle='#f2f2ee'; x.fillRect(0,0,w,h); for(let k=0;k<12;k++){ x.fillStyle=`rgba(${pick(['0,0,0','40,40,40','120,120,120'])},${(.3+Math.random()*.6).toFixed(2)})`; if(Math.random()<.5){ x.beginPath(); x.arc(Math.random()*w,Math.random()*h,10+Math.random()*60,0,7); x.fill(); } else x.fillRect(Math.random()*w,Math.random()*h,20+Math.random()*90,6+Math.random()*60); } x.strokeStyle='#111'; x.lineWidth=12; x.strokeRect(0,0,w,h); });
+      shPlane(g,new THREE.MeshBasicMaterial({map:art}),i===1?2.2:1.1,i===1?2.6:1.4,-W/2+.08,2.4,-6+i*4,Math.PI/2); }
+    B(1.4,.7,1,M('#f4f4f0'),-W/2+5,.35,3,g); const tv=shPlane(g,M('#9aa0a8',{glow:.6}),1.1,.65,-W/2+5,.78,2.48,Math.PI); tv.rotation.x=-.25; CP.tv=tv.material; mesh(G.sph,M('#141414'),-W/2+5.4,.74,3.2,.14,.06,.14,g);
+    B(3,.45,.8,M('#141414'),-W/2+6,.22,-3,g);
+    // the screen: a racing game, in black and white
+    CP.scr=shTex(512,288,()=>{}); shPlane(g,new THREE.MeshBasicMaterial({map:CP.scr}),9.6,5.4,5,3.3,D/2-.15,Math.PI);
+    for(let i=0;i<10;i++) [[0.2,-1],[9.8,1]].forEach(([o,s])=>shPlane(g,M(i%2?'#e8e8e4':'#d0d0cc',{side:true}),.6,H-.2,5+(i*.55+o-5.2)*s,(H-.2)/2,D/2-.3,Math.PI));
+    B(4.4,.9,1.2,M('#f4f4f0'),5,.45,D/2-1.6,g); B(1.6,.08,.6,M('#1a1a1a'),5,.95,D/2-1.6,g);
+    mesh(G.cyl,M('#141414'),W/2-2.2,1,D/2-1.6,.24,1.6,.2,g); mesh(G.sph,M('#e8e0d8'),W/2-2.2,2.1,D/2-1.6,.14,.18,.14,g); mesh(G.cyl,M('#141414'),W/2-2.2,2.32,D/2-1.6,.2,.12,.2,g);
+    // the curved bar, with a small black amp on it
+    for(let i=0;i<9;i++){ const a=Math.PI*(1.12+i*.095), x=5+Math.cos(a)*4.6, z=-1+Math.sin(a)*4.6; const s=B(1.65,1.1,.7,M('#1a1a1a'),x,.55,z,g); s.rotation.y=-a-Math.PI/2; const t=B(1.7,.07,.9,M('#e8e8e4'),x,1.14,z,g); t.rotation.y=-a-Math.PI/2; }
+    B(.9,.55,.4,M('#141414'),5.6,1.45,-5.4,g); shPlane(g,M('#c8b890'),.76,.34,5.6,1.46,-5.61,Math.PI);
+    const l1=new THREE.PointLight(0xffffff,1,22); l1.position.set(-8,H-1,0); g.add(l1); const l2=new THREE.PointLight(0xc8d0e0,.8,24); l2.position.set(5,H-1.4,-1); g.add(l2); CP.lt.cp2=[l1,l2];
+    CP.zones.cp2=makeZone('sh-cp2',R.cx+4,R.cz,16,CP_TR.cp2); CP.zones.cp2.vol=.7;
+    mine.push(addNPC(bwLook(),{x:R.cx+5,z:R.cz+D/2-.8},Math.PI,'dj',{zone:CP.zones.cp2}).P);
+    mine.push(addNPC(Object.assign(bwLook(),{topColor:'#f2f2f0'}),{x:R.cx+5,z:R.cz-1},Math.PI,'talk',{}).P);
+    for(let i=0;i<(LOW?4:7);i++){ const a=Math.PI*(1.16+i*.11), x=5+Math.cos(a)*5.6, z=-1+Math.sin(a)*5.6; mine.push(addNPC(bwLook(),{x:R.cx+x,z:R.cz+z},Math.atan2(5-x,-1-z),'talk',{talk:true}).P); }
+    for(let i=0;i<(LOW?3:6);i++) mine.push(addNPC(bwLook(),{x:R.cx-W/2+rand(3,8),z:R.cz+rand(-7,6)},-Math.PI/2+rand(-.4,.4),'talk',{talk:true}).P);
+    CP.bar2={x:R.cx+5,z:R.cz-6.2}; CP.art={x:R.cx-W/2+2.4,z:R.cz}; CP.game={x:R.cx+9,z:R.cz-4}; }
+  // ---------- CEDAR LAND: green walls, a gold foil ceiling, ping-pong tables and a DJ right beside them ----------
+  { const R=SH_R.cp3, W=R.w, D=R.d, H=R.h;
+    const g=CP.g.cp3=shRoom(R,M('#3aa83a'),M('#8a8a86'),M('#1a1a14'));
+    const foil=new THREE.MeshPhongMaterial({color:0xd8b040,specular:0xffffff,shininess:90,emissive:0x4a3400,side:THREE.DoubleSide});
+    for(let r=0;r<6;r++) for(let i=0;i<(LOW?7:12);i++){ const p=shPlane(g,foil,1.1,.55,-W/2+1.5+i*(W-3)/((LOW?7:12)-1),H-.35,-D/2+2+r*3.6,0); CP.foil.push({p,ph:Math.random()*6}); }
+    const tape=M('#ffd23d',{glow:.3}); [[-4,-6.8,8.4,.12],[-4,3.2,8.4,.12],[-8.2,-1.8,.12,10],[.2,-1.8,.12,10]].forEach(([x,z,w,d])=>{ const p=shPlane(g,tape,w,d,x,.02,z,0); p.rotation.x=-Math.PI/2; });
+    const table=(x,z)=>{ B(2.74,.05,1.525,M('#1d4f8a'),x,.76,z,g); B(2.74,.052,.03,M('#f4f4f4'),x,.765,z,g); B(.03,.052,1.525,M('#f4f4f4'),x-1.355,.765,z,g); B(.03,.052,1.525,M('#f4f4f4'),x+1.355,.765,z,g);
+      B(.02,.15,1.6,M('#e8e8e8',{op:.8}),x,.86,z,g); [[-1.1,-.6],[1.1,-.6],[-1.1,.6],[1.1,.6]].forEach(([a,b])=>B(.06,.74,.06,M('#2a2a2e'),x+a,.37,z+b,g)); };
+    table(-4,-4.2); table(-4,.8);
+    // the NPCs rallying on the back table
+    CP.ball=mesh(G.sph,M('#ffffff',{glow:.5}),-4,1,.8,.05,.05,.05,g);
+    CP.rally=[addNPC(Math.random()<.5?avantLook():{},{x:R.cx-6,z:R.cz+.8},Math.PI/2,'talk',{}),addNPC({},{x:R.cx-2,z:R.cz+.8},-Math.PI/2,'talk',{})]; CP.rally.forEach(S=>mine.push(S.P));
+    CP.opp=addNPC({top:'tee',topColor:'#141414',bottom:'jeans',hairStyle:'bob',extra:'none'},{x:R.cx-6,z:R.cz-4.2},Math.PI/2,'talk',{}); mine.push(CP.opp.P);
+    // the DJ beside the tables: two decks and a mixer on a table, a music stand
+    B(2.8,.9,1,M('#141414'),W/2-5,.45,-2,g); [-.9,.9].forEach(dz=>{ B(.6,.08,.7,M('#2a2a2e'),W/2-5,.94,-2+dz,g); mesh(G.cyl,M('#4a4a50',{glow:.2}),W/2-5,.99,-2+dz,.22,.02,.22,g); }); B(.5,.1,.5,M('#1a1a1e'),W/2-5,.95,-2,g);
+    B(.04,1.3,.04,M('#1a1a1a'),W/2-5.6,.65,.3,g); B(.5,.35,.04,M('#1a1a1a'),W/2-5.6,1.35,.3,g);
+    // green sofas, doodled tables, gig posters, the CEDAR KITCHEN door, a TV, a little mirror ball
+    B(W-10,.45,1,M('#5ac85a'),3,.22,D/2-.6,g); B(W-10,.7,.25,M('#5ac85a'),3,.6,D/2-.15,g);
+    const doodle=new THREE.MeshLambertMaterial({map:shTex(256,256,(x,w,h)=>{ x.fillStyle='#f4e8c0'; x.fillRect(0,0,w,h); for(let i=0;i<40;i++){ x.strokeStyle=pick(['#ff3a8a','#3a8aff','#2ad66a','#ffb020','#8a3aff','#222']); x.lineWidth=3+Math.random()*4; x.beginPath(); x.arc(Math.random()*w,Math.random()*h,6+Math.random()*24,0,Math.random()*6); x.stroke(); } })});
+    [[6,5],[9,5],[6,7.5],[9.5,8]].forEach(([x,z])=>{ B(1.1,.06,.8,doodle,x,.75,z,g); B(.12,.72,.12,M(pick(['#ff8ab0','#ffb040','#7ad6ff'])),x,.36,z,g); });
+    [[0,'#2a2a8a'],[3,'#ff9a3a'],[5,'#e8e4d8']].forEach(([s,c],i)=>shPlane(g,cpPoster(s,c),1.3,1.85,-W/2+.07,1.9,-5+i*2,Math.PI/2));
+    shPlane(g,M('#9aa0a6'),1.3,2.3,4,1.15,D/2-.06,Math.PI); shPlane(g,insWord([['CEDAR KITCHEN','900 54px sans-serif','#1a1a1a',.5,0]],{w:512,h:96,bg:'#d8d8d0'}),1.2,.24,4,2.05,D/2-.08,Math.PI);
+    shPlane(g,M('#ff6a3a'),4,2.4,4,1.5,D/2-.04,Math.PI);
+    shPlane(g,M('#4a8aff',{glow:.7}),1.6,.9,-2,2.8,D/2-.07,Math.PI); mesh(G.sph,M('#d8dce4',{glow:.4}),0,H-.8,0,.28,.28,.28,g);
+    shPlane(g,insWord([['CEDAR LAND','900 110px "Arial Black",sans-serif','#ffe040',.55,20]],{w:1024,h:180,bg:'#1a3a12'}),5,.9,0,3.6,-D/2+.07,0);
+    const l1=new THREE.PointLight(0xfff0d0,1.4,26); l1.position.set(-4,H-.9,-1.5); g.add(l1); const l2=new THREE.PointLight(0x9aff7a,1,22); l2.position.set(7,H-.9,3); g.add(l2); CP.lt.cp3=[l1,l2];
+    CP.zones.cp3=makeZone('sh-cp3',R.cx+W/2-5,R.cz-2,16,CP_TR.cp3); CP.zones.cp3.vol=.8;
+    mine.push(addNPC(Math.random()<.5?avantLook():{},{x:R.cx+W/2-3.8,z:R.cz-2},-Math.PI/2,'dj',{zone:CP.zones.cp3}).P);
+    for(let i=0;i<(LOW?4:8);i++) mine.push(addNPC({},{x:R.cx+rand(2,8),z:R.cz+rand(-8,3)},rand(0,6.28),'dance',{dance:pick(['sway','twostep','hands']),zone:CP.zones.cp3,talk:true}).P);
+    for(let i=0;i<(LOW?2:4);i++) mine.push(addNPC({},{x:R.cx+rand(-3,9),z:R.cz+D/2-.7},Math.PI,'sit',{talk:true}).P);
+    CP.ppAt={x:R.cx-4,z:R.cz-4.2-1.3}; CP.kitchen={x:R.cx+4,z:R.cz+D/2-1.4}; }
+  Object.assign(INSG.g,CP.g); // only the room you are in is drawn (see insVis)
+  mine.forEach(P=>{ if(!ALLP.includes(P)) ALLP.push(P); if(!TALKP.includes(P)) TALKP.push(P); });
+  const at=(room,p)=>()=>MAP==='shanghai'&&inGame&&SHG.room===room?p:FARV;
+  INTER.push({pos:()=>MAP==='shanghai'&&inGame&&SHG.room==='out'?{x:CP.X,z:CP.Z}:FARV,r:3.6,prio:2,label:'C·PARK 지하로 내려가기',act:()=>cpGo('cp','계단을 내려가 지하 C·PARK에 왔어요. 통로를 걸으며 바 세 곳에 들어갈 수 있어요')});
+  INTER.push({pos:at('cp1',CP.bar1),r:2.4,prio:1,label:'白雪 바',act:()=>openShop({id:'cpbar1',name:'白雪 BAISUE 바',sub:'맥주, 샷, 칵테일, 물',items:[ITEMS['플라야 라거'],ITEMS['데킬라 샷'],ITEMS['선셋 칵테일'],ITEMS['생수']].filter(Boolean)})});
+  INTER.push({pos:()=>MAP==='shanghai'&&inGame&&SHG.room==='cp1'&&CP.dog?{x:SH_R.cp1.cx+CP.dog.x,z:SH_R.cp1.cz+CP.dog.z}:FARV,r:1.9,prio:2,label:'강아지 쓰다듬기 🐶',act:()=>{ CP.dog.happy=2.5; CP.dog.wait=3; try{ chime(88,'sine',.06,.3); }catch(e){} toast(pick(['꼬리를 세차게 흔들어요','손을 핥아요','배를 보이고 벌러덩 누웠어요','폴짝폴짝 뛰어요'])); }});
+  INTER.push({pos:at('cp2',CP.bar2),r:2.4,prio:1,label:'黑白 바',act:()=>openShop({id:'cpbar2',name:'黑白 BLACK & WHITE 바',sub:'맥주, 칵테일, 물',items:[ITEMS['플라야 라거'],ITEMS['선셋 칵테일'],ITEMS['생수']].filter(Boolean)})});
+  INTER.push({pos:at('cp2',CP.art),r:2.6,prio:1,label:'전시 보기',act:()=>openSp('흑백 전시','벽에 걸린 작품과 바닥의 영상 작업',`<p class='quote'>${pick(['검은 원과 회색 띠가 겹쳐요. 음악에 맞춰 보면 리듬처럼 보여요','헤드폰을 쓰니 바닥 TV 영상의 소리가 들려요','작가가 지하 통로에서 찍은 사진을 흑백으로 다시 그렸대요'])}</p><div class='acts'><button data-act='ok' class='hot'>좋아요</button></div>`,()=>closeSp())});
+  INTER.push({pos:at('cp2',CP.game),r:2.4,prio:1,label:'레이싱 게임 한 판',act:()=>{ const rk=1+Math.floor(Math.random()*6); toast(rk===1?'1등! 바 사람들이 박수를 쳐 줘요 (+10코인)':`${rk}등으로 들어왔어요. 한 판 더?`); if(rk===1) addCoins(10); }});
+  INTER.push({pos:at('cp3',CP.ppAt),r:2.4,prio:2,label:'탁구 치기 🏓 (NPC와 7점 내기)',act:cpPong});
+  INTER.push({pos:at('cp3',CP.kitchen),r:2.2,prio:1,label:'세다 키친',act:()=>openShop({id:'cpkitchen',name:'CEDAR KITCHEN',sub:'버블티, 맥주, 물 · 외부 음료 반입 금지',items:[ITEMS['버블티'],ITEMS['플라야 라거'],ITEMS['생수']].filter(Boolean)})});
+  updaters.push(cpTick); }
+// walking into a shopfront or back out of a bar goes through the door
+function cpDoorAt(){ const r=SHG.room, x=pState.x, z=pState.z;
+  if(r==='cp'){ const R=SH_R.cp, lx=x-R.cx, lz=z-R.cz; if(lx<-R.w/2+1.1) return 'up'; for(const k in CP_V) if(Math.abs(lx-CP_V[k].dx)<1.2&&lz>R.d/2-1) return k; return ''; }
+  if(CP_V[r]){ const R=SH_R[r]; if(Math.abs(x-R.cx)<1.5&&z-R.cz<-R.d/2+.9) return 'back'; } return ''; }
+function cpTick(t,dt){ if(MAP!=='shanghai') return; const r=SHG.room; if(r!=='cp'&&!CP_V[r]) return;
+  const d=cpDoorAt(); if(!d) CP.arm=true; else if(CP.arm&&$('#sp').hidden&&$('#fade').style.opacity!=='1'){ CP.arm=false;
+    if(d==='up') shGo('out',CP.X,CP.Z-4,Math.PI,'지상으로 올라왔어요. 황푸강변이에요');
+    else if(d==='back'){ const R=SH_R.cp; shGo('cp',R.cx+CP_V[r].dx,R.cz+R.d/2-3,Math.PI,'C·PARK 지하 통로'); }
+    else cpGo(d); }
+  scene.fog.near={cp:8,cp1:3,cp2:6,cp3:10}[r]; scene.fog.far={cp:56,cp1:30,cp2:40,cp3:52}[r]; hemi.intensity={cp:.3,cp1:.16,cp2:.3,cp3:.5}[r];
+  const Z=CP.zones[r], b=Z&&Z.running?boothBeat(Z,t):t*2.05, k=Math.exp(-(((b%1)+1)%1)*4);
+  if(r==='cp1'){ const L=CP.lt.cp1; L[0].intensity=1.3+.8*k; L[1].intensity=1.2+.6*Math.sin(t*.7);
+    const D=CP.dog; if(D){ D.happy=Math.max(0,D.happy-dt); const dx=D.tx-D.x, dz=D.tz-D.z, dist=Math.hypot(dx,dz);
+      if(dist<.15){ D.wait-=dt; if(D.wait<=0){ const R=SH_R.cp1, px=pState.x-R.cx, pz=pState.z-R.cz; if(Math.random()<.35&&Math.abs(px)<12&&Math.abs(pz)<9){ D.tx=px+rand(-.8,.8); D.tz=pz+rand(-.8,.8); } else { D.tx=rand(-10,8); D.tz=rand(-7,6); } D.tx=clamp(D.tx,-11,9); D.tz=clamp(D.tz,-8,6.5); D.wait=rand(1.5,4.5); } }
+      else { const sp=Math.min(dist,dt*1.1); D.x+=dx/dist*sp; D.z+=dz/dist*sp; const want=Math.atan2(dx,dz); let df=want-D.g.rotation.y; df=Math.atan2(Math.sin(df),Math.cos(df)); D.g.rotation.y+=df*Math.min(1,dt*6); }
+      const moving=dist>=.15; D.g.position.set(D.x,D.happy>0?Math.abs(Math.sin(t*9))*.18:0,D.z); D.legs.forEach((l,i)=>l.rotation.x=moving?Math.sin(t*12+(i%2?Math.PI:0)+(i>1?Math.PI:0))*.5:0);
+      D.tail.rotation.y=Math.sin(t*(D.happy>0?28:10))*.6; D.head.rotation.x=moving?0:Math.sin(t*.8)*.12; } }
+  else if(r==='cp2'){ if(CP.tv) CP.tv.color.setScalar(.45+.25*Math.random()); if(t-(CP.scrT||0)>.08){ CP.scrT=t; cpScreen(t); } CP.lt.cp2[1].intensity=.6+.3*k; }
+  else if(r==='cp3'){ CP.foil.forEach(F=>{ F.p.rotation.x=Math.sin(t*1.3+F.ph)*.25; }); const L=CP.lt.cp3; L[1].intensity=.7+.6*k;
+    if(CP.ball){ const u=(t*.85)%2, f=u<1?u:2-u, x=-5.25+f*2.5, y=.82+Math.abs(Math.sin(f*Math.PI*2))*.42; CP.ball.position.set(x,y,.8+Math.sin(t*1.7)*.4); CP.rally.forEach((S,i)=>{ const hit=i===0?f<.1:f>.9; S.P.root.position.y=hit?.04:0; }); } } }
+// the racing game on the 黑白 projector, drawn in black and white
+function cpScreen(t){ const c=CP.scr.image, x=c.getContext('2d'), w=c.width, h=c.height; const sky=x.createLinearGradient(0,0,0,h*.5); sky.addColorStop(0,'#3a3a3a'); sky.addColorStop(1,'#9a9a9a'); x.fillStyle=sky; x.fillRect(0,0,w,h*.5);
+  x.fillStyle='#2a2a2a'; x.fillRect(0,h*.5,w,h*.5); const cx=w/2+Math.sin(t*.4)*60; x.fillStyle='#4a4a4a'; x.beginPath(); x.moveTo(cx-8,h*.5); x.lineTo(cx+8,h*.5); x.lineTo(w*.95,h); x.lineTo(w*.05,h); x.closePath(); x.fill();
+  for(let i=0;i<10;i++){ const p=((i/10+t*1.4)%1), y=h*.5+p*p*h*.5, s=p*p; x.fillStyle='#e8e8e8'; x.fillRect(cx+(w/2-cx)*p*p-3*s*4,y,6*s*4+1,10*s+1); }
+  for(let i=0;i<6;i++){ const p=((i/6+t*.9)%1), y=h*.5+p*p*h*.5, s=.2+p*p*2; [-1,1].forEach(sd=>{ const tx=cx+sd*(20+p*p*w*.55); x.fillStyle='#111'; x.beginPath(); x.arc(tx,y-18*s,14*s,0,7); x.fill(); x.fillRect(tx-2*s,y-10*s,4*s,10*s); }); }
+  x.fillStyle='#d8d8d8'; x.fillRect(w/2-44,h-92,88,46); x.fillStyle='#1a1a1a'; x.fillRect(w/2-36,h-86,72,20); x.fillStyle='#f4f4f4'; [-30,22].forEach(o=>x.fillRect(w/2+o,h-56,10,8));
+  x.strokeStyle='#f4f4f4'; x.lineWidth=4; x.beginPath(); x.arc(w-60,h-50,34,Math.PI*.8,Math.PI*2.2); x.stroke(); x.save(); x.translate(w-60,h-50); x.rotate(Math.PI*.8+((Math.sin(t)+1)/2)*Math.PI*1.3); x.fillRect(0,-2,28,4); x.restore();
+  x.fillStyle='#f4f4f4'; x.font='700 20px monospace'; x.fillText('LAP 2/3  0'+(1+Math.floor(t/60)%9)+':'+String(Math.floor(t)%60).padStart(2,'0'),16,30); x.font='900 34px sans-serif'; x.fillText((1+Math.floor(t/7)%8)+'th',16,h-20); CP.scr.needsUpdate=true; }
+// CEDAR LAND ping-pong: a real little game against the NPC, first to 7
+function cpPong(){ const NAME='샤오린', WIN=7;
+  openSp('🏓 CEDAR LAND 탁구',`${NAME}와 ${WIN}점 내기 · 이기면 30코인`,`<canvas id='ppC' width='300' height='440' style='display:block;margin:0 auto;height:min(440px,66vh);width:auto;max-width:100%;touch-action:none;border-radius:12px;background:#2a7a3a'></canvas><p class='quote' id='ppMsg' style='text-align:center'>화면을 누르거나 스페이스로 서브해요 · 마우스, 손가락, ←→로 라켓을 움직여요</p><div class='acts'><button data-act='quit'>그만하기</button></div>`,a=>{ if(a==='quit') closeSp(); });
+  const cv=$('#ppC'); if(!cv) return; $('#sp').classList.add('pp'); const x=cv.getContext('2d'), W=300, H=440, T={x0:30,x1:270,y0:40,y1:400}, PW=56, PY=H-30, AY=30, BR=6;
+  const S={me:0,ai:0,px:150,ax:150,dir:0,serve:'me',wait:0,over:false,err:0,b:null,flash:0};
+  const msg=m=>{ const e=$('#ppMsg'); if(e) e.textContent=m; };
+  const hit=()=>{ try{ chime(86+Math.floor(Math.random()*4),'sine',.05,.12); }catch(e){} };
+  const reset=()=>{ const me=S.serve==='me'; S.b={x:me?S.px:S.ax,y:me?PY-14:AY+14,vx:0,vy:0,live:false}; S.err=rand(-24,24); if(!me) S.wait=.9; };
+  const launch=()=>{ const me=S.serve==='me', b=S.b; b.vy=me?-240:240; b.vx=rand(-70,70); b.live=true; hit(); };
+  const point=who=>{ S[who]++; S.flash=.5; if((S.me+S.ai)%2===0) S.serve=S.serve==='me'?'ai':'me';
+    if(S.me>=WIN||S.ai>=WIN){ S.over=true; if(S.me>S.ai){ addCoins(30); toast(`${NAME}를 이겼어요! +30코인`); msg(`이겼어요 ${S.me}:${S.ai} · 누르면 다시 해요`); } else msg(`${NAME} 승리 ${S.ai}:${S.me} · 누르면 다시 해요`); }
+    else msg(who==='me'?`득점! ${S.me}:${S.ai}`:`${NAME} 득점 ${S.me}:${S.ai}`); reset(); };
+  const tap=()=>{ if(S.over){ Object.assign(S,{me:0,ai:0,over:false,serve:'me'}); reset(); msg('새 게임! 눌러서 서브해요'); return; } if(S.serve==='me'&&!S.b.live) launch(); };
+  const setX=e=>{ const r=cv.getBoundingClientRect(); S.px=clamp((e.clientX-r.left)/r.width*W,T.x0,T.x1); };
+  cv.addEventListener('pointermove',setX); cv.addEventListener('pointerdown',e=>{ setX(e); tap(); });
+  const kh=e=>{ const L=e.code==='ArrowLeft'||e.code==='KeyA', Rt=e.code==='ArrowRight'||e.code==='KeyD'; if(!L&&!Rt&&e.code!=='Space') return; e.preventDefault(); e.stopPropagation();
+    if(e.type==='keydown'){ if(e.code==='Space'){ if(!e.repeat) tap(); } else S.dir=L?-1:1; } else if((L&&S.dir<0)||(Rt&&S.dir>0)) S.dir=0; };
+  addEventListener('keydown',kh,true); addEventListener('keyup',kh,true); reset();
+  let last=performance.now();
+  const step=now=>{ if($('#sp').hidden||!document.body.contains(cv)){ $('#sp').classList.remove('pp'); removeEventListener('keydown',kh,true); removeEventListener('keyup',kh,true); return; }
+    const dt=Math.min(.033,(now-last)/1000); last=now; const b=S.b; S.flash=Math.max(0,S.flash-dt);
+    S.px=clamp(S.px+S.dir*330*dt,T.x0,T.x1);
+    const tgt=b.live&&b.vy<0?b.x+S.err:(S.serve==='ai'&&!b.live?150:150+(b.x-150)*.3); S.ax+=clamp(tgt-S.ax,-230*dt,230*dt); S.ax=clamp(S.ax,T.x0,T.x1);
+    if(!S.over){ if(!b.live){ if(S.serve==='me') b.x=S.px; else { b.x=S.ax; S.wait-=dt; if(S.wait<=0) launch(); } }
+      else { b.x+=b.vx*dt; b.y+=b.vy*dt; if(b.x<T.x0-12){ b.x=T.x0-12; b.vx=Math.abs(b.vx); } if(b.x>T.x1+12){ b.x=T.x1+12; b.vx=-Math.abs(b.vx); }
+        if(b.vy>0&&b.y>=PY-8&&b.y<=PY+8&&Math.abs(b.x-S.px)<PW/2+BR){ b.vy=-Math.min(560,Math.abs(b.vy)*1.07); b.vx=clamp(b.vx+(b.x-S.px)*6,-320,320); S.err=rand(-30,30)*(1+Math.abs(b.vy)/400); hit(); }
+        if(b.vy<0&&b.y<=AY+8&&b.y>=AY-8&&Math.abs(b.x-S.ax)<PW/2+BR){ b.vy=Math.min(560,Math.abs(b.vy)*1.05); b.vx=clamp(b.vx+(b.x-S.ax)*5+rand(-50,50),-300,300); hit(); }
+        if(b.y>H+12) point('ai'); else if(b.y<-12) point('me'); } }
+    // draw: the table, the net, two bats, the ball and its shadow
+    x.fillStyle='#2a7a3a'; x.fillRect(0,0,W,H); x.fillStyle='#1d4f8a'; x.fillRect(T.x0,T.y0,T.x1-T.x0,T.y1-T.y0); x.strokeStyle='#fff'; x.lineWidth=3; x.strokeRect(T.x0,T.y0,T.x1-T.x0,T.y1-T.y0); x.beginPath(); x.moveTo(W/2,T.y0); x.lineTo(W/2,T.y1); x.lineWidth=1.5; x.stroke();
+    x.fillStyle='#e8e8e8'; x.fillRect(T.x0-10,H/2-3,T.x1-T.x0+20,6); x.fillStyle='rgba(0,0,0,.3)'; x.fillRect(T.x0-10,H/2+3,T.x1-T.x0+20,4);
+    const bat=(px,py,col)=>{ x.fillStyle='#8a5a2a'; x.fillRect(px-4,py+(py>H/2?10:-22),8,12); x.fillStyle=col; x.beginPath(); x.ellipse(px,py,PW/2,9,0,0,7); x.fill(); };
+    bat(S.ax,AY,'#111'); bat(S.px,PY,'#d82a2a');
+    const f=clamp((b.y-AY)/(PY-AY),0,1), hgt=Math.abs(Math.sin(f*Math.PI*2))*10; x.fillStyle='rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(b.x+4,b.y+4,BR,BR*.6,0,0,7); x.fill(); x.fillStyle='#fff'; x.beginPath(); x.arc(b.x,b.y-hgt,BR+hgt*.15,0,7); x.fill();
+    x.fillStyle=S.flash>0?'#ffe040':'rgba(255,255,255,.75)'; x.font='900 17px sans-serif'; x.textAlign='left'; x.fillText(`${NAME} ${S.ai}`,8,H/2-12); x.fillText(`나 ${S.me}`,8,H/2+30);
+    if(!b.live&&!S.over&&S.serve==='me'){ x.textAlign='center'; x.font='700 15px sans-serif'; x.fillText('눌러서 서브',W/2,PY-34); }
+    requestAnimationFrame(step); };
+  requestAnimationFrame(step); }
 const SH_SPOTS=[{n:'INS LAND 티켓 오피스 (ALL PASS)',x:SHX-90,z:SHZ-2,cat:'ins'},{n:'1F 위저드 시어터 (이머시브 연극)',ins:1,cat:'ins'},{n:'2F HUSH (힙합)',ins:2,cat:'ins'},{n:'3F KEZEE · RADI (라이브)',ins:3,cat:'ins'},{n:'4F DIRTY HOUSE (테크노)',ins:4,cat:'ins'},{n:'5F FRIENDS (대기실)',ins:5,cat:'ins'},{n:'6F JUMP STAGE 팡팡',ins:6,cat:'ins'},
+  {n:'C·PARK 입구 (지하 계단)',cp:'gate',cat:'cp'},{n:'C·PARK 지하 통로',cp:'cp',cat:'cp'},{n:'白雪 BAISUE (레드·보라 바 · 강아지)',cp:'cp1',cat:'cp'},{n:'黑白 BLACK & WHITE (게임 · 전시)',cp:'cp2',cat:'cp'},{n:'CEDAR LAND (탁구 · DJ)',cp:'cp3',cat:'cp'},
   {n:'미술관 입구 (SYSTEM)',x:SHX+1,z:SHZ+1,cat:'sys'},{n:'SYSTEM 줄 끝 (1km)',x:SHX+1080,z:SHZ-2,cat:'sys'},{n:'1·2F 조니 뎁 그림전',room:'gal',cat:'sys'},{n:'화물 엘리베이터 (드럼통 DJ)',room:'lift',cat:'sys'},{n:'4F SYSTEM 메인 스테이지',room:'hall',cat:'sys'},{n:'5F 그린 룸 (계단)',room:'green',cat:'sys'},
   {n:'황푸강변 산책로 (푸둥 야경)',x:SHX+120,z:SHZ-24,cat:'see'},{n:'와이탄 · 세관 시계탑',x:SHX+90,z:SHZ-6,cat:'see'},{n:'와이탄 황소상',x:SHX+174,z:SHZ-24,cat:'see'},{n:'난징루 네온 거리',x:SHX+500,z:SHZ-6,cat:'see'},{n:'예원 정자 (붉은 등)',x:SHX-100,z:SHZ-26,cat:'see'},{n:'와이바이두 다리',x:SHX+1040,z:SHZ-20,cat:'see'},{n:'사막점으로',go:'playa'},{n:'이태원으로',go:'itaewon'}];
 function renderBoothListSH(){ const ul=$('#boothList'); if(ul.hidden) return;
-  const row=(s,i)=>`<li><span class='dot' style='background:${s.ins?INS_F[s.ins].col:s.room==='green'?'#3dff6a':s.room==='lift'?'#b04dff':s.room?'#ffffff':s.cat==='ins'?'#ffb040':'#46d6ff'}'></span><span class='nm'>${s.n}${s.x!==undefined&&SHG.room==='out'?`<small>${Math.round(Math.hypot(s.x-pState.x,s.z-pState.z))}m</small>`:''}</span><button data-shs='${i}'>가기</button></li>`;
+  const row=(s,i)=>`<li><span class='dot' style='background:${s.cp?(CP_V[s.cp]?CP_V[s.cp].col:'#ffffff'):s.ins?INS_F[s.ins].col:s.room==='green'?'#3dff6a':s.room==='lift'?'#b04dff':s.room?'#ffffff':s.cat==='ins'?'#ffb040':'#46d6ff'}'></span><span class='nm'>${s.n}${s.x!==undefined&&SHG.room==='out'?`<small>${Math.round(Math.hypot(s.x-pState.x,s.z-pState.z))}m</small>`:''}</span><button data-shs='${i}'>가기</button></li>`;
   const sec=(cat,title,sub,big)=>{ const L=SH_SPOTS.map((s,i)=>[s,i]).filter(([s])=>s.cat===cat); return `<li class='cat'><button disabled style='${big?'font-size:15px;font-weight:900;letter-spacing:.02em':''}'>${title}<small>${sub||L.length+'곳'}</small></button></li>`+L.map(([s,i])=>row(s,i)).join(''); };
-  ul.innerHTML=sec('ins','🎟 INS LAND · 클럽','1F~6F',true)+sec('sys','⬛ SYSTEM · 클럽','미술관',true)+sec('see','📍 상하이 둘러보기'); }
+  ul.innerHTML=sec('ins','🎟 INS LAND · 클럽','1F~6F',true)+sec('cp','🏓 C·PARK 纯音乐公园 · 지하','B1 · 바 3곳',true)+sec('sys','⬛ SYSTEM · 클럽','미술관',true)+sec('see','📍 상하이 둘러보기'); }
 $('#boothList').addEventListener('click',e=>{ const b=e.target.closest('[data-shs]'); if(!b) return; const s=SH_SPOTS[+b.dataset.shs]; if(s.go){ goMap(s.go); return; }
   const G_=SH_R.gal, Lf=SH_R.lift, Hl=SH_R.hall, Gr=SH_R.green; SHG.st=false;
+  if(s.cp){ cpGo(s.cp); return; }
   if(s.ins){ if(!SHG.insPass){ shGo('out',INS_X,SHZ-2,0,'INS LAND는 티켓 오피스에서 ALL PASS를 사고 들어가요'); return; } insGo(s.ins); return; }
   if(s.room&&!SHG.admit){ shGo('out',SHX,SHZ+2,0,'미술관 안은 입장료 80코인을 내고 들어가요'); return; }
   if(s.room==='lift'&&!SHG.ride){ SHG.liftAt=1; SHG.openT=0; shInd(1); }
@@ -8305,7 +8549,7 @@ const NPC={sig:'',t:0};
 const npEq="<span class='eq' aria-hidden='true'><i></i><i></i><i></i><i></i></span>";
 function npPic(c,big){ const P=c&&c.pictures; const u=P&&(big?(P['320wx320h']||P.large||P.extra_large||P.medium):(P.medium||P.small)); return u?`url("${String(u).replace(/["'()\\\s]/g,'')}")`:''; }
 function npNow(){ const T=musicTarget(), g=mcDefault(T); return {T,g,gn:MC_G[g][0],near:mcNear(T),mine:!!(MC.cur&&MC.target&&MC.target.key===T.key)}; }
-function npColor(T){ return T.kind==='booth'&&T.b.col?T.b.col:({shelter:'#ff3d6e',paper:'#ffd23d',sphere:'#46d6ff',ring:'#3dff6a',studio:'#bcd0ff','sh-lift':'#b04dff','sh-hall':'#ffffff','sh-green':'#3dff6a','sh-i2':'#ff7a2a','sh-i3':'#b06bff','sh-i4':'#ff2a2a','sh-i5':'#ffb020','sh-i6':'#ffe040'}[T.Z&&T.Z.id]||'#b06bff'); }
+function npColor(T){ return T.kind==='booth'&&T.b.col?T.b.col:({shelter:'#ff3d6e',paper:'#ffd23d',sphere:'#46d6ff',ring:'#3dff6a',studio:'#bcd0ff','sh-lift':'#b04dff','sh-hall':'#ffffff','sh-cp1':'#ff3d8a','sh-cp2':'#e8e8e8','sh-cp3':'#7aff4a','sh-green':'#3dff6a','sh-i2':'#ff7a2a','sh-i3':'#b06bff','sh-i4':'#ff2a2a','sh-i5':'#ffb020','sh-i6':'#ffe040'}[T.Z&&T.Z.id]||'#b06bff'); }
 function npRender(){ if(!inGame) return; const np=$('#np'); if(!np) return;
   const {T,g,gn,near,mine}=npNow(), c=mine?MC.cur:null; favSync(c,T); const open=!np.classList.contains('collapsed'), col=npColor(T);
   // the card waits until you reach a stage (or a set is playing); it stays out of the way on the desert drive and at the gate
@@ -8340,7 +8584,7 @@ const LU_AREAS=[['playa','🏜 사막점',[['booth:techno','테크노 부스'],[
   ['itaewon','🇰🇷 이태원',[['club3','4F 쉘터'],['club4','5F 페이퍼'],['zone:teller','B1 텔러'],['zone:ring','링'],['zone:studio','익스텐디드 스튜디오']]],
   ['nami','🌲 남이섬',[['zone:nm-jandi','JANDI 스테이지'],['zone:nm-hanok','HANOK 스테이지'],['zone:nm-soop','SOOP 스테이지'],['zone:nm-exp','익스페리멘탈 사운드 존'],['zone:nm-hut','명상 오두막'],['zone:nm-aero','에어로빅 코너']]],
   ['sphere','🔮 라스베가스',[['zone:sphere','스피어']]],
-  ['shanghai','🇨🇳 상하이',[['zone:sh-lift','화물 엘리베이터 (드럼통 DJ)'],['zone:sh-hall','4F SYSTEM 홀'],['zone:sh-green','5F 그린 룸'],['zone:sh-i2','INS 2F HUSH'],['zone:sh-i3','INS 3F KEZEE'],['zone:sh-i4','INS 4F DIRTY HOUSE'],['zone:sh-i5','INS 5F FRIENDS'],['zone:sh-i6','INS 6F 점프 스테이지 팡팡']]]];
+  ['shanghai','🇨🇳 상하이',[['zone:sh-lift','화물 엘리베이터 (드럼통 DJ)'],['zone:sh-hall','4F SYSTEM 홀'],['zone:sh-green','5F 그린 룸'],['zone:sh-i2','INS 2F HUSH'],['zone:sh-i3','INS 3F KEZEE'],['zone:sh-i4','INS 4F DIRTY HOUSE'],['zone:sh-i5','INS 5F FRIENDS'],['zone:sh-i6','INS 6F 점프 스테이지 팡팡'],['zone:sh-cp1','C·PARK 白雪 BAISUE'],['zone:sh-cp2','C·PARK 黑白 BLACK & WHITE'],['zone:sh-cp3','C·PARK CEDAR LAND']]]];
 const LU_INFO={}; LU_AREAS.forEach(([m,a,L])=>L.forEach(([k,n])=>LU_INFO[k]={map:m,area:a,name:n}));
 const LU={tab:'',sel:null,auto:false};
 const luPad=n=>String(n).padStart(2,'0');
@@ -8591,7 +8835,7 @@ updaters.push(t=>{ if(t-(NS.ck||0)<.5) return; NS.ck=t; const A=nsActive();
 const fontsReady=Promise.race([Promise.all([document.fonts?document.fonts.ready:null,document.fonts?document.fonts.load('130px "Black Han Sans"').catch(()=>{}):null,I18N.ready]),new Promise(r=>setTimeout(r,4000))]);
 fontsReady.then(()=>{
   for(let i=BOOTHS.length-1;i>=0;i--) if(BOOTH_CUT.includes(BOOTHS[i].id)) BOOTHS.splice(i,1);
-  buildWorld(); buildInstallations(); buildMarket(); buildCamp(); spawnNPCs(); buildSpaces(); initBurn(); initArt2(); buildCrowd(); postRave(); postSocial(); buildItaewon(); upgradeShelter(); upgradePaper(); buildClubStairs(); updaters.push(mcTick); buildITStreet(); buildTeller(); buildRing(); buildItaewonExtras(); buildStudio(); buildNami(); buildHut(); buildSphere(); buildSphereExtras(); buildSphereShow(); buildOasis(); buildShanghai(); buildINS(); admRestore(); updaters.push(admTick); updaters.push(musicArbiter); applyTime(); rebuildPlayer(); renderOpts();
+  buildWorld(); buildInstallations(); buildMarket(); buildCamp(); spawnNPCs(); buildSpaces(); initBurn(); initArt2(); buildCrowd(); postRave(); postSocial(); buildItaewon(); upgradeShelter(); upgradePaper(); buildClubStairs(); updaters.push(mcTick); buildITStreet(); buildTeller(); buildRing(); buildItaewonExtras(); buildStudio(); buildNami(); buildHut(); buildSphere(); buildSphereExtras(); buildSphereShow(); buildOasis(); buildShanghai(); buildINS(); buildCPark(); admRestore(); updaters.push(admTick); updaters.push(musicArbiter); applyTime(); rebuildPlayer(); renderOpts();
   npBooth=nearest().b; renderTracks();
   { const L=$('#loading'), wait=Math.max(0,1400-performance.now()); setTimeout(()=>{ L.classList.add('out'); setTimeout(()=>{ L.hidden=true; },520); },wait); } $('#creator').hidden=false;
   if(innerWidth<=760 && innerHeight<720){ $('#creator').classList.add('min'); $('#sheetToggle').textContent='펼치기'; $('#sheetToggle').setAttribute('aria-expanded','false'); }
