@@ -8193,8 +8193,9 @@ function buildCPark(){ const mine=[]; cpBooth();
     mine.push(addNPC(Math.random()<.5?avantLook():{},{x:R.cx+W/2-3.8,z:R.cz-2},-Math.PI/2,'dj',{zone:CP.zones.cp3}).P);
     for(let i=0;i<(LOW?4:8);i++) mine.push(addNPC({},{x:R.cx+rand(2,8),z:R.cz+rand(-8,3)},rand(0,6.28),'dance',{dance:pick(['sway','twostep','hands']),zone:CP.zones.cp3,talk:true}).P);
     for(let i=0;i<(LOW?2:4);i++) mine.push(addNPC({},{x:R.cx+rand(-3,9),z:R.cz+D/2-.7},Math.PI,'sit',{talk:true}).P);
-    CP.ppPad=cpPaddle('#d82a2a',g); CP.ppPad.visible=false; CP.ppPadAI=cpPaddle('#141414',g); CP.ppPadAI.position.set(PPT.HA,1,PPT.TZ);
+    CP.ppPad=cpPaddle('#d82a2a',g); CP.ppPad.scale.setScalar(1.35); CP.ppPad.visible=false; CP.ppPadAI=cpPaddle('#141414',g); CP.ppPadAI.position.set(PPT.HA,1,PPT.TZ);
     CP.ppBall=mesh(G.sph,M('#ffffff',{glow:.6}),0,1,0,.04,.04,.04,g); CP.ppBall.visible=false;
+    CP.ppAim=new THREE.Mesh(new THREE.RingGeometry(.07,.12,28),new THREE.MeshBasicMaterial({color:0x7aff4a,transparent:true,opacity:.9,depthWrite:false,side:THREE.DoubleSide})); CP.ppAim.rotation.x=-Math.PI/2; CP.ppAim.visible=false; g.add(CP.ppAim);
     CP.ppTex=shTex(512,160,()=>{}); B(.06,.9,2.2,M('#141414'),PPT.TX-2.9,2.5,PPT.TZ,g); shPlane(g,new THREE.MeshBasicMaterial({map:CP.ppTex}),2.1,.66,PPT.TX-2.86,2.5,PPT.TZ,Math.PI/2); cpPPBoard();
     CP.opp.P.root.position.set(R.cx+PPT.AX,0,R.cz+PPT.TZ-.28);
     CP.ppAt={x:R.cx+PPT.PX,z:R.cz+PPT.TZ}; CP.kitchen={x:R.cx+4,z:R.cz+D/2-1.4}; }
@@ -8209,6 +8210,7 @@ function buildCPark(){ const mine=[]; cpBooth();
   INTER.push({pos:at('cp2',CP.game),r:2.4,prio:1,label:'레이싱 게임 한 판',act:()=>{ const rk=1+Math.floor(Math.random()*6); toast(rk===1?'1등! 바 사람들이 박수를 쳐 줘요 (+10코인)':`${rk}등으로 들어왔어요. 한 판 더?`); if(rk===1) addCoins(10); }});
   INTER.push({pos:at('cp3',CP.ppAt),r:2.2,prio:3,get label(){ return CP.pp?'탁구 그만하기':'탁구 치기 🏓 (샤오린과 7점 내기)'; },act:()=>CP.pp?cpPPStop('탁구를 그만뒀어요'):cpPPStart()});
   addEventListener('keydown',e=>{ if(e.code==='Escape'&&CP.pp) cpPPStop('탁구를 그만뒀어요'); });
+  ['pointerdown','pointermove','pointerup','pointercancel'].forEach(ev=>addEventListener(ev,cpPPInput,true));
   INTER.push({pos:at('cp3',CP.kitchen),r:2.2,prio:1,label:'세다 키친',act:()=>openShop({id:'cpkitchen',name:'CEDAR KITCHEN',sub:'버블티, 맥주, 물 · 외부 음료 반입 금지',items:[ITEMS['버블티'],ITEMS['플라야 라거'],ITEMS['생수']].filter(Boolean)})});
   updaters.push(cpTick); }
 // walking into a shopfront or back out of a bar goes through the door
@@ -8250,39 +8252,64 @@ function cpScreen(t){ const c=CP.scr.image, x=c.getContext('2d'), w=c.width, h=c
 const PPT={TX:-4,TZ:-4.2,PX:-1.75,AX:-6.25,HM:-2.2,HA:-5.8,TOP:.81,W:.74};
 function cpPPBoard(){ const P=CP.pp||{me:0,ai:0}, c=CP.ppTex.image, x=c.getContext('2d'), w=c.width, h=c.height; x.fillStyle='#0a1a0c'; x.fillRect(0,0,w,h); x.strokeStyle='#7aff4a'; x.lineWidth=6; x.strokeRect(6,6,w-12,h-12);
   x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='#ffe040'; x.font='900 84px "Arial Black",sans-serif'; x.fillText(P.me+' : '+P.ai,w/2,h/2+4); x.font='800 30px sans-serif'; x.fillStyle='#f4f4f4'; x.fillText('나',60,h/2); x.fillText('샤오린',w-80,h/2); CP.ppTex.needsUpdate=true; }
-function cpPPHud(){ let h=$('#ppHud'); if(!h){ h=document.createElement('div'); h.id='ppHud'; h.style.cssText='position:fixed;left:50%;top:calc(118px + var(--sat,0px));transform:translateX(-50%);z-index:40;background:rgba(8,22,10,.8);color:#fff;border:1px solid rgba(122,255,74,.5);border-radius:14px;padding:8px 16px;text-align:center;font:700 12.5px sans-serif;pointer-events:none;max-width:92vw'; document.body.appendChild(h); }
-  const P=CP.pp; h.innerHTML=`<div style='font:900 22px sans-serif'>🏓 나 ${P.me} : ${P.ai} 샤오린</div><div style='opacity:.85;margin-top:3px'>${isTouch?'조이스틱을 좌우로 밀어 움직여요 · 공이 오면 저절로 쳐요':'A·D 또는 ←→로 움직여요 · 공이 오면 저절로 쳐요 · 스페이스 서브 · E 그만하기'}</div><div style='opacity:.6;margin-top:2px'>라켓 가운데로 받으면 안전하고, 끝으로 받으면 각이 커져요 · 7점 먼저 내면 30코인</div>`; cpPPBoard(); }
+function cpPPHud(){ let h=$('#ppHud'); if(!h){ h=document.createElement('div'); h.id='ppHud'; h.style.cssText='position:fixed;right:12px;top:calc(64px + var(--sat,0px));z-index:40;background:rgba(8,22,10,.78);color:#fff;border:1px solid rgba(122,255,74,.5);border-radius:999px;padding:3px 14px;font:900 15px sans-serif;pointer-events:none;white-space:nowrap'; document.body.appendChild(h); }
+  const P=CP.pp; h.textContent=`🏓 나 ${P.me} : ${P.ai} 샤오린`; cpPPBoard(); }
+// the rules: once when a game starts, then they fade and only the small score stays
+function cpPPRules(){ let r=$('#ppRules'); if(r) r.remove(); r=document.createElement('div'); r.id='ppRules';
+  r.style.cssText='position:fixed;left:50%;top:calc(100px + var(--sat,0px));transform:translateX(-50%);z-index:40;background:rgba(8,22,10,.88);color:#fff;border:1px solid rgba(122,255,74,.5);border-radius:14px;padding:10px 16px;text-align:center;font:700 13px/1.55 sans-serif;pointer-events:none;width:max-content;max-width:88vw;transition:opacity .6s';
+  r.innerHTML=(isTouch?'<b>왼쪽 조이스틱</b>: 좌우 이동<br><b>오른쪽 화면을 좌우로 끌면</b> 라켓 방향이 돌아가요<br>공이 올 때 <b>휙 쓸면 스윙</b> (빠를수록 세게)'
+    :'<b>A·D / ←→</b>: 좌우 이동 · <b>마우스 좌우 / W·S</b>: 라켓 방향<br>공이 올 때 <b>클릭 / 스페이스</b>로 스윙 · <b>Shift</b> 누르고 치면 스매시 · E 그만하기')
+    +'<div style="opacity:.7;margin-top:2px">일찍 치면 왼쪽, 늦게 치면 오른쪽으로 휘어요 · 너무 바깥은 아웃 · 7점 내기 30코인</div>';
+  document.body.appendChild(r); clearTimeout(CP.ppRT); CP.ppRT=setTimeout(()=>{ r.style.opacity=0; setTimeout(()=>r.remove(),700); },isTouch?6000:7000); }
 function cpPPStart(){ if(CP.pp||SHG.room!=='cp3') return; const R=SH_R.cp3;
-  CP.pp={me:0,ai:0,serve:'me',hold:true,wait:2.4,f:null,az:PPT.TZ,pz:PPT.TZ,err:0,sw:0,asw:0,rally:0,sp:true,cam:{camDist,pitch}};
-  pState.x=R.cx+PPT.PX; pState.z=R.cz+PPT.TZ+.28; pState.y=0; pState.vy=0; pState.face=-Math.PI/2; yaw=Math.PI/2; pitch=.62; camDist=4.6;
-  CP.ppPad.visible=true; CP.ppBall.visible=true; cpPPHud(); toast('샤오린과 탁구 시작! 공이 오면 저절로 쳐요'); }
+  CP.pp={me:0,ai:0,serve:'me',hold:true,wait:6,f:null,az:PPT.TZ,pz:PPT.TZ,err:0,asw:0,rally:0,sp:true,aim:0,swT:9,pw:1,tp:null,cam:{camDist,pitch,yaw}};
+  pState.x=R.cx+PPT.PX; pState.z=R.cz+PPT.TZ+.42; pState.y=0; pState.vy=0; pState.face=-Math.PI/2; yaw=Math.PI/2; pitch=.62; camDist=4.6;
+  CP.ppPad.visible=true; CP.ppBall.visible=true; cpPPHud(); cpPPRules(); toast('샤오린과 탁구 시작! 방향을 겨누고 직접 쳐요'); }
 function cpPPStop(msg){ const P=CP.pp; if(!P) return; CP.pp=null; camDist=P.cam.camDist; pitch=P.cam.pitch; pState.vy=0;
-  if(CP.ppPad) CP.ppPad.visible=false; if(CP.ppBall) CP.ppBall.visible=false; const h=$('#ppHud'); if(h) h.remove(); cpPPBoard(); if(msg) toast(msg); }
+  if(CP.ppPad) CP.ppPad.visible=false; if(CP.ppBall) CP.ppBall.visible=false; if(CP.ppAim) CP.ppAim.visible=false; ['#ppHud','#ppRules'].forEach(q=>{ const h=$(q); if(h) h.remove(); }); cpPPBoard(); if(msg) toast(msg); }
+// mouse: its left-right position turns the bat, a click swings (no camera drag while playing). touch: the joystick corner moves you,
+// a drag on the rest of the screen turns the bat, a quick flick or tap swings (a faster flick hits harder)
+function cpPPInput(e){ const P=CP.pp; if(!P||!inGame||e.target!==canvas) return;
+  if(e.pointerType==='mouse'){ if(e.type==='pointermove') P.aim=clamp((e.clientX-innerWidth/2)/(innerWidth*.26),-1,1); else if(e.type==='pointerdown'&&e.button===0) cpPPSwing(e.shiftKey?1.35:1); e.stopImmediatePropagation(); return; }
+  if(e.type==='pointerdown'){ if(e.clientX<innerWidth*.42&&e.clientY>innerHeight*.45) return; P.tp={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),a:P.aim}; e.stopImmediatePropagation(); return; }
+  const T=P.tp; if(!T||T.id!==e.pointerId) return; e.stopImmediatePropagation();
+  if(e.type==='pointermove'){ P.aim=clamp(T.a+(e.clientX-T.x)/(innerWidth*.24),-1,1); return; }
+  P.tp=null; if(e.type==='pointercancel') return; const el=(performance.now()-T.t)/1000, d=Math.hypot(e.clientX-T.x,e.clientY-T.y);
+  if(el<.32||d<14) cpPPSwing(clamp(.85+d/Math.max(.06,el)/2400,.85,1.4)); }
+// a swing takes .3 s; the bat meets the ball best about .12 s in
+function cpPPSwing(pw){ const P=CP.pp; if(!P||P.swT<.3) return; P.swT=0; P.pw=pw||1; try{ chime(60,'sine',.02,.05); }catch(e){}
+  if(P.hold&&P.serve==='me'){ cpPPShot('me',{tq:0}); return; }
+  const F=P.f; if(F&&F.to==='me'&&F.late>0) cpPPTry(-.1-(.12-F.late)); }
+// the ball is at my bat line: in reach and swung in time = a return; the timing and where it meets the bat bend the shot
+function cpPPTry(tq){ const P=CP.pp, F=P.f, reach=.5, d=F.tz-P.pz; F.late=0; if(Math.abs(d)>reach) return false; cpPPShot('me',{tq,off:d/reach}); return true; }
 function cpPPHit(){ try{ chime(86+Math.floor(Math.random()*4),'sine',.05,.12); }catch(e){} }
 // one shot: from the hitter's bat over the net, a bounce on the far half (at fb of the way), on to the receiver's bat line
 function cpPPShot(who,off){ const P=CP.pp, serve=P.hold; P.hold=false; if(!serve) P.rally++;
   const fz=who==='me'?P.pz:P.az, fx=who==='me'?PPT.HM:PPT.HA, tx=who==='me'?PPT.HA:PPT.HM;
-  let L; if(who==='me') L=PPT.TZ+clamp((off==null?rand(-.4,.4):off)*.82+rand(-.08,.08),-.95,.95);
+  const o=off||{}, pw=who==='me'?P.pw:1; let L; if(who==='me') L=PPT.TZ+clamp(-P.aim*.8+(o.tq||0)*1.3+(o.off||0)*.1+rand(-.05,.05)*pw,-1.1,1.1);
   else { L=PPT.TZ+rand(-.62,.62)*Math.min(1,.7+P.rally*.05); if(!serve&&Math.random()<.07) L=PPT.TZ+(Math.random()<.5?-1:1)*rand(.8,.95); }
-  const fb=.6; P.f={fx,fz,tx,tz:fz+(L-fz)/fb,T:serve?1.15:clamp(1.05-P.rally*.035,.6,1.05),el:0,fb,to:who==='me'?'ai':'me',out:false,chk:false,done:false};
-  if(who==='me'){ P.sw=.28; P.err=rand(-.36,.36)*(1+P.rally*.05); } else P.asw=.28; cpPPHit(); }
-function cpPPPoint(w,why){ const P=CP.pp; P[w]++; P.f=null; P.rally=0; if((P.me+P.ai)%2===0) P.serve=P.serve==='me'?'ai':'me'; P.hold=true; P.wait=P.serve==='me'?2.2:1.2;
+  const fb=.6; P.f={fx,fz,tx,tz:fz+(L-fz)/fb,T:(serve?1.15:clamp(1.05-P.rally*.035,.6,1.05))/pw,el:0,late:0,fb,to:who==='me'?'ai':'me',out:false,chk:false,done:false};
+  if(who==='me') P.err=rand(-.3,.3)*(1+P.rally*.05)*pw*pw*(1+Math.abs(L-PPT.TZ)*.7); else P.asw=.28; cpPPHit(); }
+function cpPPPoint(w,why){ const P=CP.pp; P[w]++; P.f=null; P.rally=0; if((P.me+P.ai)%2===0) P.serve=P.serve==='me'?'ai':'me'; P.hold=true; P.wait=P.serve==='me'?5:1.2;
   if(P.me>=7||P.ai>=7){ if(P.me>P.ai){ addCoins(30); toast(`샤오린을 ${P.me}:${P.ai}로 이겼어요! +30코인 · 그만하려면 E`); try{ chime(84,'triangle',.12,.8); }catch(e){} } else toast(`샤오린 승리 ${P.ai}:${P.me} · 바로 한 판 더 해요. 그만하려면 E`);
     P.me=0; P.ai=0; P.serve='me'; P.wait=3.4; }
   else toast((why?why+' ':'')+(w==='me'?`득점! ${P.me}:${P.ai}`:`샤오린 득점 ${P.me}:${P.ai}`)); cpPPHud(); }
 function cpPPPlayer(dt,t){ const P=CP.pp, R=SH_R.cp3; if(MAP!=='shanghai'||SHG.room!=='cp3'||!inGame){ cpPPStop(); return; }
-  const ix=clamp((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+jv.x,-1,1);
-  P.pz=clamp(P.pz-ix*3.6*dt,PPT.TZ-1.45,PPT.TZ+1.45); pState.x=R.cx+PPT.PX; pState.z=R.cz+P.pz+.28; pState.y=0; pState.vy=0; pState.face=-Math.PI/2;
+  const ix=clamp((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+jv.x,-1,1); yaw=Math.PI/2;
+  const ia=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0); if(ia) P.aim=clamp(P.aim+ia*2.2*dt,-1,1);
+  P.pz=clamp(P.pz-ix*3.6*dt,PPT.TZ-1.45,PPT.TZ+1.45); pState.x=R.cx+PPT.PX; pState.z=R.cz+P.pz+.42; pState.y=0; pState.vy=0; pState.face=-Math.PI/2;
   player.root.position.set(pState.x,0,pState.z); player.root.rotation.set(0,pState.face,0); poseChar(player,Math.abs(ix)>.1?'walk':'idle',t,0); pAct='idle';
-  P.sw=Math.max(0,P.sw-dt); P.asw=Math.max(0,P.asw-dt);
-  CP.ppPad.position.set(PPT.HM,1,P.pz); CP.ppPad.rotation.set(0,P.sw>0?Math.sin(P.sw/.28*Math.PI)*1.1:0,0);
+  P.swT+=dt; P.asw=Math.max(0,P.asw-dt);
+  { const u=Math.min(1,P.swT/.3), k=P.swT<.3?Math.sin(u*Math.PI):0, sw=P.swT<.3?(u-.5)*1.5:0; // a forehand: back, through, follow-through
+    CP.ppPad.position.set(PPT.HM+.1-.42*k,1+.12*k,P.pz-.04+(P.swT<.3?(.5-u)*.35:0)); CP.ppPad.rotation.set(0,-P.aim*.6+sw,-.5*k); }
+  { const A=CP.ppAim, F0=P.f, show=(P.hold&&P.serve==='me')||(F0&&F0.to==='me'); A.visible=show; if(show){ const lz=-P.aim*.8; A.position.set(PPT.HM+(PPT.HA-PPT.HM)*.6,PPT.TOP+.012,PPT.TZ+lz); A.material.color.set(Math.abs(lz)>PPT.W?0xff4a4a:0x7aff4a); } }
   // 샤오린 follows the ball (with a little error that grows with the rally) and returns to the middle otherwise
   const F=P.f; let tgt=PPT.TZ; if(F&&F.to==='ai'&&!F.out) tgt=F.tz+P.err; else if(P.hold&&P.serve==='ai') tgt=P.az;
   const asp=1.7+P.rally*.04; P.az=clamp(P.az+clamp(tgt-P.az,-asp*dt,asp*dt),PPT.TZ-1.5,PPT.TZ+1.5);
   const O=CP.opp.P.root; O.position.set(R.cx+PPT.AX,0,R.cz+P.az-.28); O.rotation.y=Math.PI/2; CP.ppPadAI.position.set(PPT.HA,1,P.az); CP.ppPadAI.rotation.set(0,P.asw>0?-Math.sin(P.asw/.28*Math.PI)*1.1:0,0);
-  const b=CP.ppBall, sp=!!keys.Space, tap=sp&&!P.sp; P.sp=sp;
+  const b=CP.ppBall, sp=!!(keys.Space||keys.KeyJ), tap=sp&&!P.sp; P.sp=sp; if(tap){ cpPPSwing(keys.ShiftLeft||keys.ShiftRight?1.35:1); if(P.f!==F) return; }
   if(P.hold){ const me=P.serve==='me'; b.position.set(me?PPT.HM-.05:PPT.HA+.05,1.05+Math.abs(Math.sin(t*4))*.18,me?P.pz:P.az); P.wait-=dt;
-    if((me&&(tap||P.wait<=0))||(!me&&P.wait<=0)) cpPPShot(P.serve); return; }
+    if(P.hold&&P.wait<=0){ if(me){ P.swT=0; P.pw=1; } cpPPShot(P.serve,{tq:0}); } return; }
   if(!F) return; F.el+=dt; const f=F.el/F.T, bx=F.fx+(F.tx-F.fx)*f, bz=F.fz+(F.tz-F.fz)*f; let by;
   if(f<F.fb){ const u=f/F.fb; by=1+(PPT.TOP-1)*u+.32*4*u*(1-u); }
   else if(F.out){ by=Math.max(.04,PPT.TOP-(f-F.fb)*2.2); }
@@ -8290,7 +8317,8 @@ function cpPPPlayer(dt,t){ const P=CP.pp, R=SH_R.cp3; if(MAP!=='shanghai'||SHG.r
   else by=Math.max(.04,1-(f-1)*2.4);
   b.position.set(bx,by,bz);
   if(!F.chk&&f>=F.fb){ F.chk=true; const lz=F.fz+(F.tz-F.fz)*F.fb; if(Math.abs(lz-PPT.TZ)>PPT.W) F.out=true; else { try{ chime(93,'sine',.03,.06); }catch(e){} } }
-  if(!F.done&&f>=1){ F.done=true; if(!F.out){ const rec=F.to, pz=rec==='me'?P.pz:P.az, reach=rec==='me'?.46:.36; if(Math.abs(bz-pz)<reach){ cpPPShot(rec,(bz-pz)/reach); return; } } }
+  if(!F.done&&f>=1){ F.done=true; if(!F.out){ if(F.to==='me'){ if(P.swT<=.32){ if(cpPPTry(P.swT-.12)) return; } else F.late=.12; } else if(Math.abs(bz-P.az)<.36){ cpPPShot('ai'); return; } } }
+  if(F.late>0) F.late=Math.max(0,F.late-dt);
   if(F.done&&f>=1.45){ if(F.out) cpPPPoint(F.to,'아웃!'); else cpPPPoint(F.to==='me'?'ai':'me'); } }
 const SH_SPOTS=[{n:'INS LAND 티켓 오피스 (ALL PASS)',x:SHX-90,z:SHZ-2,cat:'ins'},{n:'1F 위저드 시어터 (이머시브 연극)',ins:1,cat:'ins'},{n:'2F HUSH (힙합)',ins:2,cat:'ins'},{n:'3F KEZEE · RADI (라이브)',ins:3,cat:'ins'},{n:'4F DIRTY HOUSE (테크노)',ins:4,cat:'ins'},{n:'5F FRIENDS (대기실)',ins:5,cat:'ins'},{n:'6F JUMP STAGE 팡팡',ins:6,cat:'ins'},
   {n:'C·PARK 입구 (지하 계단)',cp:'gate',cat:'cp'},{n:'C·PARK 지하 통로',cp:'cp',cat:'cp'},{n:'白雪 BAISUE (레드·보라 바 · 강아지)',cp:'cp1',cat:'cp'},{n:'黑白 BLACK & WHITE (게임 · 전시)',cp:'cp2',cat:'cp'},{n:'CEDAR LAND (탁구 · DJ)',cp:'cp3',cat:'cp'},
