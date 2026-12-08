@@ -371,6 +371,7 @@ body.dressing #sp{display:none!important}
 #mailDlg .em-msg{min-height:1.2em;margin:8px 0 2px;font-size:12.5px;color:#ffb0b0}
 #mailDlg .em-l{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:10px} #mailDlg .em-l button{border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer;padding:4px}
 #authBox .appbadge,.appbadge{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 0;width:fit-content;padding:7px 16px 7px 12px;border-radius:12px;background:#000;color:#fff;border:1px solid #555;text-decoration:none;line-height:1.05}
+html.steam .appbadge,html.steam [data-map="shanghai"],html.steam [data-act="shanghai"]{display:none!important}
 .appbadge span{display:flex;flex-direction:column;align-items:flex-start} .appbadge small{font-size:10px;opacity:.85} .appbadge b{font-size:17px;letter-spacing:-.2px}
 #authBox .apple{background:#000;color:#fff;border:1px solid #333!important} #authBox .apple b{font-size:17px;line-height:1}
 #meCard .macc{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;margin-top:10px;font-size:12px}
@@ -1224,6 +1225,20 @@ const I18N=(()=>{ const SUP=['ko','ja','en','de','es'], H=/[가-힣]/; let lang=
 const tr=I18N.tr;
 // short weekday in the player's language (월 / 月 / Mon / Mo. / lun)
 const wd=d=>{ try{ return d.toLocaleDateString(I18N.lang,{weekday:'short'}); }catch(e){ return '일월화수목금토'[d.getDay()]; } };
+// Steam build: no festival trademarks on screen. Runs after translation (canvas hook sits inside the i18n one, DOM observer is made after it)
+const STM_SW=isSteam()?[[/BLACK ROCK CITY/g,'DUST CITY'],[/BLACK ROCK/g,'DUST CITY'],[/BURNING MAN/g,'DUST FEST'],[/Black Rock City|Black Rock Desert|Black Rock/g,m=>m.replace('Black Rock','Dust')],[/Burning[- ]Man/g,'Dust Fest'],
+  [/블랙록/g,'더스트'],[/버닝맨/g,'더스트 페스트'],[/버너/g,'레이버'],[/ブラックロック/g,'ダスト'],[/バーニングマン/g,'ダストフェス'],[/バーナー/g,'レイバー'],
+  [/\bBurners\b/g,'Ravers'],[/\bburners\b/g,'ravers'],[/\bBurner\b/g,'Raver'],[/\bburner\b/g,'raver'],[/스피어/g,'돔'],[/スフィア/g,'ドーム'],[/\bSphere\b/g,'Dome']]:null;
+function stm(s){ if(!STM_SW||typeof s!=='string'||!s) return s; let o=s; for(const [re,to] of STM_SW) o=o.replace(re,to); return o; }
+if(STM_SW){
+  const C2=CanvasRenderingContext2D.prototype;
+  ['fillText','strokeText','measureText'].forEach(fn=>{ const o=C2[fn]; C2[fn]=function(t,...a){ return o.call(this,stm(t),...a); }; });
+  const ATTR=['placeholder','aria-label','title'], fix=n=>{ if(n.nodeType===3){ const v=n.data, t=stm(v); if(t!==v) n.data=t; return; } if(n.nodeType!==1||/^(SCRIPT|STYLE)$/.test(n.tagName)) return;
+    for(const a of ATTR){ const v=n.getAttribute(a); if(v){ const t=stm(v); if(t!==v) n.setAttribute(a,t); } }
+    const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT); let x; while((x=w.nextNode())){ if(x.nodeType===3){ if(!/^(SCRIPT|STYLE)$/.test(x.parentNode.tagName)){ const t=stm(x.data); if(t!==x.data) x.data=t; } } else for(const a of ATTR){ const v=x.getAttribute(a); if(v){ const t=stm(v); if(t!==v) x.setAttribute(a,t); } } } };
+  I18N.ready.then(()=>setTimeout(()=>{ fix(document.body); document.title=stm(document.title);
+    new MutationObserver(L=>{ for(const m of L){ if(m.type==='characterData') fix(m.target); else if(m.type==='attributes') fix(m.target); else m.addedNodes.forEach(fix); } }).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR}); },0));
+  document.documentElement.classList.add('steam'); }
 if(I18N.on){
   // canvas text (signs, bubbles): translate before measuring and drawing so wrapping matches
   const C2=CanvasRenderingContext2D.prototype;
@@ -5953,7 +5968,7 @@ NM_SPOTS.splice(NM_SPOTS.length-2,0,{n:'지구본점으로',go:'sphere'});
 const SP_SPOTS=[{n:'지구본점 광장',x:0,z:-60},{n:'박스오피스 (입장권)',x:-24,z:-34},{n:'입장 게이트',x:0,z:-12},{n:'좌석 맵 (공연장 안)',seat:1},{n:'사막점으로',go:'playa'},{n:'이태원으로',go:'itaewon'},{n:'동물원점으로',go:'nami'}];
 function renderBoothListSph(){ if(MAP==='shanghai') return renderBoothListSH(); if(MAP!=='sphere') return renderBoothListNM(); const ul=$('#boothList'); if(ul.hidden) return;
   ul.innerHTML=`<li class='cat'><button disabled>🔮 지구본점 · 미국 라스베가스<small>${SP_SPOTS.filter(s=>!s.go).length}곳</small></button></li>`+SP_SPOTS.map((s,i)=>s.go?'':`<li><span class='dot' style='background:${s.go?'#9b6bff':'#46d6ff'}'></span><span class='nm'>${s.n}${s.x!==undefined&&!SPH.inside?`<small>${Math.round(Math.hypot(SPX+s.x-pState.x,SPZ+s.z-pState.z))}m</small>`:''}</span><button data-sp='${i}'>가기</button></li>`).join(''); }
-function mapsBig(){ return [['playa','🏜','사막점','미국 네바다'],['itaewon','🇰🇷','이태원','한국 서울'],['nami','🌲','동물원점','한국 남이섬'],['sphere','🔮','지구본점','미국 라스베가스'],['shanghai','🇨🇳','상하이점','중국 상하이'],['berlin','🇩🇪','베를린점','오픈 준비중']]; }
+function mapsBig(){ return [['playa','🏜','사막점','미국 네바다'],['itaewon','🇰🇷','이태원','한국 서울'],['nami','🌲','동물원점','한국 남이섬'],['sphere','🔮','지구본점','미국 라스베가스'],['shanghai','🇨🇳','상하이점','중국 상하이'],['berlin','🇩🇪','베를린점','오픈 준비중']].filter(m=>!(isSteam()&&m[0]==='shanghai')); }
 const MAPSEC={big:false,det:true};
 function renderBoothList(){ const ul=$('#boothList'); if(ul.hidden) return; renderBoothListSph(); if(!MAPSEC.det) ul.innerHTML=''; const MB=mapsBig(), cur=MB.find(m=>m[0]===MAP)||MB[0];
   ul.insertAdjacentHTML('afterbegin',`<li class='bighd'><button data-msec='big' aria-expanded='${MAPSEC.big}'>🌍 지점 이동 <small><span>지금</span> ${cur[1]} ${cur[2]}</small><i>${MAPSEC.big?'▾':'▸'}</i></button></li>${MAPSEC.big?`<li class='bigrow'>${MB.map(m=>`<button data-big='${m[0]}' class='${m[0]===MAP?'here':''}${m[0]==='berlin'?' soon':''}'><b>${m[1]}</b><span>${m[2]}</span><small>${m[0]===MAP?'지금 여기':m[3]}</small></button>`).join('')}</li>`:''}<li class='bighd det'><button data-msec='det' aria-expanded='${MAPSEC.det}'>📍 ${cur[2]} 이동하기<i>${MAPSEC.det?'▾':'▸'}</i></button></li>`); }
@@ -7017,7 +7032,7 @@ function bmTick(t,dt){ if(!BM.mode) return; const pz=BM.mode==='drive'?BM.cz:pSt
   if(BM.ring>0){ BM.ring-=dt; BM.bell.g.rotation.z=Math.sin(t*14)*.4*BM.ring; } }
 const _bmEnter=()=>{ if(BM.firstDone) return; BM.firstDone=true; if(selMap==='playa'&&!BM.admit) setTimeout(bmStart,90); };
 $('#enterBtn').addEventListener('click',_bmEnter);
-function goMap(m){ if(BM.mode&&m!=='playa') bmAbort(); if(m==='shanghai'){ goMapSH(); return; } if(m==='playa'&&!BM.admit){ if(BM.mode) return; goMapSph('playa'); bmStart(); return; } goMapSph(m); }
+function goMap(m){ if(m==='shanghai'&&isSteam()) return; if(BM.mode&&m!=='playa') bmAbort(); if(m==='shanghai'){ goMapSH(); return; } if(m==='playa'&&!BM.admit){ if(BM.mode) return; goMapSph('playa'); bmStart(); return; } goMapSph(m); }
 
 /* ================= SHANGHAI: a SYSTEM night at a riverside art museum on the Huangpu =================
    Outside: the promenade along the river with the Pudong skyline across the water, the museum (an old power station with its chimney)
@@ -8714,6 +8729,7 @@ const LU_AREAS=[['playa','🏜 사막점',[['booth:techno','테크노 부스'],[
   ['sphere','🔮 라스베가스',[['zone:sphere','스피어']]],
   ['shanghai','🇨🇳 상하이',[['zone:sh-lift','화물 엘리베이터 (드럼통 DJ)'],['zone:sh-hall','4F SYSTEM 홀'],['zone:sh-green','5F 그린 룸'],['zone:sh-i2','INS 2F HUSH'],['zone:sh-i3','INS 3F KEZEE'],['zone:sh-i4','INS 4F DIRTY HOUSE'],['zone:sh-i5','INS 5F FRIENDS'],['zone:sh-i6','INS 6F 점프 스테이지 팡팡'],['zone:sh-cp1','C·PARK 白雪 BAISUE'],['zone:sh-cp2','C·PARK 黑白 BLACK & WHITE'],['zone:sh-cp3','C·PARK CEDAR LAND']]]];
 const LU_INFO={}; LU_AREAS.forEach(([m,a,L])=>L.forEach(([k,n])=>LU_INFO[k]={map:m,area:a,name:n}));
+if(isSteam()){ const i=LU_AREAS.findIndex(a=>a[0]==='shanghai'); if(i>=0) LU_AREAS.splice(i,1); } // Steam build: the Shanghai map (real venue names) is left out
 const LU={tab:'',sel:null,auto:false};
 const luPad=n=>String(n).padStart(2,'0');
 function luHM(ms){ const d=new Date(ms); return `${luPad(d.getHours())}:${luPad(d.getMinutes())}`; }
@@ -8896,7 +8912,7 @@ const NEW_SPACES=[
     steps:[[0,'거리 입구에서 앞으로 쭉 걸어요'],[1,'횡단보도를 지나면 왼쪽에 초록 네온 간판이 보여요'],[3,'검은 건물 옆 골목으로 들어가요'],[4,'경호원에게 신분증을 보여 주고 초록 스티커를 받아요'],[5,'계단을 끝까지 올라가면 링이에요']]}}];
 const NS={cur:null,mode:'',raf:0,t0:0,arr:0};
 const NS_DAYS=3;
-function nsActive(){ const now=schNow(); return NEW_SPACES.filter(s=>{ const st=s.promo||s.opened; return now>=st&&now<st+NS_DAYS*864e5; }); } // promo: a place that opened without a popup gets its 3 days from then
+function nsActive(){ const now=schNow(); return NEW_SPACES.filter(s=>{ if(isSteam()&&s.map==='shanghai') return false; const st=s.promo||s.opened; return now>=st&&now<st+NS_DAYS*864e5; }); } // promo: a place that opened without a popup gets its 3 days from then
 function nsAge(s){ const h=(schNow()-s.opened)/36e5; return h<24?'오늘 오픈':`오픈 ${Math.floor(h/24)+1}일째`; }
 // each popup comes back on every visit for the 3 days, until the player taps "다시 안 보기" (remembered on this device)
 function nsOff(k){ try{ return localStorage.getItem('playa-ns-off-'+k)==='1'; }catch(e){ return false; } }
