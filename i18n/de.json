@@ -2520,7 +2520,29 @@
 "탁구대 앞에서 E를 누르면 샤오린과 7점 내기. 라켓 방향을 겨누고 타이밍 맞춰 직접 쳐요. 이기면 30코인, 옆에서는 DJ가 틀어요.": "Drück E am Tisch für ein Match bis 7 gegen Xiaolin. Richte den Schläger aus und schlag im richtigen Moment selbst. Sieg = 30 Münzen, daneben legt ein DJ auf.",
 "공이 올 때 화면을 탭하면 스윙해요": "Tippe auf den Bildschirm, wenn der Ball kommt, um zu schlagen",
 "왼쪽을 탭하면 왼쪽으로, 오른쪽을 탭하면 오른쪽으로 쳐요": "Links tippen spielt nach links, rechts tippen nach rechts",
-"이동은 저절로 해요 (조이스틱으로 직접도 돼요)": "Du bewegst dich automatisch (oder mit dem Joystick)"
+"이동은 저절로 해요 (조이스틱으로 직접도 돼요)": "Du bewegst dich automatisch (oder mit dem Joystick)",
+"지금 트는 곡": "Läuft gerade",
+"레지던트 DJ": "Resident-DJ",
+"DJ 부스": "DJ-Booth",
+"자기 트랙": "Eigener Track",
+"편성된 세트예요.": "Ein geplantes Set.",
+"편성 사이를 채우는 재방송이에요.": "Eine Wiederholung zwischen zwei geplanten Sets.",
+"지금은 편성이 없어 부스의 하우스 트랙을 틀고 있어요.": "Gerade ist nichts geplant, deshalb läuft der Haus-Track der Booth.",
+"원곡 페이지 열기": "Originalseite öffnen",
+"DJ 소개": "Über den DJ",
+"음악 소개": "Über die Musik",
+"골드 크라운": "Goldkrone",
+"네온 뿔": "Neon-Hörner",
+"LED 마스크": "LED-Maske",
+"실크 탑햇": "Seidenzylinder",
+"크롬 헬멧": "Chromhelm",
+"디스코볼 헤드피스": "Discokugel-Kopfschmuck",
+"플라워 크라운": "Blumenkranz",
+"토끼 귀": "Hasenohren",
+"스파이크 왕관": "Stachelkrone",
+"깃털 머리장식": "Federkopfschmuck",
+"네온 백캡": "Neon-Cap verkehrt herum",
+"별빛 헤일로": "Sternen-Heiligenschein"
 },
 "patterns": {
 ". 코인 +{0}": ". Münzen +{0}",
@@ -2731,6 +2753,12 @@
 "{0} 득점! {1}:{2}": "{0} Punkt! {1}:{2}",
 "{0} 샤오린 득점 {1}:{2}": "{0} Punkt für Xiaolin {1}:{2}",
 "득점! {0}:{1}": "Punkt! {0}:{1}",
-"샤오린 득점 {0}:{1}": "Punkt für Xiaolin {0}:{1}"
+"샤오린 득점 {0}:{1}": "Punkt für Xiaolin {0}:{1}",
+"오늘 밤 {0} 부스를 맡았어요.": "Heute Nacht an der Booth: {0}.",
+"트레이드마크는 {0}예요. 멀리서도 한눈에 알아봐요.": "Markenzeichen: {0}. Schon von Weitem zu erkennen.",
+"{0} 시작 · {1}까지": "Seit {0} · bis {1}",
+"{0} 시작": "Seit {0}",
+"{0} BPM · 이 부스의 하우스 트랙": "{0} BPM · Haus-Track dieser Booth",
+"오늘의 룩: {0}": "Look heute: {0}"
 }
 }

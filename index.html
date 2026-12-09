@@ -374,6 +374,7 @@ body.dressing #sp{display:none!important}
 html.steam .appbadge,html.steam [data-map="shanghai"],html.steam [data-act="shanghai"]{display:none!important}
 .appbadge span{display:flex;flex-direction:column;align-items:flex-start} .appbadge small{font-size:10px;opacity:.85} .appbadge b{font-size:17px;letter-spacing:-.2px}
 #authBox .apple{background:#000;color:#fff;border:1px solid #333!important} #authBox .apple b{font-size:17px;line-height:1}
+#meCard .djnow{margin:12px 0 6px;padding:10px 12px;border-radius:12px;background:var(--chip);display:flex;flex-direction:column;gap:2px}#meCard .djnow span{font-size:11px;font-weight:800;color:#ff7ab4;letter-spacing:.04em}#meCard .djnow b{font-size:15px;line-height:1.3}#meCard .djnow small{color:var(--muted);font-size:12px}#meCard .djlook{font-size:12.5px;color:#ffcf8a;margin:6px 0}#meCard .djst{max-height:34vh;overflow-y:auto;font-size:12.5px;line-height:1.5}#meCard .djst h4{margin:10px 0 2px;font-size:13px}#meCard .djst p{margin:0 0 4px}#meCard .ma.dj{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#meCard .ma.dj>*{min-width:0;white-space:nowrap}#meCard .ma.dj>:only-child{grid-column:1/-1}#meCard .ma a.primary{display:flex;align-items:center;justify-content:center;border-radius:12px;padding:11px;font-weight:800;background:var(--chip);color:var(--text);text-decoration:none;font-size:13.5px}
 #meCard .macc{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;margin-top:10px;font-size:12px}
 #meCard .macc button,#meCard .macc a{border:0;background:none;padding:4px 2px;font:inherit;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 #meCard .macc .danger{color:#ff8a8a}
@@ -1301,6 +1302,76 @@ function randomConfig(){
     face:Math.random()<.4?'none':ks(OPT.face.slice(1)),extra:Math.random()<.5?'none':ks(OPT.extra.slice(1)),extraColor:pick(NEON)};
 }
 
+/* ================= DJ SIGNATURE LOOKS + VISIBLE DJ GEAR =================
+   Every DJ behind a booth gets a look nobody else wears: a signature piece on the head (gold crown, neon horns, LED mask, top hat,
+   chrome helmet, disco-ball piece ...) over a bold three-colour outfit, so you can tell the DJs apart from across the floor.
+   djRig puts two decks with lit, turning platters, a mixer with glowing meters and a laptop on any booth table. */
+const DJ_SIG=[
+ {n:'골드 크라운',sig:'crown',c:{top:'mesh',outer:'fur',bottom:'flare',hairStyle:'long'}},
+ {n:'네온 뿔',sig:'horns',c:{top:'harness',outer:'none',bottom:'leggings',hairStyle:'mohawk'}},
+ {n:'LED 마스크',sig:'ledmask',c:{top:'long',outer:'kimono',bottom:'cargo',hairStyle:'buzz'}},
+ {n:'실크 탑햇',sig:'tophat',c:{top:'tee',outer:'vest',bottom:'kilt',hairStyle:'long'}},
+ {n:'크롬 헬멧',sig:'helmet',c:{top:'long',outer:'none',bottom:'leggings',hairStyle:'bald'}},
+ {n:'디스코볼 헤드피스',sig:'disco',c:{top:'crop',outer:'fur',bottom:'flare',hairStyle:'buns'}},
+ {n:'플라워 크라운',sig:'flowers',c:{top:'tank',outer:'kimono',bottom:'shorts',hairStyle:'braids'}},
+ {n:'토끼 귀',sig:'bunny',c:{top:'crop',outer:'none',bottom:'flare',hairStyle:'bob'}},
+ {n:'스파이크 왕관',sig:'spikes',c:{top:'harness',outer:'none',bottom:'kilt',hairStyle:'mohawk'}},
+ {n:'홀로그램 바이저',sig:'holo',c:{top:'mesh',outer:'vest',bottom:'cargo',hairStyle:'afro'}},
+ {n:'깃털 머리장식',sig:'feathers',c:{top:'tank',outer:'fur',bottom:'leggings',hairStyle:'long'}},
+ {n:'네온 백캡',sig:'cap',c:{top:'tee',outer:'none',bottom:'cargo',hairStyle:'buzz'}},
+ {n:'별빛 헤일로',sig:'stars',c:{top:'long',outer:'kimono',bottom:'flare',hairStyle:'afro'}},
+ {n:'외계인 안테나',sig:'antenna',c:{top:'mesh',outer:'none',bottom:'leggings',hairStyle:'bald',paint:'#7aff6a'}}];
+const DJ_PAL=[['#ff2a6a','#141418','#ffd23d'],['#46d6ff','#f4efe6','#ff4fa8'],['#c6ff3d','#141418','#9b6bff'],['#f4efe6','#8a1f2b','#ffd23d'],['#9b6bff','#46d6ff','#c6ff3d'],
+ ['#ff7a2f','#141418','#46d6ff'],['#141418','#ff4fa8','#c6ff3d'],['#c0c4cc','#141418','#ff2a6a'],['#ffd23d','#9b6bff','#f4efe6'],['#3d4a3a','#ff7a2f','#46d6ff'],['#ff4fa8','#f4efe6','#9b6bff'],['#46d6ff','#141418','#ff7a2f']];
+const DJL={n:Math.floor(Math.random()*14)};
+function djLook(){ const k=DJL.n++, S=DJ_SIG[k%DJ_SIG.length], p=DJ_PAL[(k*5+Math.floor(k/DJ_SIG.length))%DJ_PAL.length];
+  return Object.assign({skin:pick(OPT.skin),hairColor:pick([p[2],p[1],'#f2ead8','#1b1412']),topColor:p[0],outerColor:p[1],bottomColor:k%2?p[1]:p[0],shoes:'boots',shoeColor:p[1],
+    head:'none',headColor:p[2],face:/ledmask|helmet|holo/.test(S.sig)?'none':pick(['none','shades','shades']),extra:pick(['elwire','elwire','none','cape']),extraColor:p[2],sig:S.sig,sigN:S.n,sigCol:p[2]},S.c); }
+// the signature piece, on the head
+function djSig(P,c){ const h=P.head; if(!h||!c.sig) return; const col=c.sigCol||'#ffd23d', gl=M(col,{glow:1.8}), gold=M('#ffcf3a',{glow:1.2}), blk=M('#141418');
+  const cone=(r,ht,m,x,y,z,rx,rz)=>{ const o=new THREE.Mesh(DJL.cone||(DJL.cone=new THREE.ConeGeometry(1,1,8)),m); o.scale.set(r,ht,r); o.position.set(x,y,z); o.rotation.set(rx||0,0,rz||0); h.add(o); return o; };
+  const tor=(r,t,m,y,flat)=>{ const o=new THREE.Mesh(new THREE.TorusGeometry(r,t,6,24),m); o.position.y=y; if(flat!==false) o.rotation.x=Math.PI/2; h.add(o); return o; };
+  switch(c.sig){
+    case 'crown': tor(.14,.02,gold,.16); for(let i=0;i<7;i++){ const a=i/7*Math.PI*2; cone(.035,.12,gold,Math.cos(a)*.14,.23,Math.sin(a)*.14); mesh(G.sph,gl,Math.cos(a)*.14,.3,Math.sin(a)*.14,.022,.022,.022,h); } break;
+    case 'horns': [-1,1].forEach(s=>cone(.04,.2,gl,s*.1,.24,.02,0,-s*.45)); break;
+    case 'ledmask': B(.32,.07,.05,gl,0,.03,.15,h); B(.34,.1,.03,blk,0,.03,.13,h); break;
+    case 'tophat': mesh(G.cyl,blk,0,.29,0,.12,.26,.12,h); mesh(G.cyl,blk,0,.16,0,.21,.02,.21,h); mesh(G.cyl,gl,0,.2,0,.122,.04,.122,h); break;
+    case 'helmet': mesh(G.sph,new THREE.MeshPhongMaterial({color:0xd8dce4,specular:0xffffff,shininess:120}),0,.04,0,.2,.21,.2,h); B(.3,.08,.06,gl,0,.04,.17,h); [-1,1].forEach(s=>mesh(G.sph,gl,s*.2,.04,0,.03,.03,.03,h)); break;
+    case 'disco': { const m=new THREE.MeshPhongMaterial({color:0xffffff,specular:0xffffff,shininess:150,emissive:0x444444,flatShading:true}); const d=new THREE.Mesh(new THREE.IcosahedronGeometry(.1,1),m); d.position.set(0,.31,0); h.add(d); DJL.balls=(DJL.balls||[]); DJL.balls.push(d); mesh(G.cyl,M('#c0c4cc'),0,.21,0,.008,.06,.008,h); tor(.13,.012,gl,.16); break; }
+    case 'flowers': { const fc=[col,'#ff4fa8','#f4efe6','#ffd23d','#46d6ff']; for(let i=0;i<9;i++){ const a=i/9*Math.PI*2; mesh(G.sph,M(fc[i%fc.length],{glow:.9}),Math.cos(a)*.14,.15,Math.sin(a)*.14,.04,.04,.04,h); } break; }
+    case 'bunny': [-1,1].forEach(s=>{ const e=B(.06,.3,.025,M(c.topColor||'#f4efe6'),s*.07,.32,-.02,h); e.rotation.z=-s*.15; const i=B(.03,.22,.01,gl,s*.07,.31,-.004,h); i.rotation.z=-s*.15; }); break;
+    case 'spikes': for(let i=0;i<9;i++){ const a=i/9*Math.PI*2; cone(.03,.16,blk,Math.cos(a)*.12,.24,Math.sin(a)*.12); mesh(G.sph,gl,Math.cos(a)*.12,.33,Math.sin(a)*.12,.016,.016,.016,h); } break;
+    case 'holo': { const v=B(.34,.09,.05,M(col,{glow:2,op:.75}),0,.04,.16,h); v.rotation.x=-.12; B(.36,.02,.04,M('#c0c4cc'),0,.09,.15,h); break; }
+    case 'feathers': for(let i=0;i<7;i++){ const a=(i-3)*.28, f=B(.04,.34,.012,M(i%2?col:'#f4efe6',{glow:i%2?1.2:.3}),Math.sin(a)*.12,.3,-.08,h); f.rotation.z=-a; f.rotation.x=-.25; } break;
+    case 'cap': mesh(G.cyl,M(col,{glow:.6}),0,.13,0,.155,.09,.155,h); B(.2,.015,.15,M(col,{glow:.6}),0,.1,-.2,h); B(.16,.03,.01,gl,0,.13,.155,h); break;
+    case 'stars': tor(.2,.012,gl,.32); for(let i=0;i<5;i++){ const a=i/5*Math.PI*2; mesh(G.sph,M('#fff6c0',{glow:2}),Math.cos(a)*.2,.32,Math.sin(a)*.2,.028,.028,.028,h); } break;
+    case 'antenna': [-1,1].forEach(s=>{ const a=mesh(G.cyl,M('#7aff6a'),s*.07,.27,0,.01,.2,.01,h); a.rotation.z=-s*.25; mesh(G.sph,gl,s*.1,.38,0,.04,.04,.04,h); }); break; } }
+const DJRIGS=[];
+function djRig(par,x,y,z,ry,o){ o=o||{}; const s=o.s||1.3, col=o.col||'#ff2a6a', g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; g.scale.setScalar(s); par.add(g);
+  const body=M('#22222a'), top=M('#33333c'), metal=M('#c0c4cc'), glow=M(col,{glow:2}), scr=M('#7ad8ff',{glow:1.6}), jogs=[];
+  // the DJ stands on the -z side, the crowd looks at the +z side
+  [-.46,.46].forEach(sx=>{ B(.36,.07,.5,body,sx,.035,0,g); B(.34,.012,.48,top,sx,.075,0,g);
+    const jw=new THREE.Group(); jw.position.set(sx,.085,-.03); g.add(jw); mesh(G.cyl,M('#4a4a56'),0,0,0,.13,.02,.13,jw);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.135,.014,6,24),glow); ring.rotation.x=Math.PI/2; ring.position.y=.012; jw.add(ring);
+    B(.02,.01,.12,metal,0,.014,.05,jw); mesh(G.cyl,M('#ffffff',{glow:1.4}),0,.014,0,.03,.008,.03,jw); jogs.push(jw);
+    const sc=B(.26,.13,.014,scr,sx,.15,.2,g); sc.rotation.x=-.45; B(.27,.14,.01,body,sx,.15,.21,g).rotation.x=-.45;
+    B(.05,.015,.05,M('#3dff6a',{glow:1.8}),sx-.11,.085,-.2,g); B(.05,.015,.05,M('#ffb030',{glow:1.8}),sx-.04,.085,-.2,g);
+    for(let i=0;i<4;i++) B(.04,.012,.025,M(i%2?col:'#46d6ff',{glow:1.4}),sx-.12+i*.08,.085,.15,g); });
+  B(.32,.09,.5,body,0,.045,0,g); B(.3,.01,.48,top,0,.092,0,g);
+  for(let c=0;c<3;c++) for(let r=0;r<4;r++) mesh(G.cyl,metal,-.09+c*.09,.11,-.18+r*.075,.018,.03,.018,g);
+  [-.05,.05].forEach(fx=>B(.025,.02,.1,M('#f4efe6',{glow:.6}),fx,.1,.15,g)); B(.12,.02,.025,M('#f4efe6',{glow:.6}),0,.1,.22,g);
+  const meters=[]; [-.12,.12].forEach(mx=>{ for(let i=0;i<6;i++){ const m=B(.02,.012,.022,M(i>4?'#ff2a2a':i>3?'#ffd23d':'#3dff6a',{glow:2}),mx,.1,.07-i*.035,g); meters.push(m); } });
+  // the laptop on a low stand beside the right deck, turned toward the DJ: it never hides the DJ's face, and the crowd still sees the glowing logo on its lid
+  const lp=new THREE.Group(); lp.position.set(.98,0,.02); lp.rotation.y=-.35; g.add(lp); B(.03,.1,.03,metal,0,.05,.05,lp); B(.3,.012,.22,metal,0,.105,0,lp);
+  const lid=new THREE.Group(); lid.position.set(0,.11,.11); lid.rotation.x=-.3; lp.add(lid); B(.3,.21,.01,M('#d8dce4'),0,.105,0,lid); B(.27,.18,.004,M('#9fd8ff',{glow:1.4}),0,.105,-.007,lid); mesh(G.sph,M(col,{glow:2.2}),0,.11,.007,.03,.03,.004,lid);
+  B(1.3,.012,.012,glow,0,.004,.255,g);
+  DJRIGS.push({g,jogs,meters}); return g; }
+let DJR_T=0;
+function djRigTick(t){ if(!DJRIGS.length) return; const b=t*2.2;
+  for(const R of DJRIGS){ if(!R.g.parent||!R.g.parent.visible) continue; R.jogs[0].rotation.y=-t*3.4; R.jogs[1].rotation.y=t*3.1;
+    if(t-DJR_T>.08){ const lv=Math.floor(3+Math.abs(Math.sin(b*Math.PI))*3+Math.random()*1.2); R.meters.forEach((m,i)=>{ m.visible=(i%6)<lv; }); } }
+  if(t-DJR_T>.08) DJR_T=t; if(DJL.balls) DJL.balls.forEach(d=>{ d.rotation.y=t*1.5; }); }
+
 /* ================= TRACKS ================= */
 const CH={min:[0,3,7],maj:[0,4,7],min7:[0,3,7,10],maj7:[0,4,7,11],min9:[0,3,7,10,14],dom7:[0,4,7,10]};
 const K4='x...x...x...x...', OFF='..x...x...x...x.', CL='....x.......x...';
@@ -1946,7 +2017,7 @@ function buildBooth(b,a){
   if(!TH.noSpk) speakerStacks(g);
   const sign=new THREE.Mesh(G.plane,new THREE.MeshBasicMaterial({map:signTex(b.name,b.camp,b.col),transparent:true,side:THREE.DoubleSide,fog:false}));
   sign.scale.set(13,3.25,1); sign.position.set(0,12.3,3.5); g.add(sign);
-  const dj=buildCharacter(randomConfig()); dj.root.position.set(0,1.2,-.2); g.add(dj.root); b.dj=dj; djPhones(dj);
+  const dj=buildCharacter(Object.assign(randomConfig(),djLook())); dj.root.position.set(0,1.2,-.2); g.add(dj.root); b.dj=dj; dj.djKey='booth:'+b.id; djPhones(dj);
   const pl=new THREE.PointLight(col,2.4,55); pl.position.set(0,8,7); g.add(pl); b.light=pl;
   const lg=new THREE.BoxGeometry(.07,.07,46); lg.translate(0,0,23);
   const lm=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false});
@@ -2906,7 +2977,7 @@ function killBubble(b){ const i=bubbles.indexOf(b); if(i>=0) bubbles.splice(i,1)
 function say(P,text,dur){ if(!P) return; if(P.bubble) killBubble(P.bubble); const s=new THREE.Sprite(new THREE.SpriteMaterial({map:bubbleTex(text),transparent:true,depthTest:false,depthWrite:false})); s.renderOrder=10; s.position.set(0,2.45,0); s.scale.set(2.8,.875,1); P.root.add(s); const b={s,t:dur||2.6,P}; P.bubble=b; bubbles.push(b); if(bubbles.length>12) killBubble(bubbles[0]); }
 function smallSign(text,col){ const c=document.createElement('canvas'); c.width=256; c.height=64; const x=c.getContext('2d'); x.fillStyle='#120c10'; x.fillRect(0,0,256,64); x.strokeStyle=col; x.lineWidth=4; x.strokeRect(3,3,250,58); x.fillStyle=col; x.shadowColor=col; x.shadowBlur=10; x.font='700 28px Noto Sans KR, sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(text,128,34); return new THREE.CanvasTexture(c); }
 function site(deg,R){ const a=deg*Math.PI/180, g=new THREE.Group(); g.position.set(Math.sin(a)*R,0,Math.cos(a)*R); g.rotation.y=a+Math.PI; scene.add(g); g.updateMatrixWorld(true); SITES.push(g.position.clone()); return {g,ry:g.rotation.y,W:(x,y,z)=>g.localToWorld(new THREE.Vector3(x,y,z))}; }
-function addNPC(over,w,ry,mode,opts){ opts=opts||{}; const P=buildCharacter(Object.assign(randomConfig(),over||{})); P.root.position.set(w.x,opts.y||0,w.z); P.root.rotation.y=ry; P.ry0=ry; scene.add(P.root); const S=Object.assign({P,mode},opts); if(S.dance) P.dance=S.dance; SNPC.push(S); return S; }
+function addNPC(over,w,ry,mode,opts){ opts=opts||{}; const P=buildCharacter(Object.assign(randomConfig(),over||{},mode==='dj'&&!opts.keepLook?djLook():{})); if(mode==='dj'){ P.djZone=opts.zone||null; if(opts.zone) P.djKey=djStageKey(opts.zone.id); } P.root.position.set(w.x,opts.y||0,w.z); P.root.rotation.y=ry; P.ry0=ry; scene.add(P.root); const S=Object.assign({P,mode},opts); if(S.dance) P.dance=S.dance; SNPC.push(S); return S; }
 function makeZone(id,x,z,r,track){ const Z={id,x,z,r,tracks:[track],sel:0,target:0,running:false,step:0,nextTime:0,origin:0,swing:track.swing||0,vol:.8}; ZONES.push(Z); return Z; }
 function zoneAudio(Z){ if(Z.out||!ac||!master) return; Z.out=ac.createGain(); Z.out.gain.value=0; Z.out.connect(master); Z.fx=ac.createGain(); Z.fx.gain.value=.25; Z.delay=ac.createDelay(2); const fb=ac.createGain(); fb.gain.value=.3; const lp=ac.createBiquadFilter(); lp.frequency.value=2400; Z.fx.connect(Z.delay); Z.delay.connect(lp); lp.connect(fb); fb.connect(Z.delay); lp.connect(Z.out); Z.delay.delayTime.value=60/Z.tracks[0].bpm*.75; }
 setInterval(()=>{ if(!ac||ac.state!=='running') return; for(const Z of ZONES){ if(!Z.out) continue; const tr=Z.tracks[0];
@@ -4099,7 +4170,7 @@ function buildRing(){ const IG=new THREE.Group(); IG.position.set(OX,0,0); scene
   B(.1,2.3,1.3,M('#08080a'),-10.95,1.15,2.6,R); B(.06,.2,.7,M('#3dff6a',{glow:1.6}),-10.92,2.55,2.6,R);
   // ---------- music + people inside ----------
   RING.zone=makeZone('ring',OX+X,0,30,RING_TR[0]);
-  [['민규',-.6],['규찬',.8]].forEach(([nm,z])=>{ const S=addNPC(Object.assign(ringLook(),{extra:'none',head:'none',ringG:'m',hairStyle:'buzz'}),{x:OX+X+9.55,z},-Math.PI/2,'dj',{zone:RING.zone,y:.2}); S.P.pname=nm; mine.push(S.P); });
+  [['민규',-.6],['규찬',.8]].forEach(([nm,z])=>{ const S=addNPC(Object.assign(ringLook(),{extra:'none',head:'none',ringG:'m',hairStyle:'buzz'}),{x:OX+X+9.55,z},-Math.PI/2,'dj',{zone:RING.zone,y:.2,keepLook:true}); S.P.pname=nm; mine.push(S.P); });
   const dn=['sway','pump','stomp','toprock','sway','pump'], n=LOW?12:22;
   for(let i=0;i<n;i++){ const u=rand(-1.6,7.3), S=addNPC(ringLook(),{x:OX+X+u,z:rand(-2.2,4.3)},Math.PI/2+rand(-.5,.5),'dance',{dance:pick(dn),zone:RING.zone,talk:true}); mine.push(S.P); }
   // five regulars who are always dancing in the corner left of the booth
@@ -4233,7 +4304,7 @@ function buildStudio(){ const IG=new THREE.Group(); IG.position.set(OX,0,0); sce
   B(1.5,.55,3.3,M('#2a2622'),-8.1,.275,Z0+1,IG); B(.62,.07,2.5,M('#17171b'),-7.72,1.5,Z0+1,IG); [-.9,.9].forEach(dz=>B(.05,.95,.05,M('#2a2a30'),-7.72,1.02,Z0+1+dz,IG));
   [-.75,.75].forEach(dz=>{ B(.42,.08,.42,M('#101014'),-7.72,1.575,Z0+1+dz,IG); const j=mesh(G.cyl,M('#3a3a44'),-7.72,1.625,Z0+1+dz,.15,.015,.15,IG); mesh(G.sph,M('#9fffc0',{glow:1.6}),-7.58,1.625,Z0+1+dz+.12,.018,.018,.018,IG); });
   B(.4,.09,.36,M('#1c1c22'),-7.72,1.58,Z0+1,IG); for(let k=0;k<4;k++) mesh(G.cyl,M('#c8c8d0'),-7.8+(k>>1)*.14,1.64,Z0+.93+(k%2)*.14,.02,.03,.02,IG);
-  const dj=addNPC(Object.assign(avantLook(),{extra:'none',head:'none',face:'none',topColor:'#7f9fc8',top:'long',hairStyle:'buns',hairColor:'#e8c890'}),{x:OX-8.4,z:Z0+1},Math.PI/2,'dj',{zone:null,y:.55}); STUDIO.dj=dj; mine.push(dj.P);
+  const dj=addNPC(Object.assign(avantLook(),{extra:'none',head:'none',face:'none',topColor:'#7f9fc8',top:'long',hairStyle:'buns',hairColor:'#e8c890'}),{x:OX-8.4,z:Z0+1},Math.PI/2,'dj',{zone:null,y:.55,keepLook:true}); STUDIO.dj=dj; dj.P.djKey='zone:studio'; mine.push(dj.P);
   [['#0b0b0e',-.3],['#0b0b0e',.75],['#f4f4f0',1.8],['#3a3aa8',2.85]].forEach(([c,dz])=>face(studioHoodieTex(c),.95,.95,-10.98,2.45,Z0+dz));
   B(.04,.04,3.6,M('#b8b8c0'),-10.6,1.75,Z0+1.2,IG); for(let i=0;i<12;i++) B(.5,.85,.06,M(pick(['#0b0b0e','#f4f4f0','#3a3aa8','#ff4fa8','#c6ff3d','#2a2a30','#ff7a2f'])),-10.6,1.3,Z0-.4+i*.29,IG);
   B(3,.04,.04,M('#b8b8c0'),-9.2,1.75,Z0+3.5,IG); for(let i=0;i<9;i++) B(.06,.85,.5,M(pick(['#0b0b0e','#f4f4f0','#3a3aa8','#ffd23d','#2a2a30','#9b6bff'])),-10.4+i*.3,1.3,Z0+3.5,IG);
@@ -5301,7 +5372,7 @@ function fshotsSpin(){ try{ kpcInit(); }catch(e){ return; } const cvs=[...docume
   const loop=()=>{ if($('#sp').hidden||!cvs.length||!document.body.contains(cvs[0])) return; const t=performance.now()/1000; S.forEach((o,i)=>{ sc.add(o.hold); o.hold.rotation.y=t*.6+i*1.3; if(o.P.fx) o.P.fx.forEach(f=>{ try{ f(t,t*2.07); }catch(e){} }); KPC.R.setClearColor(0x000000,0); KPC.R.render(sc,o.cam); o.x.clearRect(0,0,240,240); o.x.drawImage(KPC.R.domElement,0,0); sc.remove(o.hold); }); requestAnimationFrame(loop); }; loop(); }
 const KCATS=['전체','레어','아우터','상의','하의','신발','모자','액세서리']; let kCat='전체';
 function kreamOn(it){ return Object.entries(it.set).every(([k,v])=>cfg[k]===v); }
-function buildCharacter(c){ const P=buildCharacterBase(c); P.cfg=c; try{ kreamGear(P,c); }catch(e){} if(c&&c.ringG) P.ringG=c.ringG; return P; }
+function buildCharacter(c){ const P=buildCharacterBase(c); P.cfg=c; try{ kreamGear(P,c); }catch(e){} if(c&&c.sig) try{ djSig(P,c); }catch(e){} if(c&&c.ringG) P.ringG=c.ringG; return P; }
 const PATM={};
 // cloth prints drawn on a canvas (one per style + colours), laid over the top / trousers
 function patMat(st,bg,ink){ const key=st+bg+ink; if(PATM[key]) return PATM[key]; const cv=document.createElement('canvas'); cv.width=cv.height=128; const x=cv.getContext('2d'), R=Math.random;
@@ -6380,7 +6451,7 @@ function npcProfile(P){ if(P.fakeProf) return P.fakeProf; const rich=Math.random
   P.fakeProf={name,photos:rich?npcShots(P.cfg||randomConfig()):[],favs:sets.map(s=>({title:s.title||s.dj||'DJ 세트',dj:s.dj||'',url:s.url,art:s.art||'',stage:s.name||''}))}; return P.fakeProf; }
 function cardShow(html){ const c=meEl(); c.innerHTML=html; c.hidden=false; }
 function favRows(L){ return L.length?`<div class='mfh'>❤️ 즐겨찾는 DJ 세트 <small>${L.length}</small></div><div class='mf'>${L.map(x=>`<button type='button' data-fav='${esc(x.url)}'><i style="background-image:url('${esc(x.art)}')"></i><span><b>${esc(x.title)}</b><small>${esc([x.dj,x.stage].filter(Boolean).join(' · '))}</small></span><em>${/soundcloud/.test(x.url)?'SoundCloud':'Mixcloud'} ↗</em></button>`).join('')}</div>`:''; }
-async function personCard(P){ const X=`<button class='mx' data-me='x' aria-label='닫기'>✕</button>`;
+async function personCard(P){ if(P.djKey) return djCard(P); const X=`<button class='mx' data-me='x' aria-label='닫기'>✕</button>`;
   if(P.realUid){ const uid=P.realUid, v=PRES.others[uid]||{}; let prof={}, ph=[]; try{ prof=(await AUTH.db.ref('profiles/'+uid).once('value')).val()||{}; const p=(await AUTH.db.ref('photos/'+uid).once('value')).val(); if(Array.isArray(p)) ph=p.filter(Boolean); }catch(e){}
     if(!ph.length&&prof.photo) ph=[prof.photo];
     cardShow(`${X}<div class='mh'>${ph[0]?`<i style="background-image:url('${ph[0]}')"></i>`:'<i>👤</i>'}<div><b>${esc(prof.name||v.n||'버너')}</b><small><span class='live'>🟢 지금 접속 중</span></small></div></div>${ph.length?`<div class='mg'>${ph.map(x=>`<i style="background-image:url('${x}')"></i>`).join('')}</div>`:`<p class='me'>아직 취향 사진을 올리지 않았어요</p>`}<p class='mi'>🔒 인스타그램은 본인이 원할 때만 전달돼요</p>${frActions(uid,prof.name||v.n)}`); FR.view='person'; return; }
@@ -6389,7 +6460,7 @@ async function personCard(P){ const X=`<button class='mx' data-me='x' aria-label
 // which character did the tap land on? (other players first, then NPCs nearby)
 function tapWho(){ const cand=[]; for(const uid in PRES.av){ const A=PRES.av[uid]; if(A.P.root.visible) cand.push(A.P); }
   const seen=new Set(); const add=P=>{ if(!P||!P.root||!P.root.visible||seen.has(P)) return; const dx=P.root.position.x-pState.x, dz=P.root.position.z-pState.z; if(dx*dx+dz*dz<1600){ seen.add(P); cand.push(P); } };
-  npcs.forEach(add); SNPC.forEach(S=>add(S.P));
+  npcs.forEach(add); SNPC.forEach(S=>add(S.P)); const wp=new THREE.Vector3(); for(const b of BOOTHS){ const P=b.dj; if(!P||!P.root||!P.root.visible||seen.has(P)) continue; P.root.getWorldPosition(wp); if(Math.hypot(wp.x-pState.x,wp.z-pState.z)<60){ seen.add(P); cand.push(P); } }
   let best=null, bd=1e9; for(const P of cand){ const h=ME_RAY.intersectObject(P.root,true); if(h.length&&h[0].distance<bd){ bd=h[0].distance; best=P; } } return best; }
 // tap / click your own character: your profile card pops up (photos, name; edit from there)
 const ME_RAY=new THREE.Raycaster(), ME_V=new THREE.Vector2(); let meDown=null;
@@ -6403,7 +6474,7 @@ canvas.addEventListener('pointerup',e=>{ const d=meDown; meDown=null; if(!d||!in
     hit=lo.z<1&&Math.abs(e.clientX-x0)<hw&&e.clientY>yH-10&&e.clientY<yL+10; }
   if(hit){ meCard(); return; } const who=tapWho(); if(who) personCard(who); },true);
 function meEl(){ let c=document.getElementById('meCard'); if(!c){ c=document.createElement('section'); c.id='meCard'; c.className='card'; c.setAttribute('role','dialog'); c.setAttribute('aria-label','내 프로필'); document.body.appendChild(c);
-    c.addEventListener('click',e=>{ const b=e.target.closest('[data-me]'); if(!b) return; const a=b.dataset.me; if(a==='x'){ c.hidden=true; } else if(a==='edit'){ c.hidden=true; profOpen(false); } else if(a==='login'){ c.hidden=true; loginMain(); } else if(a==='delacct'){ acctDelete(); } else if(a==='rules'){ termsShow(false); } }); } return c; }
+    c.addEventListener('click',e=>{ const b=e.target.closest('[data-me]'); if(!b) return; const a=b.dataset.me; if(a==='x'){ c.hidden=true; } else if(a==='edit'){ c.hidden=true; profOpen(false); } else if(a==='login'){ c.hidden=true; loginMain(); } else if(a==='delacct'){ acctDelete(); } else if(a==='djlu'){ c.hidden=true; openLineup(b.dataset.k); } else if(a==='rules'){ termsShow(false); } }); } return c; }
 async function meCard(){ const c=meEl();
   const u=AUTH.user, nm=((($('#pname')&&$('#pname').value)||'').trim()||'버너');
   if(!u){ c.innerHTML=`<button class='mx' data-me='x' aria-label='닫기'>✕</button><div class='mh'><i>👤</i><div><b>${esc(nm)}</b><small>지금은 혼자서 즐기는 중이에요. 로그인하면 프로필을 만들고 다른 버너들과 함께 즐길 수 있어요</small></div></div>${favListHTML()}<div class='ma'><button data-me='login' class='primary'>${RH_IN_APP?'':'G'}  로그인하고 함께 즐기기</button></div>`; c.hidden=false; return; }
@@ -7227,9 +7298,9 @@ function buildINS(){ const IG=new THREE.Group(); IG.position.set(SHX,0,SHZ); sce
     for(let i=0;i<8;i++){ const arch=new THREE.Mesh(new THREE.TorusGeometry(2.4-i*.08,.05,6,32,Math.PI),M('#ff7a2a',{glow:1.6})); arch.position.set(-W/2+.3+i*.35,0,0); arch.rotation.y=Math.PI/2; g.add(arch); }
     shPlane(g,insWord([['HUSH','900 160px Georgia,serif','#ffb040',.5,30]],{w:512,h:256}),3.2,1.6,-W/2+1.6,4.4,0,Math.PI/2);
     for(let i=0;i<6;i++) [-1,1].forEach(sd=>{ const x=-W/2+7+i*3.4, z=sd*(D/2-1.8); B(2.6,.45,1.3,M('#4a1a10'),x,.25,z,g); B(2.6,.8,.3,M('#4a1a10'),x,.7,z+sd*.55,g); B(.8,.6,.8,M('#1a1a1a'),x,.3,z-sd*1.2,g); shPlane(g,insWord([['A'+(i+1+(sd>0?6:0)),'900 80px sans-serif','#ff9a4a',.5]],{w:256,h:128}),.8,.4,x,1.6,sd*(D/2-.06),sd>0?Math.PI:0); });
-    B(2.4,1.2,5,M('#1a0a06'),W/2-2.4,.6,0,g); B(2.42,.05,5.02,M('#ff7a2a',{glow:2}),W/2-2.4,1.22,0,g); shPlane(g,insWord([['DJ BOOTH  ⟪','900 70px "Arial Black",sans-serif','#ff7a2a',.5,12]],{w:512,h:128}),3,.75,W/2-.06,3.2,0,-Math.PI/2);
+    B(2.4,1.2,5,M('#1a0a06'),W/2-2.4,.6,0,g); B(2.42,.05,5.02,M('#ff7a2a',{glow:2}),W/2-2.4,1.22,0,g); djRig(g,W/2-2.7,1.245,0,-Math.PI/2,{s:1.35,col:'#ff7a2a'}); shPlane(g,insWord([['DJ BOOTH  ⟪','900 70px "Arial Black",sans-serif','#ff7a2a',.5,12]],{w:512,h:128}),3,.75,W/2-.06,3.2,0,-Math.PI/2);
     const rl=new THREE.PointLight(0xff6a20,2,28); rl.position.set(0,4,0); g.add(rl);
-    INSG.zones[2]=makeZone('sh-i2',R.cx+4,R.cz,22,INS_TR.i2); INSG.zones[2].vol=.95; mine.push(addNPC(Object.assign(avantLook(),{extra:'none'}),{x:R.cx+W/2-1.6,z:R.cz},-Math.PI/2,'dj',{zone:INSG.zones[2]}).P);
+    INSG.zones[2]=makeZone('sh-i2',R.cx+4,R.cz,22,INS_TR.i2); INSG.zones[2].vol=.95; mine.push(addNPC(Object.assign(avantLook(),{extra:'none'}),{x:R.cx+W/2-.8,z:R.cz},-Math.PI/2,'dj',{zone:INSG.zones[2]}).P);
     for(let i=0;i<(LOW?14:30);i++){ const x=rand(-W/2+6,W/2-5), z=rand(-D/2+3.5,D/2-3.5); mine.push(addNPC(avantLook(),{x:R.cx+x,z:R.cz+z},Math.atan2(W/2-2-x,-z)+rand(-.4,.4),'dance',{dance:pick(['shuffle','pump','tut','hands','sway']),zone:INSG.zones[2],talk:true}).P); }
     INSG.crowds[2]=insCrowd(R,-W/2+6,W/2-4,-D/2+3.4,D/2-3.4,LOW?1:.78,W/2,0);
     B(4,1.1,1,M('#1a0a06'),-W/2+6,.55,-D/2+3,g); B(4.04,.05,1.04,M('#ffb040',{glow:1.4}),-W/2+6,1.12,-D/2+3,g); INSG.bars[2]={x:R.cx-W/2+6,z:R.cz-D/2+4.4}; }
@@ -7251,7 +7322,7 @@ function buildINS(){ const IG=new THREE.Group(); IG.position.set(SHX,0,SHZ); sce
   { const R=SH_R.i4, g=INSG.g[4]=shRoom(R,M('#1a0606'),M('#0c0404'),M('#120404')), W=R.w, D=R.d, H=R.h;
     INSG.swirl=new THREE.MeshBasicMaterial({map:shTex(256,256,(x,w,h)=>{ x.fillStyle='#000'; x.fillRect(0,0,w,h); x.strokeStyle='#ff6a5a'; x.lineWidth=3; for(let i=0;i<14;i++){ x.beginPath(); x.ellipse(128,128,30+i*7,18+i*4,i*.3,0,Math.PI*2); x.stroke(); } }),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
     const disc=new THREE.Mesh(G.plane,INSG.swirl); disc.scale.set(6,3,1); disc.position.set(W/2-.1,3.4,0); disc.rotation.y=-Math.PI/2; g.add(disc); INSG.disc=disc;
-    B(1.2,1.1,4,M('#0e0e10'),W/2-2.2,.55,0,g); B(1.22,.04,4.02,M('#ff2a2a',{glow:2}),W/2-2.2,1.12,0,g);
+    B(1.2,1.1,4,M('#0e0e10'),W/2-2.2,.55,0,g); B(1.22,.04,4.02,M('#ff2a2a',{glow:2}),W/2-2.2,1.12,0,g); djRig(g,W/2-2.15,1.14,0,-Math.PI/2,{s:1.35,col:'#ff2a2a'});
     const lg=new THREE.BoxGeometry(.03,.03,26); lg.translate(0,0,13); INSG.lm=new THREE.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false});
     for(let i=0;i<(LOW?6:12);i++){ const L2=new THREE.Mesh(lg,INSG.lm); L2.position.set(W/2-1,H-.4,-4+i*.7); g.add(L2); INSG.lasers.push({l:L2,ph:i*.6}); }
     for(let i=0;i<3;i++){ const ln=B(W-2,.04,.04,M('#ff4a3a',{glow:2.4}),0,H-1.2-i*.15,-1+i*.6,g); }
@@ -7280,7 +7351,7 @@ function buildINS(){ const IG=new THREE.Group(); IG.position.set(SHX,0,SHZ); sce
     for(let i=0;i<6;i++) for(let j=0;j<4;j++){ const m=new THREE.MeshPhongMaterial({color:0xb4b8c0,specular:0xffffff,shininess:110,emissive:0x3a0000,emissiveIntensity:.2}); const p=B(3.4,.12,3.4,m,-W/2+8+i*3.5,.06,-6+j*3.5,g); INSG.pads.push(m); }
     INSG.jumpZ={x0:R.cx-W/2+6.2,x1:R.cx-W/2+6.2+21,z0:R.cz-7.8,z1:R.cz+7.8};
     shPlane(g,insWord([['JUMP STAGE','900 120px "Arial Black",sans-serif','#e8e8ee',.36,24],['팡 팡','900 130px sans-serif','#ff2a2a',.78,24]],{w:1024,h:320}),12,3.75,0,H-2.2,-D/2+.06,0);
-    B(1.4,1.2,4,M('#141418'),W/2-2.2,.6,0,g); B(1.42,.05,4.02,M('#ff2a2a',{glow:2}),W/2-2.2,1.22,0,g);
+    B(1.4,1.2,4,M('#141418'),W/2-2.2,.6,0,g); B(1.42,.05,4.02,M('#ff2a2a',{glow:2}),W/2-2.2,1.22,0,g); djRig(g,W/2-2.15,1.245,0,-Math.PI/2,{s:1.35,col:'#ffe040'});
     for(let i=0;i<4;i++){ const c=B(.5,1.4,.5,M('#2a2a30'),W/2-1,.7,-9+i*6,g); }
     const lights=[]; for(let i=0;i<6;i++){ const L3=new THREE.PointLight(i%3?0xff1a10:0xff4a3a,1.2,16); L3.position.set(-W/2+8+i*3.5,H-1,0); g.add(L3); lights.push(L3); } INSG.jl=lights;
     INSG.zones[6]=makeZone('sh-i6',R.cx+2,R.cz,22,INS_TR.i6); INSG.zones[6].vol=.95; mine.push(addNPC(Object.assign(avantLook(),{extra:'none'}),{x:R.cx+W/2-1.5,z:R.cz},-Math.PI/2,'dj',{zone:INSG.zones[6],y:0}).P);
@@ -7509,7 +7580,7 @@ function insUpgrade(){ INSG.spots={}; const tex=shTex;
     INSG.spots[4]=[]; for(let i=0;i<4;i++) insSpot(g,W/2-3,H-.3,-5+i*3.4,0xff1a1a,INSG.spots[4]); }
   // ===== 5F FRIENDS: a round DJ booth under a pink LED ring, a marquee bulb ring with round screens, pixel-LED ceiling, a wide video wall =====
   { const R=SH_R.i5, g=INSG.g[5], W=R.w, D=R.d, H=R.h, cx=3;
-    mesh(G.cyl,M('#141418'),cx,.55,0,2,1.1,2,g); mesh(G.cyl,M('#ff3a8a',{glow:1.2}),cx,1.12,0,2.02,.04,2.02,g);
+    mesh(G.cyl,M('#141418'),cx,.55,0,2,1.1,2,g); mesh(G.cyl,M('#ff3a8a',{glow:1.2}),cx,1.12,0,2.02,.04,2.02,g); djRig(g,cx-.75,1.14,0,-Math.PI/2,{s:1.35,col:'#ff3a8a'});
     for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; mesh(G.cyl,M('#cfe8ff',{op:.35,glow:.3}),cx+Math.cos(a)*2.2,(H-.9)/2,Math.sin(a)*2.2,.06,H-.9,.06,g); }
     const band=tex(1024,128,(x,w,h)=>{ x.fillStyle='#ff2a8a'; x.fillRect(0,0,w,h); x.fillStyle='rgba(0,0,0,.25)'; for(let i=0;i<w;i+=6) x.fillRect(i,0,2,h); x.fillStyle='#ffd8ec'; x.font='italic 900 84px "Arial Black",sans-serif'; for(let i=0;i<3;i++) x.fillText('FRiENDS',20+i*340,96); }); band.wrapS=THREE.RepeatWrapping;
     INSG.band=band; const ring=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,.9,40,1,true),new THREE.MeshBasicMaterial({map:band,side:THREE.DoubleSide})); ring.position.set(cx,H-1,0); g.add(ring);
@@ -7713,8 +7784,8 @@ function buildShanghai(){ const IG=new THREE.Group(); IG.position.set(SHX,0,SHZ)
     const mw=new THREE.Mesh(G.plane,SHG.media); mw.scale.set(26,7.2,1); mw.position.set(SX+3,4.6,0); mw.rotation.y=-Math.PI/2; g.add(mw); B(.3,7.6,26.4,M('#0c0c0e'),SX+3.2,4.6,0,g);
     // the stage: wide and low, the DJ table with gear and a laptop, two DJs back to back
     B(7,.9,28,M('#1c1c20'),SX,.45,0,g); B(.06,.06,28,M('#ffffff',{glow:1.2}),SX-3.5,.92,0,g);
-    B(1,1.05,4.2,M('#0e0e10'),SX-1.2,1.42,0,g); [-1.3,1.3].forEach(z=>mesh(G.cyl,M('#2c2c34'),SX-1.2,1.98,z,.28,.03,.28,g)); B(.42,.1,.5,M('#1c1c22'),SX-1.2,1.99,0,g); B(.4,.03,.6,M('#2a2a30'),SX-1.35,2,.7,g); B(.03,.34,.5,M('#cfd8ff',{glow:.8}),SX-1.15,2.18,.7,g);
-    for(let i=0;i<12;i++) mesh(G.sph,M('#ff3d3d',{glow:2}),SX-1.65,1.98,-.5+i*.09,.025,.025,.025,g);
+    B(1,1.05,4.2,M('#0e0e10'),SX-1.2,1.42,0,g); [-1,1].forEach(z=>djRig(g,SX-1.12,1.945,z,-Math.PI/2,{s:1.25,col:'#ffffff'})); B(1.02,.05,4.22,M('#ffffff',{glow:1.2}),SX-1.2,1.93,0,g);
+    for(let i=0;i<12;i++) mesh(G.sph,M('#ff3d3d',{glow:2}),SX-1.71,1.6,-1.8+i*.33,.03,.03,.03,g);
     colliders.push({x:R.cx+SX,z:R.cz-10,r:3.4},{x:R.cx+SX,z:R.cz-4,r:3.4},{x:R.cx+SX,z:R.cz+2,r:3.4},{x:R.cx+SX,z:R.cz+8,r:3.4},{x:R.cx+SX,z:R.cz+12,r:3.4});
     // speakers on poles at both ends of the stage and in front of it
     [[-13],[-7],[7],[13]].forEach(([z])=>{ mesh(G.cyl,M('#3a3a40'),SX-3.3,2,z,.05,4,.05,g); B(.7,1.1,.8,M('#141418'),SX-3.3,4.4,z,g); const gr=new THREE.Mesh(G.plane,GRILLE||M('#2a2a30')); gr.scale.set(.66,1,1); gr.position.set(SX-3.71,4.4,z); gr.rotation.y=-Math.PI/2; g.add(gr); });
@@ -7830,6 +7901,7 @@ function buildShanghai(){ const IG=new THREE.Group(); IG.position.set(SHX,0,SHZ)
     SHG.greenL=new THREE.PointLight(0x7fffb0,1.6,24); SHG.greenL.position.set(0,4.2,0); g.add(SHG.greenL);
     const st=new THREE.Mesh(G.plane,new THREE.MeshBasicMaterial({map:smallSign('계단 ↓ 4F SYSTEM','#3dff6a'),transparent:true})); st.scale.set(2.6,.65,1); st.position.set(0,2.9,-D/2+.05); g.add(st); shPlane(g,M('#3dff6a',{glow:.6}),2.2,2.6,0,1.3,-D/2+.03,0);
     const gn=new THREE.Mesh(G.plane,new THREE.MeshBasicMaterial({map:shWordTex([['GREEN ROOM','900 120px "Arial Black",Impact,sans-serif','#3dff6a',.5,30]]),transparent:true})); gn.scale.set(5,1.25,1); gn.position.set(W/2-.08,3.1,D/4+.4); gn.rotation.y=-Math.PI/2; g.add(gn);
+    B(2.6,1,.8,M('#101412'),0,.5,D/2-1.3,g); B(2.62,.04,.82,M('#3dff6a',{glow:1.6}),0,1.01,D/2-1.3,g); djRig(g,0,1.03,D/2-1.22,Math.PI,{s:1.3,col:'#3dff6a'}); colliders.push({x:R.cx-.8,z:R.cz+D/2-1.3,r:.5},{x:R.cx+.8,z:R.cz+D/2-1.3,r:.5});
     SHG.zones.green=makeZone('sh-green',R.cx,R.cz,14,SH_TR.green); SHG.zones.green.vol=.95;
     const dj=addNPC(Object.assign(avantLook(),{extra:'none',topColor:'#d8d0c8'}),{x:R.cx,z:R.cz+D/2-.4},Math.PI,'dj',{zone:SHG.zones.green}); mine.push(dj.P);
     const dn=['jack','twostep','pump','hands','raise','toprock','sway'];
@@ -8686,6 +8758,25 @@ function djStageKey(id){ return id==='shelter'?'club3':id==='paper'?'club4':'zon
 updaters.push(t=>{ if(t-DJV.t<1) return; DJV.t=t;
   for(const b of BOOTHS){ if(b.dj&&b.dj.root){ const on=!!(SCH.sched&&schSlot('booth:'+b.id)); if(b.dj.root.visible!==on) b.dj.root.visible=on; } }
   for(const S of SNPC){ if(S.mode!=='dj'||!S.zone) continue; S.djOff=!(SCH.sched&&schSlot(djStageKey(S.zone.id))); if(S.djOff) S.P.root.visible=false; } });
+
+
+/* ================= DJ CARD: tap a DJ behind any booth → who is playing, the set on now, their look ================= */
+updaters.push(djRigTick);
+function luLabel(key){ for(const A of LU_AREAS) for(const [k,n] of A[2]) if(k===key) return n; return MC_ZN[String(key).replace(/^zone:/,'')]||''; }
+function djCard(P){ const key=P.djKey, sl=SCH.sched&&schSlot(key), c=P.cfg||{}, stage=luLabel(key)||'DJ 부스', X=`<button class='mx' data-me='x' aria-label='닫기'>✕</button>`;
+  const live=!!(sl&&MC.cur&&MC.schId===sl.id), cur=live?MC.cur:null, dj=(sl&&sl.dj)||(cur&&cur.user&&cur.user.name)||P.pname||'레지던트 DJ';
+  const Z=P.djZone, own=Z&&Z.tracks&&Z.tracks[Z.sel||0], song=cur?cur.name:sl?(sl.title||'편성된 세트'):own?own.name:'자기 트랙', art=(cur&&npPic(cur,1))||(sl&&sl.art?`url("${String(sl.art).replace(/["'()\\\s]/g,'')}")`:'');
+  const end=sl&&sl.dur?sl.start+sl.dur*60000:0, when=sl?`${luHM(sl.start)} 시작${end?` · ${luHM(end)}까지`:''}`:(own&&own.bpm?`${own.bpm} BPM · 이 부스의 하우스 트랙`:'');
+  const look=[c.sigN,(OPT.outer.find(o=>o[0]===c.outer&&o[0]!=='none')||[])[1],(OPT.top.find(o=>o[0]===c.top)||[])[1],(OPT.bottom.find(o=>o[0]===c.bottom)||[])[1],c.extra==='elwire'?'EL 와이어':c.extra==='cape'?'망토':''].filter(Boolean).join(' · ');
+  const intro=sl&&sl.djIntro?esc(sl.djIntro).replace(/\n/g,'<br>'):`<b>${esc(dj)}</b><br><span>오늘 밤 ${esc(stage)} 부스를 맡았어요.</span>${c.sigN?`<br><span>트레이드마크는 ${esc(c.sigN)}예요. 멀리서도 한눈에 알아봐요.</span>`:''}${sl&&/soundcloud\.com/.test(sl.url||'')?`<br><span>SoundCloud에서 활동하는 아티스트예요.</span>`:''}`;
+  const music=sl&&sl.musicIntro?esc(sl.musicIntro).replace(/\n/g,'<br>'):sl?`<span>${sl.dur?`${Math.round(sl.dur)}분짜리 세트예요.`:'편성된 세트예요.'}</span>${sl.fill?`<br><span>편성 사이를 채우는 재방송이에요.</span>`:''}`:'<span>지금은 편성이 없어 부스의 하우스 트랙을 틀고 있어요.</span>';
+  const link=sl&&/^https:\/\/(www\.|m\.)?(soundcloud|mixcloud)\.com\//.test(sl.url||'')?`<a class='primary' href='${esc(sl.url)}' target='_blank' rel='noopener'>원곡 페이지 열기</a>`:'';
+  cardShow(`${X}<div class='mh'>${art?`<i style='background-image:${art}'></i>`:'<i>🎧</i>'}<div><b>${esc(dj)}</b><small><span class='live'>${sl?'🔴 ON AIR':'🎛️'} · ${esc(stage)}</span></small></div></div>
+    <div class='djnow'><span>지금 트는 곡</span><b>${esc(song)}</b>${when?`<small>${esc(when)}</small>`:''}</div>
+    ${look?`<p class='djlook'>👗 오늘의 룩: ${esc(look)}</p>`:''}
+    <div class='djst'>${live?`<div id='djStory'></div>`:`<h4>🎛️ DJ 소개</h4><p>${intro}</p><h4>🎧 음악 소개</h4><p>${music}</p>`}</div>
+    <div class='ma dj'><button data-me='djlu' data-k='${esc(key)}'>📅 DJ 편성표</button>${link}</div>`);
+  if(live) mcStoryInto(document.getElementById('djStory'),cur,''); FR.view='dj'; }
 
 /* ================= DJ SET PLAYLIST CARD (album art up front, every map) ================= */
 const NPC={sig:'',t:0};
