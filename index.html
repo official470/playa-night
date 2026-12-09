@@ -3872,7 +3872,7 @@ function buildItaewon(){ const IG=new THREE.Group(); IG.position.set(OX,0,0); sc
     B(13.2,.02,17.2,M('#141416'),15,.012,0,g3);
     [-8.6,8.6].forEach(z=>B(13.2,.05,.05,M('#3dff6a',{glow:1.4}),15,3.3,z,g3)); B(.05,.05,17,M('#3dff6a',{glow:1.4}),21.6,3.3,0,g3);
     for(let i=0;i<5;i++) B(.12,.12,17,M('#2a2a30'),9.5+i*2.6,3.2,0,g3);
-    B(3,.3,5,M('#1a1a1e'),20,.15,0,g3); B(1,1,3.4,M('#111114'),19.4,.8,0,g3); B(1.02,.04,3.42,M('#3dff6a',{glow:1.2}),19.4,1.31,0,g3); [-.9,.9].forEach(z=>mesh(G.cyl,M('#2c2c34'),19.4,1.34,z,.3,.03,.3,g3));
+    B(3,.3,5,M('#1a1a1e'),20,.15,0,g3); B(1,1,3.4,M('#111114'),19.4,.8,0,g3); B(1.02,.04,3.42,M('#3dff6a',{glow:1.2}),19.4,1.31,0,g3); djRig(g3,19.45,1.33,0,-Math.PI/2,{s:1.4,col:'#ff3d6e'});
     [-1,1].forEach(s=>{ B(1.6,3,1.6,M('#121218'),20.6,1.5,s*4.2,g3); const gp=new THREE.Mesh(G.plane,GRILLE||M('#1a1a20')); gp.scale.set(1.4,2.8,1); gp.position.set(19.79,1.5,s*4.2); gp.rotation.y=-Math.PI/2; g3.add(gp); });
     const lg=new THREE.BoxGeometry(.05,.05,16); lg.translate(0,0,8); IT.laserM=new THREE.MeshBasicMaterial({color:0x3dff6a,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false});
     [-1.6,-.5,.5,1.6].forEach(z=>{ const L=new THREE.Mesh(lg,IT.laserM); L.position.set(20.2,2.9,z); g3.add(L); IT.lasers.push(L); });
@@ -3888,7 +3888,7 @@ function buildItaewon(){ const IG=new THREE.Group(); IG.position.set(OX,0,0); sc
     [[8.3,-8.7],[21.7,-8.7],[8.3,8.7],[21.7,8.7]].forEach(([x,z])=>B(.2,4.3,.2,M('#2a2a30'),x,2.15,z,g4)); B(.2,.2,17.6,M('#2a2a30'),8.3,4.25,0,g4); B(.2,.2,17.6,M('#2a2a30'),21.7,4.25,0,g4); B(13.6,.2,.2,M('#2a2a30'),15,4.25,0,g4);
     IT.panels=[]; [-1,1].forEach(s=>{ const hg=new THREE.Group(); hg.position.set(15,4.3,s*8.8); g4.add(hg); const pm=new THREE.Mesh(G.box,M('#9fb4d0',{op:.32})); pm.scale.set(13.4,.06,8.8); pm.position.z=-s*4.4; hg.add(pm); for(let k=0;k<7;k++) B(13.4,.1,.12,M('#2a2a30'),0,.05,-s*(.6+k*1.3),hg); IT.panels.push(hg); });
     B(2.6,3,2.6,M('#2a2a30'),20.6,1.5,7.4,g4); elev(g4,19.27);
-    B(1.4,1,3.2,M('#5a3a22'),19.6,.5,-1,g4); B(1.42,.04,3.22,M('#ffcf8a',{glow:1}),19.6,1.02,-1,g4); [-1.8,-.2].forEach(z=>mesh(G.cyl,M('#2c2c34'),19.6,1.05,z,.28,.03,.28,g4));
+    B(1.4,1,3.2,M('#5a3a22'),19.6,.5,-1,g4); B(1.42,.04,3.22,M('#ffcf8a',{glow:1}),19.6,1.02,-1,g4); djRig(g4,19.65,1.04,-.3,-Math.PI/2,{s:1.4,col:'#ffd23d'});
     const ball=new THREE.Mesh(new THREE.IcosahedronGeometry(.6,2),new THREE.MeshPhongMaterial({color:0xdddddd,flatShading:true,shininess:150,emissive:0x332211})); ball.position.set(15,3.5,0); g4.add(ball); IT.ball=ball;
     for(let i=0;i<4;i++){ const z=-7+i*4.6; B(13.4,.012,.012,M('#222222'),15,3.6,z,g4); for(let j=0;j<9;j++) mesh(G.sph,M(j%2?'#ffcf8a':'#fff3d0',{glow:1.6}),8.8+j*1.55,3.5,z,.07,.09,.07,g4); }
     [[9,-8],[9,8],[13,-8.2],[17,8.2],[9,0]].forEach(([x,z])=>{ mesh(G.cyl,M('#a0542a'),x,.3,z,.35,.6,.35,g4); mesh(G.sph,M('#3d8a3a'),x,1,z,.55,.7,.55,g4); });
@@ -5961,7 +5961,7 @@ function buildSphere(){ const EG=new THREE.Group(); EG.position.set(SPX,0,SPZ); 
   const lg=new THREE.BoxGeometry(.06,.06,60); lg.translate(0,0,-30); const lm=new THREE.MeshBasicMaterial({color:0x3dff8a,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false}); SPH.lm=lm;
   for(let i=0;i<(LOW?6:12);i++){ const l=new THREE.Mesh(lg,lm); l.position.set(-8+i*(16/((LOW?6:12)-1)),2,32); IG.add(l); SPH.lasers.push({l,ph:i*.5}); }
   SPH.zone=makeZone('sphere',SPX,IZ+20,90,SPH_TR[0]); SPH.zone.vol=.95;
-  addNPC(randomConfig(),{x:SPX,z:IZ+30.8},Math.PI,'dj',{zone:SPH.zone,y:1.25});
+  addNPC(randomConfig(),{x:SPX,z:IZ+30.8},Math.PI,'dj',{zone:SPH.zone,y:1.25}); B(2.6,1,.9,M('#141820'),0,1.79,29.85,IG); B(2.62,.05,.92,M('#46d6ff',{glow:1.8}),0,2.3,29.85,IG); djRig(IG,0,2.32,29.9,Math.PI,{s:1.4,col:'#46d6ff'});
   // seats
   const seats=[]; const bounds=[1,2,3,4].map(j=>-S2+2*S2*j/5); const cnt={};
   for(let r=0;r<SG.ROWS;r++){ const d=SG.rd(r), y=SG.ry(r), n=Math.floor(2*S2*d/SG.SP);
@@ -8196,7 +8196,7 @@ function buildCPark(){ const mine=[]; cpBooth();
     { const veil=new THREE.MeshBasicMaterial({color:0xffd8ec,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false}); for(let i=0;i<9;i++){ const p=shPlane(g,veil,1.6,1.8,-10.5+i*2.6,H-.95,rand(-6,5),rand(0,3)); p.rotation.z=rand(-.25,.25); } }
     [-4,3].forEach(z=>B(W,.18,.18,M('#4a4248'),0,H-.4,z,g));
     // the pallet DJ booth with blue light, the pine painting and the green 白雪 sign behind it
-    B(5.2,1.1,1.3,new THREE.MeshLambertMaterial({map:st}),0,.55,D/2-1.6,g); B(5.2,.08,1.3,M('#c8a878'),0,1.12,D/2-1.6,g); [-1.2,1.2].forEach(x=>B(1.4,.05,.05,M('#2a4aff',{glow:2.4}),x,.5,D/2-2.26,g));
+    B(5.2,1.1,1.3,new THREE.MeshLambertMaterial({map:st}),0,.55,D/2-1.6,g); B(5.2,.08,1.3,M('#c8a878'),0,1.12,D/2-1.6,g); djRig(g,0,1.16,D/2-1.5,Math.PI,{s:1.35,col:'#2a6aff'}); [-1.2,1.2].forEach(x=>B(1.4,.05,.05,M('#2a4aff',{glow:2.4}),x,.5,D/2-2.26,g));
     shPlane(g,new THREE.MeshBasicMaterial({map:shTex(256,320,(x,w,h)=>{ x.fillStyle='#d88a7a'; x.fillRect(0,0,w,h); x.fillStyle='#2a3a2a'; x.fillRect(118,120,18,200); for(let i=0;i<5;i++){ x.beginPath(); x.ellipse(128+(i%2?40:-40),100+i*30,70-i*6,18,(i%2?.2:-.2),0,7); x.fill(); } x.fillStyle='rgba(255,255,255,.35)'; x.fillRect(0,250,w,70); })}),3.2,4,0,2.6,D/2-.07,Math.PI);
     shPlane(g,insWord([['Baisue 白雪','900 120px sans-serif','#3dff8a',.55,26]],{w:1024,h:200,bg:'#06100a'}),4.4,.86,0,4.35,D/2-.1,Math.PI);
     for(let i=0;i<8;i++) shPlane(g,M(pick(['#e8c8a0','#a8c8e8','#e8a8b8','#c8e8a8'])),.7,.55,-6+i*1.7-(i>3?-3.4:0)+(i>3?2:0),3.2+(i%2)*.8,D/2-.06,Math.PI);
@@ -8236,7 +8236,7 @@ function buildCPark(){ const mine=[]; cpBooth();
     // the screen: a racing game, in black and white
     CP.scr=shTex(512,288,()=>{}); shPlane(g,new THREE.MeshBasicMaterial({map:CP.scr}),9.6,5.4,5,3.3,D/2-.15,Math.PI);
     for(let i=0;i<10;i++) [[0.2,-1],[9.8,1]].forEach(([o,s])=>shPlane(g,M(i%2?'#e8e8e4':'#d0d0cc',{side:true}),.6,H-.2,5+(i*.55+o-5.2)*s,(H-.2)/2,D/2-.3,Math.PI));
-    B(4.4,.9,1.2,M('#f4f4f0'),5,.45,D/2-1.6,g); B(1.6,.08,.6,M('#1a1a1a'),5,.95,D/2-1.6,g);
+    B(4.4,.9,1.2,M('#f4f4f0'),5,.45,D/2-1.6,g); djRig(g,5,.9,D/2-1.55,Math.PI,{s:1.35,col:'#f4f4f0'});
     mesh(G.cyl,M('#141414'),W/2-2.2,1,D/2-1.6,.24,1.6,.2,g); mesh(G.sph,M('#e8e0d8'),W/2-2.2,2.1,D/2-1.6,.14,.18,.14,g); mesh(G.cyl,M('#141414'),W/2-2.2,2.32,D/2-1.6,.2,.12,.2,g);
     // the curved bar, with a small black amp on it
     for(let i=0;i<9;i++){ const a=Math.PI*(1.12+i*.095), x=5+Math.cos(a)*4.6, z=-1+Math.sin(a)*4.6; const s=B(1.65,1.1,.7,M('#1a1a1a'),x,.55,z,g); s.rotation.y=-a-Math.PI/2; const t=B(1.7,.07,.9,M('#e8e8e4'),x,1.14,z,g); t.rotation.y=-a-Math.PI/2; }
@@ -8265,7 +8265,7 @@ function buildCPark(){ const mine=[]; cpBooth();
     CP.rally=[addNPC(Math.random()<.5?avantLook():{},{x:R.cx-6,z:R.cz+.8},Math.PI/2,'talk',{}),addNPC({},{x:R.cx-2,z:R.cz+.8},-Math.PI/2,'talk',{})]; CP.rally.forEach(S=>mine.push(S.P));
     CP.opp=addNPC({top:'tee',topColor:'#141414',bottom:'jeans',hairStyle:'bob',extra:'none'},{x:R.cx-6,z:R.cz-4.2},Math.PI/2,'talk',{}); mine.push(CP.opp.P);
     // the DJ beside the tables: two decks and a mixer on a table, a music stand
-    B(2.8,.9,1,M('#141414'),W/2-5,.45,-2,g); [-.9,.9].forEach(dz=>{ B(.6,.08,.7,M('#2a2a2e'),W/2-5,.94,-2+dz,g); mesh(G.cyl,M('#4a4a50',{glow:.2}),W/2-5,.99,-2+dz,.22,.02,.22,g); }); B(.5,.1,.5,M('#1a1a1e'),W/2-5,.95,-2,g);
+    B(2.8,.9,1,M('#141414'),W/2-5,.45,-2,g); djRig(g,W/2-4.95,.9,-2,-Math.PI/2,{s:1.4,col:'#7aff4a'});
     B(.04,1.3,.04,M('#1a1a1a'),W/2-5.6,.65,.3,g); B(.5,.35,.04,M('#1a1a1a'),W/2-5.6,1.35,.3,g);
     // green sofas, doodled tables, gig posters, the CEDAR KITCHEN door, a TV, a little mirror ball
     B(W-10,.45,1,M('#5ac85a'),3,.22,D/2-.6,g); B(W-10,.7,.25,M('#5ac85a'),3,.6,D/2-.15,g);
@@ -8457,7 +8457,7 @@ const HUT_TR=[{name:'인센스 드리프트',bpm:86,root:38,kick:'x.......x.....
   {name:'로우파이 만트라',bpm:80,root:40,kick:'x.....x...x.....',rim:'....x.......x...',hat:'x.x.x.x.x.x.x.x.',bass:'0...0.....3.5...',bt:'pluck',prog:[[0,'min7'],[3,'maj7'],[5,'min7'],[-2,'maj']],chord:'..x.......x.....',ct:'stab',lead:'0.3...7.5.......',lt:'mallet'}];
 const HUT={cx:-26,cz:74,R:9,inside:false,smoke:[]};
 function djHeadset(P,boothParent,bx,by,bz){ const hd=P.head; const band=mk(new THREE.TorusGeometry(.17,.025,6,16,Math.PI),M('#141414'),0,.03,0,hd); [-1,1].forEach(s=>{ const c=mk(new THREE.CylinderGeometry(.065,.065,.06,12),M('#1a1a22'),s*.165,.02,0,hd); c.rotation.z=Math.PI/2; mesh(G.sph,M('#46d6ff',{glow:1.6}),s*.2,.02,0,.025,.025,.025,hd); });
-  if(boothParent){ B(1.9,1,.8,M('#14101e'),bx,by+.5,bz,boothParent); B(1.92,.06,.82,M('#ff4fd8',{glow:1.6}),bx,by+1.02,bz,boothParent); [-.55,.55].forEach(x=>{ B(.55,.06,.45,M('#1a1a22'),bx+x,by+1.07,bz,boothParent); mesh(G.cyl,M('#2a2a34'),bx+x,by+1.11,bz,.18,.02,.18,boothParent); }); B(.4,.02,.3,M('#9fd8ff',{glow:2}),bx,by+1.1,bz,boothParent); } }
+  if(boothParent){ B(1.9,1,.8,M('#14101e'),bx,by+.5,bz,boothParent); B(1.92,.06,.82,M('#ff4fd8',{glow:1.6}),bx,by+1.02,bz,boothParent); djRig(boothParent,bx,by+1.05,bz,bz<P.root.position.z?Math.PI:0,{s:1.2,col:'#ff4fd8'}); } }
 function buildHut(){ const IG=new THREE.Group(); IG.position.set(NX,0,0); scene.add(IG); const cx=HUT.cx, cz=HUT.cz, R=HUT.R, wood=M('#7a5a3a'), dark=M('#5a3a22');
   mk(new THREE.CylinderGeometry(R,R+.2,.3,32),M('#8a6a4a'),cx,.15,cz,IG);
   for(let i=0;i<10;i++){ const a=i/10*Math.PI*2; mesh(G.cyl,dark,cx+Math.sin(a)*(R-.5),3.3,cz+Math.cos(a)*(R-.5),.22,6,.22,IG); }
@@ -8480,7 +8480,7 @@ function buildHut(){ const IG=new THREE.Group(); IG.position.set(NX,0,0); scene.
   floatLabel('명상 오두막','향, 명상, 익스페리멘탈 칠','#ffb874',NX+cx,13.5,cz);
   SNPC.forEach(S2=>{ if(S2.P.root.position.x<-1500&&!ALLP.includes(S2.P)){ ALLP.push(S2.P); if(S2.talk) TALKP.push(S2.P); } });
   // air house stage DJs: play live with headphones and a booth
-  const tops={jandi:.8,hanok:.9,soop:.5,exp:0}; SNPC.forEach(S2=>{ if(S2.mode!=='dj') return; const zo=NM.zones.find(z=>z.Z===S2.zone); if(!zo) return; S2.mode='djlive'; const y=tops[zo.id]; if(y!==undefined) S2.P.root.position.y=y; const p=S2.P.root.position;
+  const tops={jandi:.8,hanok:.9,soop:.5,exp:0}; djRig(scene,NX-12,1.8,19.1,Math.PI,{s:1.35,col:'#46d6ff'}); SNPC.forEach(S2=>{ if(S2.mode!=='dj') return; const zo=NM.zones.find(z=>z.Z===S2.zone); if(!zo) return; S2.mode='djlive'; const y=tops[zo.id]; if(y!==undefined) S2.P.root.position.y=y; const p=S2.P.root.position;
     if(zo.id==='exp') B(3,.4,2.4,M('#1a1a22'),p.x,.2,p.z,scene); if(zo.id==='exp') S2.P.root.position.y=.4; djHeadset(S2.P,(zo.id==='soop'||zo.id==='exp')?scene:null,p.x,S2.P.root.position.y,p.z-.9); if(zo.id==='hanok') hanokDJ(p.x,S2.P.root.position.y,p.z-.95); });
   // HANOK stage DJ booth: a dark wood table with red lacquer trim and dancheong bands, two decks with turning jog wheels, a mixer, a laptop on a stand and two paper lanterns
   function hanokDJ(x,y,z){ const g=new THREE.Group(); g.position.set(x,y,z); scene.add(g); const wood=M('#3a2418'), red=M('#a8281e'), grn=M('#2a6a5a'), gold=M('#e8b05a',{glow:.6}), dark=M('#141418'), metal=M('#9a9aa4');
