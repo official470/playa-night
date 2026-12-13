@@ -7759,6 +7759,14 @@ function buildShanghai(){ const IG=new THREE.Group(); IG.position.set(SHX,0,SHZ)
     colliders.push({x:R.cx-.85,z:R.cz+D/2-1.3,r:.45},{x:R.cx,z:R.cz+D/2-1.3,r:.45},{x:R.cx+.85,z:R.cz+D/2-1.3,r:.45});
     // the scissor gate at the front (folds away when the lift stops), the call panel, the floor display
     for(let i=0;i<14;i++){ const b=B(.04,2.6,.04,M('#9a9aa6'),-W/2+.6+i*.45,1.3,-D/2+.15,g); b.rotation.z=i%2?.18:-.18; SHG.gate.push(b); }
+    // the steel doors behind the gate: they slide apart when the lift stops (10 seconds), and the floor outside shows through
+    { const dw=W-1.2, dh=2.8, view=(top,bot,draw)=>shTex(256,128,(x,w,h)=>{ const gr=x.createLinearGradient(0,0,0,h); gr.addColorStop(0,top); gr.addColorStop(1,bot); x.fillStyle=gr; x.fillRect(0,0,w,h); draw(x,w,h); });
+      SHG.view4=view('#1a1a22','#050507',(x,w,h)=>{ x.fillStyle='rgba(255,255,255,.16)'; x.fillRect(0,40,w,30); for(let i=0;i<9;i++){ x.fillStyle='rgba(255,255,255,.9)'; x.beginPath(); x.arc(20+i*28,14,4,0,7); x.fill(); x.fillStyle='rgba(255,255,255,.07)'; x.beginPath(); x.moveTo(16+i*28,14); x.lineTo(i*28-6,h); x.lineTo(i*28+44,h); x.closePath(); x.fill(); }
+        x.fillStyle='#ff7a3a'; x.fillRect(60,36,136,40); x.fillStyle='#ffc070'; x.fillRect(70,44,116,24); x.fillStyle='#000'; for(let i=0;i<40;i++){ x.beginPath(); x.ellipse(Math.random()*w,h-8-Math.random()*26,6,10,0,0,7); x.fill(); } });
+      SHG.view1=view('#efe9dc','#bdb4a2',(x,w,h)=>{ [[30,'#2a4a7a'],[110,'#7a2a2a'],[190,'#3a5a3a']].forEach(([px,c])=>{ x.fillStyle='#6a4a2a'; x.fillRect(px-4,26,52,52); x.fillStyle=c; x.fillRect(px,30,44,44); }); x.fillStyle='rgba(0,0,0,.18)'; x.fillRect(0,h-22,w,22); });
+      SHG.viewM=new THREE.MeshBasicMaterial({map:SHG.view1}); shPlane(g,SHG.viewM,dw,dh,0,dh/2,-D/2+.03);
+      const steel=M('#7c7c88',{glow:.06}); SHG.doors=[-1,1].map(sd=>{ const d=B(dw/2,dh,.05,steel,sd*dw/4,dh/2,-D/2+.07,g); d.userData={sd,dw}; B(.03,dh-.2,.06,M('#3a3a44'),0,0,0,d).scale.set(.04/(dw/2),1,1.2); return d; });
+      B(dw+.4,.16,.12,M('#2a2a30'),0,dh+.08,-D/2+.07,g); }
     B(.3,.5,.06,M('#2a2a30'),W/2-.05,1.35,1,g); mesh(G.sph,M('#ffcf3a',{glow:1.6}),W/2-.1,1.45,1,.05,.05,.05,g); mesh(G.sph,M('#ff3d3d',{glow:1.6}),W/2-.1,1.28,1,.05,.05,.05,g);
     SHG.indC=document.createElement('canvas'); SHG.indC.width=128; SHG.indC.height=64; SHG.indT=new THREE.CanvasTexture(SHG.indC); const ind=new THREE.Mesh(G.plane,new THREE.MeshBasicMaterial({map:SHG.indT})); ind.scale.set(1,.5,1); ind.position.set(0,3.5,-D/2+.04); g.add(ind); shInd(1);
     SHG.zones.lift=makeZone('sh-lift',R.cx,R.cz,9,SH_TR.lift); SHG.zones.lift.vol=.95;
@@ -8014,13 +8022,17 @@ function shDoorAt(){ const r=SHG.room, x=pState.x, z=pState.z;
 
 function shTick(t,dt){ const inS=MAP==='shanghai'; document.body.classList.toggle('shanghai',inS);
   if(SHG.ride){ const R=SHG.ride; R.t+=dt; const f=Math.round(R.from+(R.to-R.from)*Math.min(1,R.t/9)); if(f!==SHG.indFl) shInd(f); if(SHG.liftG) SHG.liftG.position.y=Math.sin(t*38)*.025*(R.t<9?1:0);
-    if(R.t>=9){ SHG.liftAt=R.to; SHG.ride=null; SHG.openT=0; shInd(SHG.liftAt); if(SHG.liftG) SHG.liftG.position.y=0; if(inS&&SHG.room==='lift') toast(SHG.liftAt===4?'4층이에요. 문이 열렸어요. 앞쪽 문으로 걸어 나가면 바로 메인 스테이지예요':'1층이에요. 문이 열렸어요. 걸어 나가면 그림전이에요'); } }
-  if(inS&&SHG.room==='lift'&&!SHG.ride){ SHG.openT+=dt; if(SHG.openT>10) shRide(); }
-  if(SHG.gate.length){ const open=!SHG.ride; SHG.gate.forEach((b,i)=>{ b.visible=!open||i<2||i>11; }); }
+    if(R.t>=9){ SHG.liftAt=R.to; SHG.ride=null; SHG.openT=0; shInd(SHG.liftAt); if(SHG.liftG) SHG.liftG.position.y=0; if(inS&&SHG.room==='lift') toast(SHG.liftAt===4?'4층이에요. 문이 10초 동안 열려 있어요. 앞쪽 문으로 걸어 나가면 바로 메인 스테이지예요':'1층이에요. 문이 열렸어요. 걸어 나가면 그림전이에요'); } }
+  if(inS&&SHG.room==='lift'&&!SHG.ride){ SHG.openT+=dt; if(SHG.openT>11.2) shRide(); }
+  // the doors: open while the lift stands, shut a second before it moves off again (10 seconds open, then they close)
+  { const want=!SHG.ride&&SHG.openT<10?1:0; SHG.doorK=(SHG.doorK==null?1:SHG.doorK); SHG.doorK+=Math.sign(want-SHG.doorK)*Math.min(Math.abs(want-SHG.doorK),dt*1.1);
+    if(SHG.doors){ const k=SHG.doorK*SHG.doorK*(3-2*SHG.doorK); SHG.doors.forEach(d=>{ const {sd,dw}=d.userData, w=dw/2*(1-.94*k); d.scale.x=w; d.position.x=sd*(dw/2-w/2); });
+      const v=SHG.liftAt===4?SHG.view4:SHG.view1; if(SHG.viewM.map!==v){ SHG.viewM.map=v; SHG.viewM.needsUpdate=true; } }
+    if(SHG.gate.length){ const open=SHG.doorK>.5; SHG.gate.forEach((b,i)=>{ b.visible=!open||i<2||i>11; }); } }
   if(SHG.coins) for(const c of SHG.coins){ if(c.wait>0){ c.wait-=dt; if(c.wait<=0) shCoin(c); c.m.visible=false; continue; } const here=inS&&SHG.room===c.room; c.m.visible=here; if(!here) continue;
     c.m.rotation.y=t*2.4+c.ph; c.m.position.y=1.1+Math.sin(t*2+c.ph)*.12; const dx=c.m.position.x-pState.x, dz=c.m.position.z-pState.z; if(dx*dx+dz*dz<2){ c.m.visible=false; c.wait=40; addCoins(10); chime(88,'sine',.08,.3); } }
   if(!inS) return;
-  { const dk=shDoorAt(); if(!dk) SHG.arm=true; else if(SHG.arm&&$('#sp').hidden&&$('#fade').style.opacity!=='1'){ SHG.arm=false; if(dk==='museum') shEntry(); else if(dk==='liftOut'&&SHG.ride){ toast('엘리베이터가 움직이고 있어요. 문이 열리면 내려요'); } else shDoor(dk); } }
+  { const dk=shDoorAt(); if(!dk) SHG.arm=true; else if(SHG.arm&&$('#sp').hidden&&$('#fade').style.opacity!=='1'){ SHG.arm=false; if(dk==='museum') shEntry(); else if(dk==='liftOut'&&(SHG.ride||SHG.doorK<.5)){ toast('엘리베이터가 움직이고 있어요. 문이 열리면 내려요'); } else shDoor(dk); } }
   if(dust) dust.visible=false; stormNext=Math.max(stormNext,30); if(stormOn){ stormOn=false; stormLeft=0; }
   const room=shRoomAt(pState.x,pState.z); SHG.room=room; const u=sky.material.uniforms;
   if(room==='out'){ u.top.value.set(0x03040c); u.hor.value.set(0x3a2448); u.bot.value.set(0x0a0a14); scene.fog.color.set(0x12142a); scene.fog.near=180; scene.fog.far=LOW?650:1300; hemi.intensity=.5; }
