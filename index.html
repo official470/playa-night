@@ -1534,8 +1534,10 @@ const canvas=$('#c');
 let GFX=(()=>{ try{ return localStorage.getItem('playa-gfx')||'auto'; }catch(e){ return 'auto'; } })();
 const renderer=new THREE.WebGLRenderer({canvas,antialias:Q.aa||GFX!=='perf',powerPreference:'high-performance',stencil:false});
 const DPR=devicePixelRatio||1; let PR_MAX=gfxMax(), PR_MIN=gfxMin(); let prCur=PR_MAX;
-function gfxMax(){ return Math.min(DPR,GFX==='sharp'?3:GFX==='perf'?Q.pr:2); }
-function gfxMin(){ return GFX==='perf'?.7:GFX==='sharp'?gfxMax():Math.min(gfxMax(),LOW?1.5:1.25); }
+function gfxMax(){ return Math.min(DPR,GFX==='sharp'?3:GFX==='perf'?Q.pr:isTouch?1.5:2); } // phones: 1.5x in auto (was 2x) to keep them cool
+function gfxMin(){ return GFX==='perf'?.7:GFX==='sharp'?gfxMax():Math.min(gfxMax(),isTouch?1:LOW?1.5:1.25); }
+// frame cap: phones run 30 fps (60 in sharp), desktops 60 - 120 Hz screens no longer render twice as many frames
+function fpsCap(){ return isTouch?(GFX==='sharp'?60:30):60; }
 renderer.setPixelRatio(prCur);
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(60,1,.1,LOW?700:1400);
@@ -2411,14 +2413,16 @@ function resize(){
 addEventListener('resize',resize);
 addEventListener('orientationchange',()=>setTimeout(resize,250));
 const clk=new THREE.Clock(); let listT=0, fpsAcc=0, fpsN=0;
-function loop(){
+let lastFT=0;
+function loop(now){
   requestAnimationFrame(loop);
+  const cap=fpsCap(); if(now&&lastFT&&now-lastFT<1000/cap-2) return; lastFT=now||0; // skip frames above the cap
   const raw=clk.getDelta(), dt=Math.min(raw,.05), t=clk.elapsedTime; frame++;
-  // adaptive resolution
+  // adaptive resolution (measured against the cap)
   fpsAcc+=raw; fpsN++;
   if(fpsAcc>2){ const fps=fpsN/fpsAcc;
-    if(fps<(GFX==='perf'?40:32) && prCur>PR_MIN){ prCur=Math.max(PR_MIN,prCur-.15); renderer.setPixelRatio(prCur); resize(); }
-    else if(fps>55 && prCur<PR_MAX){ prCur=Math.min(PR_MAX,prCur+.15); renderer.setPixelRatio(prCur); resize(); }
+    if(fps<cap*(GFX==='perf'?.75:.6) && prCur>PR_MIN){ prCur=Math.max(PR_MIN,prCur-.15); renderer.setPixelRatio(prCur); resize(); }
+    else if(fps>cap*.92 && prCur<PR_MAX){ prCur=Math.min(PR_MAX,prCur+.15); renderer.setPixelRatio(prCur); resize(); }
     fpsAcc=0; fpsN=0; }
   for(const b of BOOTHS){
     const d=Math.hypot(b.front.x-pState.x,b.front.z-pState.z);
