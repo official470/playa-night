@@ -9132,6 +9132,14 @@ updaters.push((t,dt)=>{ const P=skyLogoSpot(); SKYL.on+=((P?1:0)-SKYL.on)*Math.m
 // add an entry here whenever a new club, experience zone or shop opens. opened = when it went live; everything below shows for 3 days from then.
 // route points are map-local [x,z]; steps are [index of the route point where the step starts, text].
 const NEW_SPACES=[
+ {id:'tokyo',map:'tokyo',mapName:'도쿄',name:'도쿄점 · 水戯庵 SUIGIAN',kind:'새 지점',opened:Date.parse('2026-12-29T02:08:00Z'),
+  cards:[{img:'assets/news/tk-1.jpg',h:'도쿄 니혼바시에 새 지점이 열렸어요',p:'지하 1층에 숨은 노(能) 극장, 水戯庵(수이기안)이에요. 편백 무대 앞에 앉은 사람들과 함께 공연을 봐요.'},
+    {img:'assets/news/tk-2.jpg',h:'복도 끝 벽이 한 폭의 소나무 그림',p:'화강암 로비를 따라 끝까지 걸어가요. 벽 전체에 오래된 소나무가 그려져 있어요.'},
+    {img:'assets/news/tk-3.jpg',h:'그림 속에 숨은 문',p:'손잡이가 달린 한 칸이 진짜 문이에요. E를 누르면 천천히 열리고, 그대로 그림 속으로 걸어 들어가요.'},
+    {img:'assets/news/tk-4.jpg',h:'눈 내리는 노 무대',p:'화지로 만든 거대한 의상이 무대를 덮고, 그 한가운데서 무용수가 춤춰요. 옆에는 무녀와 작곡가가 함께해요.'},
+    {img:'assets/news/tk-5.jpg',h:'천장을 헤엄치는 황금 잉어',p:'붉은 천장 아래 낮은 상과 방석이 줄지어 있어요. 입장은 무료예요.'}],
+  route:{pts:[[0,-5995.5],[-.1,-6001.5],[-.24,-6005.6],[-.24,-6011]],spot:[-.24,-6004.6],pad:[6,6,5,4],
+    steps:[[0,'로비 끝 소나무 그림 벽 쪽으로 걸어요'],[1,'손잡이가 달린 한 칸 앞에서 E를 누르면 문이 열려요'],[2,'한 번 더 E를 누르면 水戯庵 안이에요']]}},
  {id:'cpark',map:'shanghai',mapName:'상하이',name:'C·PARK 纯音乐公园',kind:'지하 음악 공원',opened:Date.parse('2026-12-06T09:00:00Z'),
   cards:[{img:'assets/news/cpark-1.jpg',h:'INS 옆 계단을 내려가면 C·PARK',p:'황푸강변 INS LAND 건물 앞, C PARK 기둥 간판 아래 계단으로 내려가요. 입장은 무료예요.'},
     {img:'assets/news/cpark-2.jpg',h:'지하 통로를 따라 바 세 곳',p:'나무 천장 아래 긴 통로에 白雪, 黑白, CEDAR LAND가 문 없이 나란히 열려 있어요. 그대로 걸어 들어가 왔다 갔다 해요.'},
@@ -9174,7 +9182,7 @@ const NEW_SPACES=[
     steps:[[0,'거리 입구에서 앞으로 쭉 걸어요'],[1,'횡단보도를 지나면 왼쪽에 초록 네온 간판이 보여요'],[3,'검은 건물 옆 골목으로 들어가요'],[4,'경호원에게 신분증을 보여 주고 초록 스티커를 받아요'],[5,'계단을 끝까지 올라가면 링이에요']]}}];
 const NS={cur:null,mode:'',raf:0,t0:0,arr:0};
 const NS_DAYS=3;
-function nsActive(){ const now=schNow(); return NEW_SPACES.filter(s=>{ if(isSteam()&&s.map==='shanghai') return false; const st=s.promo||s.opened; return now>=st&&now<st+NS_DAYS*864e5; }); } // promo: a place that opened without a popup gets its 3 days from then
+function nsActive(){ const now=schNow(); return NEW_SPACES.filter(s=>{ if(isSteam()&&(s.map==='shanghai'||s.map==='tokyo')) return false; const st=s.promo||s.opened; return now>=st&&now<st+NS_DAYS*864e5; }); } // promo: a place that opened without a popup gets its 3 days from then
 function nsAge(s){ const h=(schNow()-s.opened)/36e5; return h<24?'오늘 오픈':`오픈 ${Math.floor(h/24)+1}일째`; }
 // each popup comes back on every visit for the 3 days, until the player taps "다시 안 보기" (remembered on this device)
 function nsOff(k){ try{ return localStorage.getItem('playa-ns-off-'+k)==='1'; }catch(e){ return false; } }
@@ -9215,7 +9223,11 @@ NS_DRAW.playa=function(x,P,k){ const T=(s,lx,z,c,f)=>{ const p=P(lx,z); x.fillSt
   const a=P(-48,-2994), b=P(-140,-2950); x.fillStyle='#3a2c10'; x.fillRect(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));
   const T=(s,lx,z,c,f)=>{ const p=P(lx,z); x.fillStyle=c; x.font=f; x.textAlign='center'; x.textBaseline='middle'; x.fillText(s,p[0],p[1]); };
   T('INS LAND',-94,-2975,'#ffb040','900 40px sans-serif'); const c=P(-58,-3000.5); x.fillStyle='#7aff4a'; x.beginPath(); x.arc(c[0],c[1],9,0,6.3); x.fill(); T('C·PARK ↓',-58,-3006,'#7aff4a','900 22px sans-serif'); }; }
-const NS_ORG={itaewon:()=>OX,nami:()=>NX,sphere:()=>SPX,playa:()=>0,shanghai:()=>SHX};
+NS_DRAW.tokyo=function(x,P,k){ const R=(x0,z0,x1,z1,c)=>{ const a=P(x0,z0), b=P(x1,z1); x.fillStyle=c; x.fillRect(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1])); };
+  const T=(s,lx,z,c,f)=>{ const p=P(lx,z); x.fillStyle=c; x.font=f||'600 24px sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(s,p[0],p[1]); };
+  R(-3.2,-6007.5,3.2,-5992.5,'#6b665f'); R(-5.6,-6015,5.6,-6007.8,'#4a1218'); R(-3.2,-6007.8,3.2,-6007.2,'#7a4a2a'); R(TK_DOOR.x0,-6007.9,TK_DOOR.x1,-6007.1,'#3dff6a'); // lobby, theatre behind it, the painted wall and its door
+  T('B1 로비',0,-5993.7,'#efe9df'); T('소나무 그림 문',3.9,-6006.6,'#3dff6a','700 22px sans-serif'); T('水戯庵 SUIGIAN',-.1,-6013.2,'#ffd0b0','900 40px sans-serif'); };
+const NS_ORG={itaewon:()=>OX,nami:()=>NX,sphere:()=>SPX,playa:()=>0,shanghai:()=>SHX,tokyo:()=>TKX};
 function nsRoute(s){ const el=$('#nsPop'); NS.cur=s; NS.mode='route'; const R=s.route;
   el.querySelector('.ns-in').innerHTML=`<div class='ns-head'><b><span class='tag'>NEW</span>${esc(s.name)} 가는 길</b><button class='ns-x' data-ns='x'>닫기</button></div>
    <canvas class='ns-map' width='720' height='720'></canvas>
@@ -9252,7 +9264,7 @@ updaters.push(t=>{ if(t-(NS.ck||0)<.5) return; NS.ck=t; const A=nsActive();
   // first screen: the card news, once per visit
   if(!inGame){ if(t>1.2&&!$('#creator').hidden&&!document.body.classList.contains('dressing')){ const s=A.find(s=>!nsSeen('news-'+s.id)); if(s){ nsMark('news-'+s.id); nsNews(s); } } return; }
   // arriving on a map that has a new place: how to get there, once per visit
-  const s=A.find(s=>s.map===MAP&&!nsSeen('route-'+s.id)); if(!s){ NS.arr=0; return; } if(!NS.arr){ NS.arr=t; return; } if(t-NS.arr<1.4||BM.mode||!$('#sp').hidden||CP.pp||(MAP==='shanghai'&&SHG.room!=='out')) return; // never over a game or inside a club
+  const s=A.find(s=>s.map===MAP&&!nsSeen('route-'+s.id)); if(!s){ NS.arr=0; return; } if(!NS.arr){ NS.arr=t; return; } if(t-NS.arr<1.4||BM.mode||!$('#sp').hidden||CP.pp||(MAP==='shanghai'&&SHG.room!=='out')||(MAP==='tokyo'&&TK.room!=='b1')) return; // never over a game or inside a club
   nsMark('route-'+s.id); nsRoute(s); });
 
 /* ================= BOOT ================= */
