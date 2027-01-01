@@ -4714,7 +4714,7 @@ function musicTarget(){ let best=null, bv=.02;
   if(best.kind==='booth') return Object.assign(best,{name:best.b.name+' 부스',key:'booth:'+best.b.id});
   const Z=best.Z, nz=(typeof NM!=='undefined'&&NM.zones||[]).find(z=>z.Z===Z);
   return Object.assign(best,{name:nz?nz.name:(MC_ZN[Z.id]||Z.id),key:'zone:'+Z.id}); }
-const MC_ZN={'tk-sui':'도쿄 B1 水戯庵 SUIGIAN','tk-a2':'ATOM TOKYO 2F ANISON','tk-a3':'ATOM TOKYO 3F HIP HOP','tk-a4':'ATOM TOKYO 4F SUPERCAR','tk-a5':'ATOM TOKYO 5F HOLO','sh-cp1':'C·PARK 白雪 BAISUE','sh-cp2':'C·PARK 黑白 BLACK & WHITE','sh-cp3':'C·PARK CEDAR LAND','sh-lift':'상하이 화물 엘리베이터','sh-hall':'상하이 4F SYSTEM 홀','sh-green':'상하이 5F 그린 룸','sh-i2':'INS 2F HUSH','sh-i3':'INS 3F KEZEE','sh-i4':'INS 4F DIRTY HOUSE','sh-i5':'INS 5F FRIENDS','sh-i6':'INS 6F 점프 스테이지',studio:'익스텐디드 스튜디오',ring:'링',teller:'B1 텔러',shelter:'4F 쉘터',paper:'5F 페이퍼',sphere:'스피어',jazz:'재즈 라운지',disco:'디스코',potty:'파티 포티','bm-war':'테크노 아트카','bm-bus':'하우스 아트카 버스'};
+const MC_ZN={'tk-sui':'도쿄 B1 水戯庵 SUIGIAN','tk-a2':'ATOM TOKYO 2F ANISON','tk-a3':'ATOM TOKYO 3F HIP HOP','tk-a4':'ATOM TOKYO 1F SUPERCAR','tk-a5':'ATOM TOKYO 2F HOLO','sh-cp1':'C·PARK 白雪 BAISUE','sh-cp2':'C·PARK 黑白 BLACK & WHITE','sh-cp3':'C·PARK CEDAR LAND','sh-lift':'상하이 화물 엘리베이터','sh-hall':'상하이 4F SYSTEM 홀','sh-green':'상하이 5F 그린 룸','sh-i2':'INS 2F HUSH','sh-i3':'INS 3F KEZEE','sh-i4':'INS 4F DIRTY HOUSE','sh-i5':'INS 5F FRIENDS','sh-i6':'INS 6F 점프 스테이지',studio:'익스텐디드 스튜디오',ring:'링',teller:'B1 텔러',shelter:'4F 쉘터',paper:'5F 페이퍼',sphere:'스피어',jazz:'재즈 라운지',disco:'디스코',potty:'파티 포티','bm-war':'테크노 아트카','bm-bus':'하우스 아트카 버스'};
 // each genre pulls recent shows from official DJ / label channels
 // each genre: Korean name, official DJ / label channels, and the Mixcloud tag whose most-played mixes join the pool
 const MC_G={techno:['테크노',['residentadvisor','CarlCox'],'techno'],house:['하우스',['Defectedrecords'],'house'],afro:['아프로 하우스',['keinemusik'],'afro-house'],
@@ -6392,7 +6392,7 @@ function presListen(){ if(PRES.listening||!AUTH.db) return; PRES.listening=true;
 function presStart(){ if(!AUTH.db||!AUTH.user) return; presListen(); PRES.ref=AUTH.db.ref('presence/'+AUTH.user.uid); PRES.ref.onDisconnect().remove(); PRES.lookSig=''; PRES.lastSent=null; }
 
 function presInside(){ try{ if(MAP==='itaewon'){ if(TEL.in) return 'teller'; if(RING.in) return 'ring'; if(IT.floor===3) return 'shelter'; if(IT.floor===4) return 'paper'; } if(MAP==='sphere'&&SPH.inside) return 'sphere'; if(MAP==='tokyo') return 'tk-'+tkRoomAt(pState.x,pState.z); if(MAP==='shanghai'){ const r=shRoomAt(pState.x,pState.z); if(r!=='out') return 'sh-'+r; } }catch(e){} return ''; }
-const IN_NAME={'tk-b1':'도쿄 니혼바시 B1 로비','tk-sui':'水戯庵 SUIGIAN 노 무대 안','tk-ah':'ATOM TOKYO 1층 입구 홀','tk-a2':'ATOM TOKYO 2F ANISON 안','tk-a3':'ATOM TOKYO 3F HIP HOP 안','tk-a4':'ATOM TOKYO 4F SUPERCAR 안','tk-a5':'ATOM TOKYO 5F HOLO 안','sh-cp':'상하이 C·PARK 지하 통로','sh-cp1':'C·PARK 白雪 BAISUE 안','sh-cp2':'C·PARK 黑白 BLACK & WHITE 안','sh-cp3':'C·PARK CEDAR LAND 안','sh-gal':'상하이 그림전 안','sh-lift':'상하이 화물 엘리베이터 안','sh-hall':'상하이 4F SYSTEM 홀 안','sh-green':'상하이 5F 그린 룸 안','sh-i2':'INS 2F HUSH 안','sh-i3':'INS 3F KEZEE 안','sh-i4':'INS 4F DIRTY HOUSE 안','sh-i5':'INS 5F FRIENDS 안','sh-i6':'INS 6F 점프 스테이지 안',teller:'B1 텔러 안',ring:'링 안',shelter:'4F 쉘터 안',paper:'5F 페이퍼 안',sphere:'지구본점 공연장 안'};
+const IN_NAME={'tk-b1':'도쿄 니혼바시 B1 로비','tk-sui':'水戯庵 SUIGIAN 노 무대 안','tk-ah':'ATOM TOKYO 1층 입구 홀','tk-a2':'ATOM TOKYO 2F ANISON 안','tk-a3':'ATOM TOKYO 3F HIP HOP 안','tk-a4':'ATOM TOKYO 1F SUPERCAR 안','tk-a5':'ATOM TOKYO 2F HOLO 안','sh-cp':'상하이 C·PARK 지하 통로','sh-cp1':'C·PARK 白雪 BAISUE 안','sh-cp2':'C·PARK 黑白 BLACK & WHITE 안','sh-cp3':'C·PARK CEDAR LAND 안','sh-gal':'상하이 그림전 안','sh-lift':'상하이 화물 엘리베이터 안','sh-hall':'상하이 4F SYSTEM 홀 안','sh-green':'상하이 5F 그린 룸 안','sh-i2':'INS 2F HUSH 안','sh-i3':'INS 3F KEZEE 안','sh-i4':'INS 4F DIRTY HOUSE 안','sh-i5':'INS 5F FRIENDS 안','sh-i6':'INS 6F 점프 스테이지 안',teller:'B1 텔러 안',ring:'링 안',shelter:'4F 쉘터 안',paper:'5F 페이퍼 안',sphere:'지구본점 공연장 안'};
 const MAP_NAME={playa:'🏜 사막점',itaewon:'🇰🇷 이태원',nami:'🌲 동물원점',sphere:'🔮 지구본점',shanghai:'🇨🇳 상하이점',tokyo:'🇯🇵 도쿄점'};
 // who is online right now (fresh within 30s), me excluded
 function presOnline(){ const now=Date.now(), me=AUTH.user&&AUTH.user.uid; return Object.entries(PRES.others).filter(([u,v])=>u!==me&&v&&now-(v.t||0)<120000).map(([uid,v])=>({uid,...v})); }
@@ -8446,7 +8446,7 @@ const TK={room:'b1',door:0,want:0,closeT:0,arm:true,zone:null,snow:null,cones:[]
 const TK_R={ b1:{cx:TKX,cz:TKZ,w:6.4,d:15,h:4.6}, sui:{cx:TKX+400,cz:TKZ,w:22,d:26,h:6.4} };
 const TK_DOOR={x0:-1.144,x1:.66}; // local x of the door leaf inside the painted wall; it hangs on its right edge
 const TK_TR={ sui:{name:'수이기안 크리스마스 와이파이',bpm:84,root:38,kick:'x.......x.......',hat:'....x.......x...',bass:'0.......0...7...',bt:'sub',prog:[[0,'min7'],[5,'min7'],[3,'maj7'],[-2,'maj7']],chord:'x.......x.......',ct:'pad'} };
-function tkRoomAt(x,z){ for(const k of ['sui','ah','a2','a3','a4','a5','st']){ const S=TK_R[k]; if(S&&Math.abs(x-S.cx)<S.w/2+4&&Math.abs(z-S.cz)<S.d/2+4) return k; } return 'b1'; }
+function tkRoomAt(x,z){ for(const k of ['sui','a3','a4','a5','st']){ const S=TK_R[k]; if(S&&Math.abs(x-S.cx)<S.w/2+4&&Math.abs(z-S.cz)<S.d/2+4) return k; } return 'b1'; }
 function tkFloor(x,z){ const S=TK_R.sui, lx=x-S.cx, lz=z-S.cz; return Math.abs(lx)<7.5&&lz>-13&&lz<-4.6?.8:0; }
 function tkCam(){ const R=TK_R[TK.room]||TK_R.b1, c=camera.position, top=TK.room==='a2'?R.h-1.75:R.h-.3; if(c.y>top) c.y=top; if(c.y<pState.y+.6) c.y=pState.y+.6; }
 function clampTokyo(){ const r=tkRoomAt(pState.x,pState.z), R=TK_R[r]; if(AT_FL[r]){ atClamp(r); return; } if(r==='st'){ pState.x=clamp(pState.x,R.cx-12.4,R.cx+12.4); pState.z=clamp(pState.z,R.cz-R.d/2,R.cz+R.d/2); return; }
@@ -8580,10 +8580,10 @@ function tkTick(t,dt){ const inT=MAP==='tokyo';
 function renderBoothListTK(){ const ul=$('#boothList'); if(ul.hidden) return; const here=TK.room;
   const row=(k,n,sub,col)=>`<li><span class='dot' style='background:${col}'></span><span class='nm'>${n}<small>${here===k?'지금 여기':sub}</small></span><button data-tks='${k}'>가기</button></li>`;
   ul.innerHTML=`<li class='cat'><button disabled style='font-size:15px;font-weight:900;letter-spacing:.02em'>🎭 B1 水戯庵 SUIGIAN<small>니혼바시 · 노 무대</small></button></li>`+row('b1','🚪 B1 로비 · 소나무 그림 문','후쿠토쿠 빌딩 지하 1층','#c8a070')+row('sui','🎭 水戯庵 노 무대','Sacred Christmas Night','#ff8fb1')
-    +`<li class='cat'><button disabled style='font-size:15px;font-weight:900;letter-spacing:.02em'>⚛ ATOM TOKYO · 클럽 빌딩<small>엘리베이터로만 이동</small></button></li>`+row('a5','🌀 5F HOLO · 홀로그램 애니송','홀로그램 배틀 · 도쿄타워 뷰','#46d6ff')+row('a4','🏎 4F SUPERCAR · 힙합','슈퍼카 플로어','#ffb060')+row('a3','🧢 3F HIP HOP · 원형 클럽','초록 소주병 플로어','#ffd23d')+row('a2','🌸 2F ANISON · 애니송 DJ','오타쿠 · 홀로그램 배틀','#ff4fa8')+row('ah','🚪 1F 입구 홀 · 엘리베이터','ATOM TOKYO','#46d6ff')
+    +`<li class='cat'><button disabled style='font-size:15px;font-weight:900;letter-spacing:.02em'>⚛ ATOM TOKYO · 클럽 빌딩<small>엘리베이터로만 이동</small></button></li>`+row('a3','🧢 3F HIP HOP · 원형 클럽','초록 소주병 플로어','#ffd23d')+row('a5','🌀 2F HOLO · 홀로그램 애니송','홀로그램 배틀 · 도쿄타워 뷰','#46d6ff')+row('a4','🏎 1F SUPERCAR · 힙합','슈퍼카 플로어 · 입구','#ffb060')
 ; ul.insertAdjacentHTML('afterbegin',`<li class='cat'><button disabled style='font-size:15px;font-weight:900;letter-spacing:.02em'>🗼 도쿄 거리<small>도쿄타워가 보이는 밤거리</small></button></li>`+row('st','🗼 도쿄 거리 · 도쿄타워 뷰','처음 도착하는 곳','#ff7a30')); }
 $('#boothList').addEventListener('click',e=>{ const b=e.target.closest('[data-tks]'); if(!b) return; const k=b.dataset.tks; if(MAP!=='tokyo'){ goMap('tokyo'); return; }
-  if(k==='st') tksGo('도쿄 거리예요. 길 끝에 도쿄타워가 빛나요'); else if(k==='sui') tkEnter(); else if(AT_FL[k]) atGo(k,k==='ah'?'ATOM TOKYO 1층 입구 홀이에요. 엘리베이터로만 올라가요':k==='a2'?'2층 ANISON이에요':k==='a3'?'3층 HIP HOP이에요':k==='a4'?'4층 SUPERCAR예요':'5층 HOLO예요',k==='ah'); else tkLobby('B1 로비, 소나무 그림 문 앞이에요'); });
+  if(k==='st') tksGo('도쿄 거리예요. 길 끝에 도쿄타워가 빛나요'); else if(k==='sui') tkEnter(); else if(AT_FL[k]) atGo(k,k==='a3'?'3층 HIP HOP이에요':k==='a4'?'1층 SUPERCAR예요':'2층 HOLO예요'); else tkLobby('B1 로비, 소나무 그림 문 앞이에요'); });
 
 /* ================= TOKYO · ATOM TOKYO: a club building you move through by lift only =================
    1F: a black entrance hall with a neon sign, a floor guide and the lift. 2F ANISON: an anime-song DJ floor packed with otaku in
@@ -8591,19 +8591,17 @@ $('#boothList').addEventListener('click',e=>{ const b=e.target.closest('[data-tk
    3F HIP HOP: a round club, the DJ in the middle, packed wall to wall, nearly everyone holding a green soju bottle. */
 Object.assign(TK_R,{ ah:{cx:TKX+800,cz:TKZ,w:10,d:12,h:4.2}, a2:{cx:TKX+1000,cz:TKZ,w:26,d:22,h:7}, a3:{cx:TKX+1200,cz:TKZ,w:24,d:24,h:6.4,r:11.4} });
 const AT={holo:null,holoC:null,holoT:0,led:null,ledC:null,ledT:0,rings:[],sticks:[],z2:null,z3:null,npc2:[],npc3:[],vis:'',seen:{},holoTm:0,ledTm:0};
-const AT_FL={ah:1,a2:2,a3:3}, AT_RM={1:'ah',2:'a2',3:'a3'};
+const AT_FL={a3:3}, AT_RM={3:'a3'};
 const AT_TR={
   a2:{name:'애니송 하이퍼 나이트',bpm:150,root:40,kick:K4,hat:OFF,clap:CL,bass:'0.0.0.0.0.0.0.0.',bt:'pluck',prog:[[0,'maj7'],[5,'maj7'],[-3,'min7'],[2,'dom7']],chord:'x..x..x...x..x..',ct:'stab'},
   a3:{name:'라운드 힙합',bpm:92,root:31,kick:'x.....x...x.....',hat:'x.x.x.x.x.x.x.x.',clap:CL,bass:'0.....0...3.....',bt:'sub',prog:[[0,'min7'],[0,'min7'],[-4,'maj7'],[-2,'dom7']],chord:'x...............',ct:'pad'} };
 function atLiftSpot(room){ const R=TK_R[room]; return room==='ah'?{x:R.cx,z:R.cz-R.d/2+1.6,face:0}:{x:R.cx,z:R.cz+(R.r||R.d/2)-1.7,face:Math.PI}; }
 function atGo(room,msg,door){ const R0=TK_R.ah, s=door?{x:R0.cx,z:R0.cz+R0.d/2-2,face:Math.PI}:atLiftSpot(room); tkGo(room,s.x,s.z,s.face,msg); if(room!=='ah') setTimeout(()=>{ camDist=room==='a3'?6:7; },420); }
 function atLift(){ const cur=AT_FL[TK.room]||1; openSp('ATOM TOKYO 엘리베이터','계단은 없어요. 엘리베이터로만 다녀요',`<div class='acts' style='grid-template-columns:1fr'>
-  <button data-act='5' class='hot' ${cur===5?'disabled':''}>5F HOLO · 홀로그램 애니송 DJ <small class='loc'>천장 홀로그램 배틀, 도쿄타워 뷰</small></button>
-  <button data-act='4' ${cur===4?'disabled':''}>4F SUPERCAR · 슈퍼카 힙합 클럽 <small class='loc'>빛나는 무대 위 슈퍼카들</small></button>
   <button data-act='3' ${cur===3?'disabled':''}>3F HIP HOP · 원형 힙합 클럽 <small class='loc'>꽉 찬 플로어, 초록 소주병</small></button>
-  <button data-act='2' ${cur===2?'disabled':''}>2F ANISON · 애니송 DJ <small class='loc'>오타쿠 플로어, 천장 홀로그램 배틀</small></button>
-  <button data-act='1' ${cur===1?'disabled':''}>1F 입구 홀</button></div>`,a=>{ const f=+a; if(!f||f===cur) return; closeSp(); chime(84,'sine',.08,.5); setTimeout(()=>chime(79,'sine',.08,.6),260);
-    atGo(AT_RM[f],f===5?'딩동, 5층 HOLO예요. 천장 가득 홀로그램, 애니송이 흘러요':f===4?'딩동, 4층 SUPERCAR예요. 슈퍼카들 사이에서 힙합이 울려요':f===2?'딩동, 2층 ANISON이에요. 애니송이 쏟아지고, 천장에서 홀로그램 검객들이 싸우고 있어요':f===3?'딩동, 3층 HIP HOP이에요. 동그란 플로어가 사람으로 꽉 찼어요':'1층 입구 홀이에요'); }); }
+  <button data-act='2' class='hot' ${cur===2?'disabled':''}>2F HOLO · 홀로그램 애니송 DJ <small class='loc'>천장 홀로그램 배틀, 도쿄타워 뷰</small></button>
+  <button data-act='1' ${cur===1?'disabled':''}>1F SUPERCAR · 슈퍼카 힙합 클럽 <small class='loc'>빛나는 무대 위 슈퍼카들</small></button></div>`,a=>{ const f=+a; if(!f||f===cur) return; closeSp(); chime(84,'sine',.08,.5); setTimeout(()=>chime(79,'sine',.08,.6),260);
+    atGo(AT_RM[f],f===2?'딩동, 2층 HOLO예요. 천장 가득 홀로그램, 애니송이 흘러요':f===1?'딩동, 1층 SUPERCAR예요. 슈퍼카들 사이에서 힙합이 울려요':'딩동, 3층 HIP HOP이에요. 동그란 플로어가 사람으로 꽉 찼어요'); }); }
 function atClamp(r){ const R=TK_R[r]; if(R.r){ const dx=pState.x-R.cx, dz=pState.z-R.cz, d=Math.hypot(dx,dz), m=R.r-.45; if(d>m){ pState.x=R.cx+dx/d*m; pState.z=R.cz+dz/d*m; } const bz=R.cz+(r==='a5'?-3:0), br=r==='a5'?3.7:2.1, bd=Math.hypot(pState.x-R.cx,pState.z-bz); if(bd<br){ const a=Math.atan2(pState.z-bz,pState.x-R.cx); pState.x=R.cx+Math.cos(a)*br; pState.z=bz+Math.sin(a)*br; } return; }
   pState.x=clamp(pState.x,R.cx-R.w/2+.45,R.cx+R.w/2-.45); pState.z=clamp(pState.z,R.cz-R.d/2+.45,R.cz+R.d/2-.45); }
 function atNeon(text,col,w,h,font){ return shTex(w,h,(x)=>{ x.fillStyle='#07060a'; x.fillRect(0,0,w,h); x.font=font; x.textAlign='center'; x.textBaseline='middle'; x.shadowColor=col; for(const b of [40,20,8]){ x.shadowBlur=b; x.fillStyle=col; x.fillText(text,w/2,h/2); } x.shadowBlur=0; x.fillStyle='#ffffff'; x.globalAlpha=.55; x.fillText(text,w/2,h/2); x.globalAlpha=1; }); }
@@ -8654,34 +8652,6 @@ function atLedDraw(t,k){ const c=AT.ledC, x=c.getContext('2d'), W=c.width, H=c.h
   x.font=`900 ${Math.round(H*.34*(1+k*.08))}px "Arial Black",sans-serif`; x.textAlign='center'; x.textBaseline='middle'; x.lineWidth=14; x.strokeStyle='#1a0830'; x.strokeText('ANISON NIGHT',W/2,H*.42); x.fillStyle='#fff'; x.fillText('ANISON NIGHT',W/2,H*.42);
   x.font=`900 ${Math.round(H*.16)}px "Hiragino Sans","Noto Sans JP",sans-serif`; x.lineWidth=8; x.strokeText('アニソン ♪ 推し活 ♪ ATOM 2F',W/2,H*.78); x.fillStyle='#ffe0f4'; x.fillText('アニソン ♪ 推し活 ♪ ATOM 2F',W/2,H*.78); AT.ledT.needsUpdate=true; }
 function buildAtom(){ const mine=[];
-  // ---------- 1F entrance hall ----------
-  { const R=TK_R.ah, g=shRoom(R,M('#1c1a26'),M('#24212c'),M('#07060a')), W=R.w, D=R.d;
-    shPlane(g,new THREE.MeshBasicMaterial({map:atNeon('ATOM TOKYO','#ff3da8',1024,256,'900 118px "Arial Black",sans-serif')}),6,1.5,0,3.1,D/2-.03,Math.PI);
-    shPlane(g,new THREE.MeshBasicMaterial({map:shTex(512,512,(x,w,h)=>{ x.fillStyle='#0a0a10'; x.fillRect(0,0,w,h); x.strokeStyle='#46d6ff'; x.lineWidth=4; x.strokeRect(10,10,w-20,h-20); x.textAlign='left'; x.textBaseline='middle';
-      [['5F','HOLO · ANISON','#46d6ff'],['4F','SUPERCAR · HIP HOP','#ffb060'],['3F','HIP HOP · ROUND','#ffd23d'],['2F','ANISON · アニソン','#ff4fa8'],['1F','ENTRANCE · LIFT','#c0c4cc']].forEach(([f,n,c],i)=>{ const y=60+i*96; x.fillStyle=c; x.font='900 80px "Arial Black",sans-serif'; x.fillText(f,40,y); x.font='700 40px sans-serif'; x.fillText(n,170,y); }); })}),2.2,2.2,-W/2+.03,2,1.5,Math.PI/2);
-    [-1,1].forEach(s=>B(.08,4,.08,M(s<0?'#ff3da8':'#46d6ff',{glow:1.5}),s*(W/2-.1),2,0,g)); B(W,.06,.06,M('#9b6bff',{glow:1.4}),0,R.h-.2,-D/2+.1,g);
-    // the lift doors and call button on the far wall
-    shPlane(g,M('#8a8d94'),2.2,2.6,0,1.3,-D/2+.02,0); shPlane(g,M('#2a2a2e'),.03,2.6,0,1.3,-D/2+.03,0); shPlane(g,M('#3a3a40'),2.6,.22,0,2.72,-D/2+.03,0);
-    shPlane(g,new THREE.MeshBasicMaterial({map:smallSign('LIFT ▲▼ 1F','#46d6ff'),transparent:true}),1.3,.33,0,3.1,-D/2+.11,0); mesh(G.cyl,M('#46d6ff',{glow:2}),1.5,1.2,-D/2+.1,.05,.02,.05,g).rotation.x=Math.PI/2;
-    mine.push(addNPC({top:'long',topColor:'#0c0c0e',outer:'vest',outerColor:'#0c0c0e',bottom:'cargo',bottomColor:'#0c0c0e',shoes:'boots',shoeColor:'#0c0c0e',hairStyle:'bald',hairColor:'#0e0c0c',face:'shades',head:'none',extra:'none'},{x:R.cx+2.6,z:R.cz-D/2+2.4},-Math.PI/2,'idle',{}).P); // the bouncer
-    for(let i=0;i<3;i++) mine.push(futureNPC({x:R.cx-W/2+1.1+(i%2)*.7,z:R.cz-1.6+i*1.1},Math.PI/2+(i%2?.6:-.3),'talk',{talk:true}).P); }
-  // ---------- 2F ANISON ----------
-  { const R=TK_R.a2, g=shRoom(R,M('#120a20'),M('#1a1028'),M('#050310')), W=R.w, D=R.d, H=R.h; AT.g2=g;
-    // DJ riser and the LED wall behind it
-    B(8,.6,3.2,M('#1a1a22'),0,.3,-D/2+2,g); B(3,1.05,.8,M('#0c0c10'),0,.6+.52,-D/2+2.6,g); B(3,.05,.8,M('#ff4fa8',{glow:1.2}),0,1.66,-D/2+2.6,g);
-    AT.ledC=document.createElement('canvas'); AT.ledC.width=LOW?512:1024; AT.ledC.height=LOW?192:384; AT.ledT=new THREE.CanvasTexture(AT.ledC); shPlane(g,new THREE.MeshBasicMaterial({map:AT.ledT}),16,6,0,3.6,-D/2+.04,0);
-    AT.z2=makeZone('tk-a2',R.cx,R.cz-D/2+3,24,AT_TR.a2); AT.z2.vol=.95;
-    mine.push(addNPC(Object.assign(otakuLook(5),{hairColor:'#46d6ff'}),{x:R.cx,z:R.cz-D/2+1.6},0,'dj',{zone:AT.z2,keepLook:true,y:.6}).P);
-    // the hologram battle under the ceiling
-    AT.holoC=document.createElement('canvas'); AT.holoC.width=LOW?512:1024; AT.holoC.height=LOW?256:512; AT.holoT=new THREE.CanvasTexture(AT.holoC);
-    const hm=new THREE.MeshBasicMaterial({map:AT.holoT,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}); const hp=shPlane(g,hm,W-2,(W-2)/2,0,H-1.4,1,0); hp.rotation.x=Math.PI/2; AT.holo=hp;
-    B(W-1.6,.08,.08,M('#46d6ff',{glow:1.5}),0,H-1.3,1-(W-2)/4,g); B(W-1.6,.08,.08,M('#46d6ff',{glow:1.5}),0,H-1.3,1+(W-2)/4,g); { const cp=shPlane(g,M('#050310'),80,80,0,H,0,0); cp.rotation.x=Math.PI/2; }
-    [[-W/2+.05,Math.PI/2],[W/2-.05,-Math.PI/2]].forEach(([x,ry],i)=>shPlane(g,new THREE.MeshBasicMaterial({map:atNeon(i?'推し♥':'アニソン','#ff4fa8',512,160,'900 100px "Hiragino Sans","Noto Sans JP",sans-serif')}),5,1.6,x,4,-2,ry));
-    // the crowd: otaku in cosplay, light sticks up
-    const N=LOW?24:42, cols=['#ff4fa8','#46d6ff','#c6ff3d','#ffd23d','#9b6bff','#ff7a2f'];
-    for(let i=0;i<N;i++){ const x=R.cx+rand(-W/2+1.5,W/2-1.5), z=R.cz+rand(-D/2+4.6,D/2-3); const S=addNPC(otakuLook(i),{x,z},Math.PI+rand(-.3,.3),'dance',{dance:pick(['hands','hands','pump','jack','wave']),zone:AT.z2});
-      atHold(S.P,'stick',pick(cols)); AT.npc2.push(S.P); mine.push(S.P); }
-    shPlane(g,M('#8a8d94'),2.2,2.6,0,1.3,D/2-.02,Math.PI); shPlane(g,M('#2a2a2e'),.03,2.6,0,1.3,D/2-.03,Math.PI); shPlane(g,new THREE.MeshBasicMaterial({map:smallSign('LIFT ▲▼ 2F','#ff4fa8'),transparent:true}),1.3,.33,0,3.1,D/2-.1,Math.PI); }
   // ---------- 3F HIP HOP: the round room ----------
   { const R=TK_R.a3, g=new THREE.Group(); g.position.set(R.cx,0,R.cz); scene.add(g); AT.g3=g; const H=R.h, r=R.r+.3;
     const wallT=shTex(1024,256,(x,w,h)=>{ x.fillStyle='#121016'; x.fillRect(0,0,w,h); const C=['#ffd23d','#ff3d6e','#46d6ff','#c6ff3d','#ffffff','#ff7a2f']; x.textBaseline='middle';
@@ -8705,7 +8675,7 @@ function buildAtom(){ const mine=[];
       if(Math.random()<.85) atHold(S.P,'bottle'); AT.npc3.push(S.P); mine.push(S.P); }
     const s=atLiftSpot('a3'); shPlane(g,M('#8a8d94'),2.2,2.6,0,1.3,R.r+.25,Math.PI); shPlane(g,M('#2a2a2e'),.03,2.6,0,1.3,R.r+.24,Math.PI); shPlane(g,new THREE.MeshBasicMaterial({map:smallSign('LIFT ▲▼ 3F','#ffd23d'),transparent:true}),1.3,.33,0,3.1,R.r-.02,Math.PI); }
   mine.forEach(P=>{ if(!ALLP.includes(P)) ALLP.push(P); }); SNPC.forEach(S=>{ if(S.talk&&mine.includes(S.P)&&!TALKP.includes(S.P)) TALKP.push(S.P); });
-  ['ah','a2','a3'].forEach(rm=>{ const s=atLiftSpot(rm), R=TK_R[rm]; const p={x:s.x,z:rm==='ah'?R.cz-R.d/2+1.2:s.z+.5};
+  ['a3'].forEach(rm=>{ const s=atLiftSpot(rm), R=TK_R[rm]; const p={x:s.x,z:s.z+.5};
     INTER.push({pos:()=>MAP==='tokyo'&&inGame&&TK.room===rm?p:FARV,r:2.2,prio:2,label:'ATOM 엘리베이터 (층 선택)',act:atLift}); });
   updaters.push(atTick); }
 function atFx(room,t,dt){ // called from tkTick while you are inside ATOM
@@ -8819,9 +8789,9 @@ function buildTokyoStreet(){ const R=TK_R.st, g=new THREE.Group(); g.position.se
   mine.forEach(P=>{ if(!ALLP.includes(P)) ALLP.push(P); }); SNPC.forEach(S=>{ if(S.talk&&mine.includes(S.P)&&!TALKP.includes(S.P)) TALKP.push(S.P); });
   // doors
   INTER.push({pos:()=>MAP==='tokyo'&&inGame&&TK.room==='st'?{x:R.cx+TKS_FUKU.lx+1,z:R.cz+TKS_FUKU.z}:FARV,r:3,prio:2,label:'후쿠토쿠 빌딩 · B1 水戯庵으로 내려가기',act:()=>{ const L=TK_R.b1; tkGo('b1',L.cx,L.cz+L.d/2-2.6,Math.PI,'계단을 내려와 지하 1층 로비예요. 끝의 소나무 그림 벽 한 칸이 水戯庵 문이에요'); }});
-  INTER.push({pos:()=>MAP==='tokyo'&&inGame&&TK.room==='st'?{x:R.cx+TKS_ATOM.lx-1,z:R.cz+TKS_ATOM.z}:FARV,r:3,prio:2,label:'ATOM TOKYO 들어가기',act:()=>atGo('ah','ATOM TOKYO 1층 입구 홀이에요. 안쪽 엘리베이터로만 올라가요',true)});
+  INTER.push({pos:()=>MAP==='tokyo'&&inGame&&TK.room==='st'?{x:R.cx+TKS_ATOM.lx-1,z:R.cz+TKS_ATOM.z}:FARV,r:3,prio:2,label:'ATOM TOKYO 들어가기',act:()=>atGo('a4','ATOM TOKYO 1층 SUPERCAR예요. 엘리베이터로 2층 HOLO, 3층 HIP HOP에 올라가요')});
   INTER.push({pos:()=>MAP==='tokyo'&&inGame&&TK.room==='b1'?{x:TK_R.b1.cx,z:TK_R.b1.cz+TK_R.b1.d/2-1.4}:FARV,r:2.2,prio:1,label:'계단으로 1층 거리로 나가기',act:()=>tksGo('도쿄 거리예요. 길 끝에 도쿄타워가 빛나요',{x:R.cx+TKS_FUKU.lx+2,z:R.cz+TKS_FUKU.z,face:Math.PI/2})});
-  INTER.push({pos:()=>MAP==='tokyo'&&inGame&&TK.room==='ah'?{x:TK_R.ah.cx,z:TK_R.ah.cz+TK_R.ah.d/2-1.2}:FARV,r:2.2,prio:1,label:'거리로 나가기',act:()=>tksGo('도쿄 거리예요',{x:R.cx+TKS_ATOM.lx-2,z:R.cz+TKS_ATOM.z,face:-Math.PI/2})});
+  INTER.push({pos:()=>MAP==='tokyo'&&inGame&&TK.room==='a4'?{x:TK_R.a4.cx+4,z:TK_R.a4.cz+TK_R.a4.d/2-1.2}:FARV,r:2.2,prio:1,label:'거리로 나가기',act:()=>tksGo('도쿄 거리예요',{x:R.cx+TKS_ATOM.lx-2,z:R.cz+TKS_ATOM.z,face:-Math.PI/2})});
   updaters.push(tksRainVis); }
 function tksRainVis(){ if(TKS.rain){ const on=MAP==='tokyo'&&TK.room==='st'&&inGame; if(TKS.rain.visible!==on) TKS.rain.visible=on; } }
 function tksFx(t,dt){ const u=sky.material.uniforms; u.top.value.set(0x05070e); u.hor.value.set(0x22242e); u.bot.value.set(0x0a0c12); scene.fog.color.set(0x12151e); scene.fog.near=40; scene.fog.far=LOW?480:620; if(stars) stars.visible=false; if(moon) moon.visible=false;
@@ -8842,7 +8812,7 @@ const _tkRed=new THREE.Color(0xff2020);
    strips around an LED column. 5F HOLO: anime DJ under a huge round hologram of two heroines clashing, the LED column with a
    face, hologram dancers in glass tubes, glowing tables and a window wall onto Tokyo Tower. */
 Object.assign(TK_R,{ a4:{cx:TKX+1400,cz:TKZ,w:32,d:28,h:11}, a5:{cx:TKX+1600,cz:TKZ,w:32,d:32,h:13,r:15} });
-Object.assign(AT_FL,{a4:4,a5:5}); Object.assign(AT_RM,{4:'a4',5:'a5'});
+Object.assign(AT_FL,{a4:1,a5:2}); Object.assign(AT_RM,{1:'a4',2:'a5'});
 Object.assign(AT_TR,{
   a4:{name:'슈퍼카 힙합',bpm:96,root:29,kick:'x.....x...x..x..',hat:'x.x.x.x.x.x.x.x.',clap:CL,bass:'0.....0...3..0..',bt:'sub',prog:[[0,'min7'],[0,'min7'],[-4,'maj7'],[-2,'dom7']],chord:'x...............',ct:'pad'},
   a5:{name:'홀로 애니송',bpm:140,root:41,kick:K4,hat:OFF,clap:CL,bass:'0.0.0.0.0.0.0.0.',bt:'pluck',prog:[[0,'maj7'],[5,'maj7'],[-3,'min7'],[2,'dom7']],chord:'x..x..x...x..x..',ct:'stab'} });
@@ -8886,7 +8856,7 @@ function buildAtom45(){ const mine=[], tl=new THREE.TextureLoader(), img=(f,m,co
     // packed floor, futuristic outfits, some holding drinks
     for(let i=0;i<(LOW?26:46);i++){ let x=rand(-W/2+1.5,W/2-1.5), z=rand(-D/2+12,D/2-5); if(spots.some(([sx,sz])=>Math.hypot(x-sx,z-sz)<3.8)) continue;
       const drink=Math.random()<.3, S=futureNPC({x:R.cx+x,z:R.cz+z},Math.atan2(-x,-D/2+8-z)+rand(-.5,.5),drink?'use':'dance',{dance:pick(['twostep','jack','pump','stomp']),zone:AT.z4,talk:Math.random()<.2}); if(drink) atHold(S.P,'bottle'); mine.push(S.P); }
-    shPlane(g,M('#8a8d94'),2.2,2.6,0,1.3,D/2-.02,Math.PI); shPlane(g,new THREE.MeshBasicMaterial({map:smallSign('LIFT ▲▼ 4F','#ffb060'),transparent:true}),1.3,.33,0,3.1,D/2-.1,Math.PI);
+    shPlane(g,M('#8a8d94'),2.2,2.6,0,1.3,D/2-.02,Math.PI); shPlane(g,new THREE.MeshBasicMaterial({map:smallSign('LIFT ▲▼ 1F','#ffb060'),transparent:true}),1.3,.33,0,3.1,D/2-.1,Math.PI);
     shPlane(g,new THREE.MeshBasicMaterial({map:tksNeonText('スーパーカー','#ff2a3a',false,'700 96px "Hiragino Sans","Noto Sans JP",sans-serif',768,160)}),7,1.45,-W/2+.05,6.5,-4,Math.PI/2); }
   // ---------- 5F HOLO ----------
   { const R=TK_R.a5, g=new THREE.Group(); g.position.set(R.cx,0,R.cz); scene.add(g); AT.g5=g; const H=R.h, r=R.r+.3;
@@ -8915,7 +8885,7 @@ function buildAtom45(){ const mine=[], tl=new THREE.TextureLoader(), img=(f,m,co
     // the crowd
     for(let i=0;i<(LOW?24:42);i++){ const a=rand(0,Math.PI*2), d=rand(4.2,R.r-2); const x=Math.cos(a)*d, z=Math.sin(a)*d; if(Math.abs(a-Math.PI/2)<.25&&d>R.r-4) continue; if([[-9,-5],[9,-5],[-10,5],[10,5]].some(([tx,tz])=>Math.hypot(x-tx,z-tz)<1.6)) continue;
       mine.push(futureNPC({x:R.cx+x,z:R.cz+z},Math.atan2(-x,-3-z)+rand(-.4,.4),'dance',{dance:pick(['hands','wave','pump','sway']),zone:AT.z5,talk:Math.random()<.2}).P); }
-    shPlane(g,M('#8a8d94'),2.2,2.6,0,1.3,R.r+.25,Math.PI); shPlane(g,new THREE.MeshBasicMaterial({map:smallSign('LIFT ▲▼ 5F','#46d6ff'),transparent:true}),1.3,.33,0,3.1,R.r+.24,Math.PI);
+    shPlane(g,M('#8a8d94'),2.2,2.6,0,1.3,R.r+.25,Math.PI); shPlane(g,new THREE.MeshBasicMaterial({map:smallSign('LIFT ▲▼ 2F','#46d6ff'),transparent:true}),1.3,.33,0,3.1,R.r+.24,Math.PI);
     { const s=shPlane(g,new THREE.MeshBasicMaterial({map:tksNeonText('ホログラム・クラブ','#ff2a3a',false,'700 90px "Hiragino Sans","Noto Sans JP",sans-serif',1024,160),side:THREE.DoubleSide}),8,1.25,-R.r+.6,7.5,-2,Math.PI/2); } }
   mine.forEach(P=>{ if(!ALLP.includes(P)) ALLP.push(P); }); SNPC.forEach(S=>{ if(S.talk&&mine.includes(S.P)&&!TALKP.includes(S.P)) TALKP.push(S.P); });
   ['a4','a5'].forEach(rm=>{ const s=atLiftSpot(rm), p={x:s.x,z:s.z+.5}; INTER.push({pos:()=>MAP==='tokyo'&&inGame&&TK.room===rm?p:FARV,r:2.2,prio:2,label:'ATOM 엘리베이터 (층 선택)',act:atLift}); }); }
@@ -9333,7 +9303,7 @@ const LU_AREAS=[['playa','🏜 사막점',[['booth:techno','테크노 부스'],[
   ['nami','🌲 남이섬',[['zone:nm-jandi','JANDI 스테이지'],['zone:nm-hanok','HANOK 스테이지'],['zone:nm-soop','SOOP 스테이지'],['zone:nm-exp','익스페리멘탈 사운드 존'],['zone:nm-hut','명상 오두막'],['zone:nm-aero','에어로빅 코너']]],
   ['sphere','🔮 라스베가스',[['zone:sphere','스피어']]],
   ['shanghai','🇨🇳 상하이',[['zone:sh-lift','화물 엘리베이터 (드럼통 DJ)'],['zone:sh-hall','4F SYSTEM 홀'],['zone:sh-green','5F 그린 룸'],['zone:sh-i2','INS 2F HUSH'],['zone:sh-i3','INS 3F KEZEE'],['zone:sh-i4','INS 4F DIRTY HOUSE'],['zone:sh-i5','INS 5F FRIENDS'],['zone:sh-i6','INS 6F 점프 스테이지 팡팡'],['zone:sh-cp1','C·PARK 白雪 BAISUE'],['zone:sh-cp2','C·PARK 黑白 BLACK & WHITE'],['zone:sh-cp3','C·PARK CEDAR LAND']]],
-  ['tokyo','🇯🇵 도쿄',[['zone:tk-sui','B1 水戯庵 SUIGIAN 노 무대'],['zone:tk-a2','ATOM 2F ANISON (애니송)'],['zone:tk-a3','ATOM 3F HIP HOP (원형)'],['zone:tk-a4','ATOM 4F SUPERCAR (힙합)'],['zone:tk-a5','ATOM 5F HOLO (애니송)']]]];
+  ['tokyo','🇯🇵 도쿄',[['zone:tk-sui','B1 水戯庵 SUIGIAN 노 무대'],['zone:tk-a4','ATOM 1F SUPERCAR (힙합)'],['zone:tk-a5','ATOM 2F HOLO (애니송)'],['zone:tk-a3','ATOM 3F HIP HOP (원형)']]]];
 const LU_INFO={}; LU_AREAS.forEach(([m,a,L])=>L.forEach(([k,n])=>LU_INFO[k]={map:m,area:a,name:n}));
 if(isSteam()){ ['shanghai','tokyo'].forEach(m=>{ const i=LU_AREAS.findIndex(a=>a[0]===m); if(i>=0) LU_AREAS.splice(i,1); }); } // Steam build: the Shanghai map (real venue names) is left out
 const LU={tab:'',sel:null,auto:false};
@@ -9477,13 +9447,13 @@ updaters.push((t,dt)=>{ const P=skyLogoSpot(); SKYL.on+=((P?1:0)-SKYL.on)*Math.m
 // route points are map-local [x,z]; steps are [index of the route point where the step starts, text].
 const NEW_SPACES=[
  {id:'atom',map:'tokyo',mapName:'도쿄',name:'ATOM TOKYO',kind:'클럽 빌딩',opened:Date.parse('2027-01-01T12:50:00Z'),promo:Date.parse('2027-01-01T13:32:00Z'),
-  cards:[{img:'assets/news/at-6.jpg',h:'ATOM TOKYO 5F HOLO가 열렸어요',p:'천장 가득 두 애니 히로인이 홀로그램으로 맞붙어요. 애니송 DJ, 유리관 속 홀로그램 댄서, 창밖엔 도쿄타워가 보여요.'},
-    {img:'assets/news/at-7.jpg',h:'4F SUPERCAR, 슈퍼카와 힙합',p:'빛나는 원형 무대 위 슈퍼카들 사이에서 힙합이 터져요. 차 지붕 위에서도, 발코니에서도 춤춰요.'},
-    {img:'assets/news/at-3.jpg',h:'2F ANISON, 애니송 DJ 플로어',p:'애니메이션 코스튬을 입은 오타쿠들이 야광봉을 흔들며 꽉 차 있어요.'},
-    {img:'assets/news/at-4.jpg',h:'천장에서 싸우는 홀로그램 검객들',p:'불꽃과 물줄기, 번개와 바람을 두른 검객들이 천장에서 맞부딪혀요. Q를 눌러 위를 봐요.'},
+  cards:[{img:'assets/news/at-6.jpg',h:'ATOM TOKYO 2F HOLO가 열렸어요',p:'천장 가득 두 애니 히로인이 홀로그램으로 맞붙어요. 애니송 DJ, 유리관 속 홀로그램 댄서, 창밖엔 도쿄타워가 보여요.'},
+    {img:'assets/news/at-7.jpg',h:'1F SUPERCAR, 슈퍼카와 힙합',p:'빛나는 원형 무대 위 슈퍼카들 사이에서 힙합이 터져요. 차 지붕 위에서도, 발코니에서도 춤춰요.'},
+    {img:'assets/news/at-5.jpg',h:'모두가 든 초록색 소주병',p:'3층 힙합 플로어는 꽉 차 있어요. 박자에 맞춰 병을 들어 마시는 사람들 사이에서 춤춰요.'},
+    {img:'assets/news/at-8.jpg',h:'엘리베이터로만 다니는 클럽 빌딩',p:'거리의 핑크 네온 ATOM 입구로 들어가면 바로 1층 슈퍼카 클럽이에요. 엘리베이터로 2층 HOLO, 3층 HIP HOP에 올라가요.'},
     {img:'assets/news/at-1.jpg',h:'3F HIP HOP, 동그란 힙합 클럽',p:'한가운데 둥근 부스에서 DJ가 힙합을 틀어요. 꽉 찬 플로어, 거의 모두가 초록색 소주병을 들고 마셔요.'}],
   route:{pts:[[-596,-5927],[-597,-5990],[-594,-6022],[-588.6,-6022]],spot:[-589.2,-6022],pad:[14,14,8,8],
-    steps:[[0,'거리를 따라 도쿄타워 쪽으로 걸어요'],[2,'오른쪽 핑크 네온 ATOM TOKYO 입구에서 E를 눌러요'],[3,'안쪽 엘리베이터로 2F 애니송, 3F 힙합에 올라가요']]}},
+    steps:[[0,'거리를 따라 도쿄타워 쪽으로 걸어요'],[2,'오른쪽 핑크 네온 ATOM TOKYO 입구에서 E를 눌러요'],[3,'1층 슈퍼카 클럽, 엘리베이터로 2층 HOLO와 3층 힙합']]}},
  {id:'tokyo',map:'tokyo',mapName:'도쿄',name:'도쿄점 · 水戯庵 SUIGIAN',kind:'새 지점',opened:Date.parse('2026-12-29T02:08:00Z'),
   cards:[{img:'assets/news/tk-1.jpg',h:'도쿄 니혼바시에 새 지점이 열렸어요',p:'지하 1층에 숨은 노(能) 극장, 水戯庵(수이기안)이에요. 편백 무대 앞에 앉은 사람들과 함께 공연을 봐요.'},
     {img:'assets/news/tk-2.jpg',h:'복도 끝 벽이 한 폭의 소나무 그림',p:'화강암 로비를 따라 끝까지 걸어가요. 벽 전체에 오래된 소나무가 그려져 있어요.'},
