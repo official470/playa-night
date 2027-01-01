@@ -8720,70 +8720,120 @@ function atTick(){ const r=MAP==='tokyo'?TK.room:''; if(r===AT.vis) return; AT.v
    vertical neon signs, a convenience store, vending machines, taxis and people walking. On the left the Fukutoku building
    (stairs down to B1 水戯庵 SUIGIAN), on the right ATOM TOKYO (the club building you ride by lift). */
 TK_R.st={cx:TKX-600,cz:TKZ,w:26,d:170,h:60};
-const TKS={walkers:[],signs:[],built:false};
+const TKS={walkers:[],signs:[],built:false,refl:[],fly:[],steam:[],avia:[]};
 const TKS_FUKU={lx:-12.6,z:25}, TKS_ATOM={lx:12.6,z:-22}; // local to the street's centre
 function tksSpawn(){ const R=TK_R.st; return {x:R.cx+4,z:R.cz+R.d/2-12,face:Math.PI}; }
 function tksGo(msg,at){ const s=at||tksSpawn(); tkGo('st',s.x,s.z,s.face,msg); setTimeout(()=>{ camDist=LOW?8.5:7.5; pitch=.12; },420); }
 function tksBox(par,w,h,d,mat,x,y,z){ const m=new THREE.Mesh(G.box,mat); m.scale.set(w,h,d); m.position.set(x,y,z); par.add(m); return m; }
 function tksBar(par,mat,a,b,t){ const m=new THREE.Mesh(G.box,mat), dx=b[0]-a[0], dy=b[1]-a[1], dz=b[2]-a[2], L=Math.hypot(dx,dy,dz); m.scale.set(t,t,L); m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2); par.add(m); par.updateWorldMatrix(true,false); m.lookAt(par.localToWorld(new THREE.Vector3(b[0],b[1],b[2]))); return m; }
+// a dark glass tower facade: sparse cold window lights and floor lines
 function tksWinTex(seed,base,lit){ const t=shTex(128,256,(x,w,h)=>{ let s=seed*77+3; const r=()=>((s=(s*9301+49297)%233280)/233280); x.fillStyle=base; x.fillRect(0,0,w,h);
-  for(let yy=6;yy<h-4;yy+=14) for(let xx=6;xx<w-4;xx+=16){ const on=r()<.42; x.fillStyle=on?lit[(r()*lit.length)|0]:'rgba(0,0,0,.45)'; x.globalAlpha=on?.55+r()*.45:1; x.fillRect(xx,yy,10,8); } x.globalAlpha=1; }); t.wrapS=t.wrapT=THREE.RepeatWrapping; return t; }
-function tksSign(text,col,vert){ const W=vert?128:512, H=vert?512:128; return shTex(W,H,(x)=>{ x.fillStyle='#0a0810'; x.fillRect(0,0,W,H); x.strokeStyle=col; x.lineWidth=6; x.strokeRect(5,5,W-10,H-10); x.fillStyle=col; x.shadowColor=col; x.shadowBlur=16; x.textAlign='center'; x.textBaseline='middle';
-  if(vert){ const ch=[...text], fs=Math.min(96,(H-30)/ch.length); x.font=`900 ${fs}px "Hiragino Sans","Noto Sans JP",sans-serif`; ch.forEach((c,i)=>x.fillText(c,W/2,20+fs/2+i*fs)); } else { x.font='900 64px "Hiragino Sans","Noto Sans JP","Arial Black",sans-serif'; x.fillText(text,W/2,H/2+2); } }); }
-function buildTokyoStreet(){ const R=TK_R.st, g=new THREE.Group(); g.position.set(R.cx,0,R.cz); scene.add(g); TKS.g=g; const D=R.d, mine=[];
-  // road, sidewalks, crossings
-  const road=shPlane(g,M('#1c1c22'),14,D+60,0,.01,0,0); road.rotation.x=-Math.PI/2; [-1,1].forEach(s=>{ const sw=shPlane(g,M('#4a4850'),6,D+60,s*10,.03,0,0); sw.rotation.x=-Math.PI/2; tksBox(g,.25,.18,D+60,M('#8a8890'),s*7,.09,0); });
-  for(let z=-D/2-20;z<D/2+20;z+=6){ const l=shPlane(g,M('#e8e4d8'),.18,2.8,0,.02,z,0); l.rotation.x=-Math.PI/2; }
-  [D/2-30,-D/2+38,0].forEach(cz=>{ for(let i=-6;i<=6;i++){ const c=shPlane(g,M('#eeeae0'),.6,4,i*1.05,.025,cz,0); c.rotation.x=-Math.PI/2; } });
-  // buildings on both sides, leaving the end of the road open toward Tokyo Tower
-  const bases=['#2a2a34','#34302c','#262a30','#3a3440','#2e3430'], lit=[['#ffe8b0','#fff4dc'],['#bfe0ff','#ffffff'],['#ffd0a0','#ffe8c0']];
-  const wt=[0,1,2,3].map(i=>tksWinTex(i+1,bases[i],lit[i%3])); const neon=['#ff3da8','#46d6ff','#ffd23d','#ff5a1e','#c6ff3d','#9b6bff'];
-  const words=['ラーメン','カラオケ','居酒屋','薬局','焼肉','寿司','ゲーム','BAR','ホテル','喫茶','すし','酒場','夜遊','東京'];
-  let wi=0;
-  [-1,1].forEach(s=>{ let z=-D/2-10; while(z<D/2+6){ const len=rand(10,18), h=rand(14,46), dep=rand(12,20), x=s*(13+dep/2);
-      const skip=(s<0&&Math.abs(z+len/2-25)<16)||(s>0&&Math.abs(z+len/2+22)<15); // the Fukutoku and ATOM plots
-      if(!skip){ const t=wt[(wi++)%4].clone(); t.needsUpdate=true; t.repeat.set(Math.round(len/4),Math.round(h/8)); const b=tksBox(g,dep,h,len-.6,new THREE.MeshBasicMaterial({map:t}),x,h/2,z+len/2);
-        // a glowing shop front at street level and a vertical neon sign sticking out over the sidewalk
-        const shop=neon[wi%neon.length]; shPlane(g,M(shop,{glow:.7}),len-2,2.6,s*13-s*.02,1.6,z+len/2,s<0?Math.PI/2:-Math.PI/2);
-        shPlane(g,new THREE.MeshBasicMaterial({map:tksSign(words[wi%words.length],shop,false)}),Math.min(len-3,7),1.5,s*12.95,3.9,z+len/2,s<0?Math.PI/2:-Math.PI/2);
-        if(wi%2===0){ const vs=new THREE.MeshBasicMaterial({map:tksSign(words[(wi+5)%words.length],neon[(wi+2)%neon.length],true),side:THREE.DoubleSide}); const p=shPlane(g,vs,1.4,5.6,s*11.6,8+rand(0,5),z+len/2+rand(-2,2),0); p.rotation.y=Math.PI/2; } }
+  x.fillStyle='rgba(120,140,170,.08)'; for(let yy=0;yy<h;yy+=16) x.fillRect(0,yy,w,1);
+  for(let yy=5;yy<h-4;yy+=16) for(let xx=3;xx<w-6;xx+=12){ if(r()<.13){ x.fillStyle=lit[(r()*lit.length)|0]; x.globalAlpha=.25+r()*.55; x.fillRect(xx,yy,8,7); } } x.globalAlpha=1; }); t.wrapS=t.wrapT=THREE.RepeatWrapping; return t; }
+function tksGlowTex(col){ return shTex(32,256,(x,w,h)=>{ const g=x.createLinearGradient(0,0,0,h); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(.18,col); g.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle='#000'; x.fillRect(0,0,w,h); x.fillStyle=g; x.fillRect(0,0,w,h); const g2=x.createLinearGradient(0,0,w,0); g2.addColorStop(0,'rgba(0,0,0,1)'); g2.addColorStop(.5,'rgba(0,0,0,0)'); g2.addColorStop(1,'rgba(0,0,0,1)'); x.globalCompositeOperation='destination-out'; x.fillStyle=g2; x.fillRect(0,0,w,h); }); }
+function tksNeonText(text,col,vert,font,W,H){ return shTex(W,H,(x)=>{ x.fillStyle='#05060a'; x.fillRect(0,0,W,H); x.textAlign='center'; x.textBaseline='middle'; x.font=font; x.shadowColor=col;
+  const put=(f)=>{ if(vert){ const ch=[...text], step=H/(ch.length+.4); ch.forEach((c,i)=>f(c,W/2,step*(i+.7))); } else f(text,W/2,H/2); };
+  for(const b of [36,16,6]){ x.shadowBlur=b; x.fillStyle=col; put((c,a,bq)=>x.fillText(c,a,bq)); } x.shadowBlur=0; x.fillStyle='rgba(255,255,255,.7)'; put((c,a,bq)=>x.fillText(c,a,bq)); }); }
+function buildTokyoStreet(){ const R=TK_R.st, g=new THREE.Group(); g.position.set(R.cx,0,R.cz); scene.add(g); TKS.g=g; const D=R.d, mine=[], add=new THREE.MeshBasicMaterial({color:0xffffff});
+  const glowM=(col,op)=>new THREE.MeshBasicMaterial({map:tksGlowTex(col),transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false});
+  // wet road and sidewalks: dark, with long coloured reflections of the lights above
+  const road=shPlane(g,M('#0c0e14'),14,D+60,0,.01,0,0); road.rotation.x=-Math.PI/2; [-1,1].forEach(s=>{ const sw=shPlane(g,M('#1a1c24'),6,D+60,s*10,.03,0,0); sw.rotation.x=-Math.PI/2; tksBox(g,.25,.18,D+60,M('#3a3c46'),s*7,.09,0); });
+  for(let z=-D/2-20;z<D/2+20;z+=6){ const l=shPlane(g,M('#8a8c96'),.14,2.6,0,.02,z,0); l.rotation.x=-Math.PI/2; }
+  [D/2-30,-12].forEach(cz=>{ for(let i=-6;i<=6;i++){ const c=shPlane(g,M('#6a6c76'),.6,4,i*1.05,.025,cz,0); c.rotation.x=-Math.PI/2; } });
+  const refl=(col,x,z,w,len,op)=>{ const p=shPlane(g,glowM(col,op),w,len,x,.04,z+len/2,0); p.rotation.x=-Math.PI/2; TKS.refl.push(p); return p; };
+  // towers: tall dark glass, lit sparsely, a few with light strips running up the corners
+  const bases=['#0a0d14','#0d1018','#0b0e12','#10121a'], lit=[['#cfe4ff','#ffffff'],['#a8c8ff','#e8f0ff'],['#ffe6c0','#ffffff']];
+  const wt=[0,1,2,3].map(i=>tksWinTex(i+1,bases[i],lit[i%3])); let wi=0;
+  const screens=[]; // spots for the tall LED screens
+  [-1,1].forEach(s=>{ let z=-D/2-10; while(z<D/2+6){ const len=rand(12,20), h=rand(40,110), dep=rand(14,22), x=s*(13+dep/2), zc=z+len/2;
+      const skip=(s<0&&Math.abs(zc-25)<16)||(s>0&&Math.abs(zc+22)<15)||(s<0&&Math.abs(zc-58)<12); // Fukutoku, ATOM and the billboard tower
+      if(!skip){ const t=wt[(wi++)%4].clone(); t.needsUpdate=true; t.repeat.set(Math.max(1,Math.round(len/6)),Math.max(1,Math.round(h/12))); tksBox(g,dep,h,len-.6,new THREE.MeshBasicMaterial({map:t}),x,h/2,zc);
+        // warm shop windows at street level (glass with a lit interior), no loud signs
+        shPlane(g,M('#2a2016',{glow:.35}),len-2,3,s*13-s*.02,1.7,zc,s<0?Math.PI/2:-Math.PI/2); shPlane(g,M('#ffcf8a',{glow:.9}),len-2,.06,s*12.97,3.3,zc,s<0?Math.PI/2:-Math.PI/2);
+        if(wi%3===0){ [-1,1].forEach(k=>tksBox(g,.12,h,.12,M(k<0?'#46d6ff':'#ff3da8',{glow:1.3}),s*13.05,h/2,zc+k*(len/2-.6))); }
+        screens.push({s,zc,h,len}); }
       z+=len; } });
+  // small lit signs and screens high on the towers: plain glowing panels, thin and tall, no cartoon lettering
+  const pan=['#ff3da8','#46d6ff','#ffffff','#9b6bff','#ff4a4a'];
+  screens.concat(screens).forEach((q,i)=>{ const y=rand(8,Math.min(q.h-8,46)), c=pan[(i*3)%pan.length], w=rand(1.6,3.6), hh=rand(6,16); shPlane(g,M(c,{glow:1.1}),w,hh,q.s*12.93,y,q.zc+rand(-q.len/2+2,q.len/2-2),q.s<0?Math.PI/2:-Math.PI/2); if(i%2===0) refl(c,q.s*rand(3,6.5),q.zc,1.6,16,.3); });
+  refl('#ff7a30',0,-D/2-10,6,D*.9,.42); refl('#46d6ff',-2.5,-D/4,1.6,D*.6,.22); refl('#ff3da8',2.5,-D/3,1.6,D*.7,.22); // the tower and the neon, smeared down the wet road
+  // the giant hologram billboard on the left and the tall LED screens (pictures load from assets)
+  const tex=(f,m)=>new THREE.TextureLoader().load('assets/tokyo/'+f,t=>{ m.map=t; m.color.set(0xffffff); m.needsUpdate=true; });
+  { const bz=58, x=-13-10; tksBox(g,20,70,22,new THREE.MeshBasicMaterial({map:(()=>{ const t=wt[0].clone(); t.needsUpdate=true; t.repeat.set(7,12); return t; })()}),x,35,bz);
+    const bm=new THREE.MeshBasicMaterial({color:0x2a1040}); tex('billboard-face.jpg',bm); const b=shPlane(g,bm,21,28,-12.9,30,bz,Math.PI/2); TKS.bill=bm;
+    [15.6,44.4].forEach(y=>tksBox(g,.35,.3,22.4,M('#1a1a22'),-12.7,y,bz)); [-11,11].forEach(k=>tksBox(g,.4,34,.4,M('#1a1a22'),-12.6,29,bz+k)); // steel frame
+    refl('#c070ff',-6,bz-4,10,34,.32); refl('#ff70d8',-3,bz-8,4,30,.2);
+    // a corporate sign and a red katakana neon at street level below it
+    shPlane(g,new THREE.MeshBasicMaterial({map:shTex(256,320,(x2,w,h)=>{ x2.fillStyle='#0c0d12'; x2.fillRect(0,0,w,h); x2.strokeStyle='#c8ccd8'; x2.lineWidth=3; x2.beginPath(); x2.moveTo(w/2,30); x2.lineTo(w/2+34,80); x2.lineTo(w/2,130); x2.lineTo(w/2-34,80); x2.closePath(); x2.stroke(); x2.beginPath(); x2.arc(w/2,80,14,0,Math.PI*2); x2.stroke();
+      x2.fillStyle='#e8ecf4'; x2.font='700 40px "Helvetica Neue",Arial,sans-serif'; x2.textAlign='center'; x2.fillText('AZURA',w/2,190); x2.fillText('GENOMICS',w/2,232); x2.font='400 22px "Helvetica Neue",Arial,sans-serif'; x2.fillStyle='#9aa0b0'; x2.fillText('BIO · SYNTH · LIFE',w/2,280); })}),5,6.2,-12.88,9,bz-14,Math.PI/2);
+    shPlane(g,new THREE.MeshBasicMaterial({map:tksNeonText('ジェノミクス','#ff2a3a',false,'700 96px "Hiragino Sans","Noto Sans JP",sans-serif',768,160)}),7,1.45,-12.88,4.4,bz-14,Math.PI/2); refl('#ff2a3a',-9,bz-17,3,12,.35); }
+  { const m1=new THREE.MeshBasicMaterial({color:0x0a1a2a}), m2=new THREE.MeshBasicMaterial({color:0x2a0a0a}); tex('screen-jelly.jpg',m1); tex('screen-koi.jpg',m2);
+    shPlane(g,m1,5,20,13.08,26,-8,-Math.PI/2); shPlane(g,m2,4.5,18,-13.08,24,-48,Math.PI/2); refl('#46d6ff',5,-14,3,22,.22); refl('#ff5a3a',-5,-54,3,22,.2); }
+  // 東京 in tall pink neon on the right
+  { const m=new THREE.MeshBasicMaterial({map:tksNeonText('東京','#ff4fb8',true,'500 300px "Hiragino Mincho ProN","Noto Serif JP",serif',256,640),side:THREE.DoubleSide}); const p=shPlane(g,m,3.4,8.5,11.2,13,44,0); p.rotation.y=Math.PI/2; tksBox(g,.2,9,.2,M('#222'),12.6,13,44); refl('#ff4fb8',6,38,3,16,.35); }
   // the Fukutoku building (left): travertine, the FUKUTOKU sign, glass doors, stairs down to B1 水戯庵
-  { const z=TKS_FUKU.z, trav=new THREE.MeshLambertMaterial({map:tkTexTrav()}), x=-13-9; tksBox(g,18,44,26,new THREE.MeshBasicMaterial({map:(()=>{ const t=wt[1].clone(); t.needsUpdate=true; t.repeat.set(6,6); return t; })()}),x,22+4,z); tksBox(g,18,4,26,trav,x,2,z);
-    shPlane(g,new THREE.MeshLambertMaterial({map:tkTexSign()}),5.2,3.9,-12.98,2.4,z-6.5,Math.PI/2); shPlane(g,M('#9fd0e8',{op:.55}),4,3,-12.97,1.5,z,Math.PI/2); shPlane(g,M('#fff0d8',{glow:1}),4.2,.12,-12.96,3.1,z,Math.PI/2);
-    shPlane(g,new THREE.MeshBasicMaterial({map:smallSign('B1 水戯庵 SUIGIAN ↓','#ffd27a'),transparent:true}),3.2,.8,-12.95,3.8,z,Math.PI/2); }
+  { const z=TKS_FUKU.z, trav=new THREE.MeshLambertMaterial({map:tkTexTrav()}), x=-13-9; tksBox(g,18,60,26,new THREE.MeshBasicMaterial({map:(()=>{ const t=wt[2].clone(); t.needsUpdate=true; t.repeat.set(8,10); return t; })()}),x,34,z); tksBox(g,18,4,26,trav,x,2,z);
+    shPlane(g,new THREE.MeshLambertMaterial({map:tkTexSign()}),5.2,3.9,-12.98,2.4,z-6.5,Math.PI/2); shPlane(g,M('#9fd0e8',{op:.5}),4,3,-12.97,1.5,z,Math.PI/2); shPlane(g,M('#fff0d8',{glow:1}),4.2,.12,-12.96,3.1,z,Math.PI/2);
+    shPlane(g,new THREE.MeshBasicMaterial({map:smallSign('B1 水戯庵 SUIGIAN ↓','#ffd27a'),transparent:true}),3.2,.8,-12.95,3.8,z,Math.PI/2); refl('#ffd8a0',-8,z-2,4,10,.25); }
   // ATOM TOKYO (right): black, a tall vertical neon ATOM and the name over the door
-  { const z=TKS_ATOM.z, x=13+8; tksBox(g,16,36,24,M('#0c0b12'),x,18,z); for(let y=6;y<34;y+=3.2) tksBox(g,.12,.12,23.6,M(y%6.4<3.2?'#ff3da8':'#46d6ff',{glow:1.4}),13.05,y,z);
-    const v=new THREE.MeshBasicMaterial({map:tksSign('ATOM','#ff3da8',true),side:THREE.DoubleSide}); const p=shPlane(g,v,2.6,10,11.4,14,z+6,0); p.rotation.y=Math.PI/2;
-    shPlane(g,new THREE.MeshBasicMaterial({map:atNeon('ATOM TOKYO','#ff3da8',1024,256,'900 118px "Arial Black",sans-serif')}),7,1.75,12.97,4.2,z,-Math.PI/2); shPlane(g,M('#1a1424'),3,3,12.96,1.5,z,-Math.PI/2); shPlane(g,M('#9b6bff',{glow:1.2}),3.2,.1,12.95,3.05,z,-Math.PI/2);
+  { const z=TKS_ATOM.z, x=13+8; tksBox(g,16,48,24,M('#07070c'),x,24,z);
+    const v=new THREE.MeshBasicMaterial({map:tksNeonText('ATOM','#ff3da8',true,'900 150px "Arial Black",sans-serif',256,800),side:THREE.DoubleSide}); const p=shPlane(g,v,2.6,10,11.4,14,z+6,0); p.rotation.y=Math.PI/2;
+    shPlane(g,new THREE.MeshBasicMaterial({map:atNeon('ATOM TOKYO','#ff3da8',1024,256,'900 118px "Arial Black",sans-serif')}),7,1.75,12.97,4.2,z,-Math.PI/2); shPlane(g,M('#1a1424'),3,3,12.96,1.5,z,-Math.PI/2); shPlane(g,M('#9b6bff',{glow:1.2}),3.2,.1,12.95,3.05,z,-Math.PI/2); refl('#ff3da8',7,z-6,3,14,.3);
     mine.push(addNPC({top:'long',topColor:'#0c0c0e',outer:'vest',outerColor:'#0c0c0e',bottom:'cargo',bottomColor:'#0c0c0e',shoes:'boots',shoeColor:'#0c0c0e',hairStyle:'bald',face:'shades',head:'none',extra:'none'},{x:R.cx+11.3,z:R.cz+z+2.4},-Math.PI/2,'idle',{}).P);
-    for(let i=0;i<5;i++) mine.push(addNPC(i%2?hiphopLook():otakuLook(i),{x:R.cx+11.4-(i%2)*.6,z:R.cz+z-3-i*1.1},-Math.PI/2+rand(-.3,.3),'talk',{talk:true}).P); } // the queue
-  // street props: lamps, vending machines, a convenience store glow, taxis, traffic lights
-  for(let z=-D/2;z<D/2;z+=16) [-1,1].forEach(s=>{ mesh(G.cyl,M('#3a3a40'),s*7.6,2.6,z,.08,5.2,.08,g); mesh(G.sph,M('#fff2d8',{glow:1.6}),s*7.2,5.1,z,.28,.2,.28,g); });
-  for(let i=0;i<6;i++){ const s=i%2?1:-1, z=-D/2+20+i*24; tksBox(g,.9,1.9,.7,M(['#e8e8ee','#c8281e','#2a6ad8'][i%3],{glow:.35}),s*12.4,.95,z); tksBox(g,.05,1.1,.6,M('#ffffff',{glow:1}),s*12.0,1.2,z); }
-  [[-1,D/2-18,'#ffd21e'],[1,D/2-46,'#111116'],[-1,-10,'#111116'],[1,-50,'#ffd21e']].forEach(([s,z,c])=>{ const cg=new THREE.Group(); cg.position.set(s*5.2,0,z); g.add(cg); tksBox(cg,1.9,.9,4.4,M(c),0,.75,0); tksBox(cg,1.7,.6,2.2,M('#1a2230'),0,1.45,-.2); tksBox(cg,.5,.2,.2,M('#fff4c0',{glow:1}),0,1.85,-.2); [-1.5,1.5].forEach(zz=>[-1,1].forEach(xx=>mesh(G.cyl,M('#0a0a0a'),xx*.95,.35,zz,.35,.2,.35,cg).rotation.z=Math.PI/2)); });
-  [D/2-30,-D/2+38].forEach(z=>[-1,1].forEach(s=>{ mesh(G.cyl,M('#444'),s*7.8,2,z+s*2.5,.07,4,.07,g); tksBox(g,.4,1,.35,M('#1a1a1a'),s*7.8,4.2,z+s*2.5); mesh(G.sph,M(s<0?'#ff3030':'#30ff80',{glow:1.8}),s*7.8,4.4,z+s*2.5+(s<0?.18:-.18),.11,.11,.05,g); }));
+    for(let i=0;i<5;i++) mine.push(addNPC(i%2?hiphopLook():otakuLook(i),{x:R.cx+11.4-(i%2)*.6,z:R.cz+z-3-i*1.1},-Math.PI/2+rand(-.3,.3),'talk',{talk:true}).P); }
+  // an elevated highway crossing the street, lights along its edge
+  { const hz=-34, hy=13; tksBox(g,120,1.8,9,M('#15161c'),0,hy,hz); tksBox(g,120,.9,.3,M('#22232a'),0,hy+1.3,hz-4.4); tksBox(g,120,.9,.3,M('#22232a'),0,hy+1.3,hz+4.4);
+    for(let x=-56;x<=56;x+=4){ mesh(G.sph,M('#ffd890',{glow:1.6}),x,hy-1,hz+4.6,.14,.14,.14,g); } [-1,1].forEach(s=>{ tksBox(g,2.2,hy,2.2,M('#1a1b22'),s*16,hy/2,hz); });
+    refl('#ffd890',0,hz+5,14,12,.12); }
+  // street lamps: thin poles, cold white light
+  for(let z=-D/2;z<D/2;z+=16) [-1,1].forEach(s=>{ mesh(G.cyl,M('#2a2c34'),s*7.6,3,z,.07,6,.07,g); tksBox(g,1.2,.08,.25,M('#e8f2ff',{glow:1.8}),s*7.1,6,z); });
+  // dark cars waiting with their tail lights on
+  [[-1,D/2-18],[1,D/2-46],[-1,-6],[1,-52]].forEach(([s,z])=>{ const cg=new THREE.Group(); cg.position.set(s*4.6,0,z); g.add(cg); tksBox(cg,1.9,.8,4.5,M('#101218'),0,.7,0); tksBox(cg,1.7,.6,2.3,M('#0a0c12'),0,1.35,-.2); [-.7,.7].forEach(xx=>{ tksBox(cg,.35,.12,.05,M('#ff2020',{glow:2}),xx,.85,2.26); tksBox(cg,.35,.12,.05,M('#e8f0ff',{glow:2}),xx,.8,-2.26); }); refl('#ff3030',s*4.6,z+2.2,1.8,6,.25); });
   // Tokyo Tower at the end of the road: a tapering lattice in orange and white, two observation decks, lit up at night
-  { const tg=new THREE.Group(); tg.position.set(0,0,-D/2-330); g.add(tg); TKS.tower=tg; const H=150, step=LOW?15:10, oM=M('#ff5a1e',{glow:1.1}), wM=M('#f4efe6',{glow:.9}), wd=y=>30*Math.pow(1-y/H,1.7)+1.6;
+  { const tg=new THREE.Group(); tg.position.set(0,0,-D/2-190); g.add(tg); TKS.tower=tg; const H=150, step=LOW?15:10, oM=M('#ff5a1e',{glow:1.5}), wM=M('#fff0e0',{glow:1.2}), wd=y=>30*Math.pow(1-y/H,1.7)+1.6;
     for(let y=0;y<96;y+=step){ const y2=Math.min(96,y+step), a=wd(y)/2, b=wd(y2)/2, m=Math.floor(y/step)%2?wM:oM;
       [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx,sz],k,arr)=>{ tksBar(tg,m,[sx*a,y,sz*a],[sx*b,y2,sz*b],.7); const [nx,nz]=arr[(k+1)%4]; tksBar(tg,m,[sx*b,y2,sz*b],[nx*b,y2,nz*b],.45); tksBar(tg,m,[sx*a,y,sz*a],[nx*b,y2,nz*b],.3); }); }
-    tksBox(tg,wd(55)+4,5,wd(55)+4,M('#f4efe6',{glow:1.2}),0,55,0); tksBox(tg,wd(55)+4.4,1.4,wd(55)+4.4,M('#ffd8a0',{glow:1.6}),0,55,0);
-    tksBox(tg,wd(92)+2,3.2,wd(92)+2,M('#f4efe6',{glow:1.2}),0,93,0); mesh(G.cyl,oM,0,112,0,1.1,34,1.1,tg); mesh(G.cyl,wM,0,136,0,.6,20,.6,tg); mesh(G.sph,M('#ff2020',{glow:2}),0,147,0,.8,.8,.8,tg);
-    const glow=new THREE.Mesh(G.sph,new THREE.MeshBasicMaterial({color:0xff7a30,transparent:true,opacity:.08,blending:THREE.AdditiveBlending,depthWrite:false})); glow.scale.set(60,110,60); glow.position.y=60; tg.add(glow); }
-  // low skyline behind the tower
-  for(let i=0;i<(LOW?14:26);i++){ const x=rand(-260,260), z=-D/2-rand(380,520), h=rand(20,90), t=wt[i%4].clone(); t.needsUpdate=true; t.repeat.set(4,Math.round(h/10)); tksBox(g,rand(18,40),h,rand(18,30),new THREE.MeshBasicMaterial({map:t,color:0x9a9ab0}),x,h/2,z); }
-  // people walking on both sidewalks
-  for(let i=0;i<(LOW?10:20);i++){ const s=i%2?1:-1, look=i%4===0?otakuLook(i):i%4===1?hiphopLook():{extra:'none'}; const S=addNPC(look,{x:R.cx+s*(9+rand(-1.4,1.4)),z:R.cz+rand(-D/2,D/2)},0,'walk',{talk:true}); S.tks={dir:Math.random()<.5?1:-1,spd:rand(1,1.6)}; TKS.walkers.push(S); mine.push(S.P); }
+    tksBox(tg,wd(55)+4,5,wd(55)+4,M('#fff0e0',{glow:1.4}),0,55,0); tksBox(tg,wd(55)+4.4,1.4,wd(55)+4.4,M('#ffd8a0',{glow:1.8}),0,55,0);
+    tksBox(tg,wd(92)+2,3.2,wd(92)+2,M('#fff0e0',{glow:1.4}),0,93,0); mesh(G.cyl,oM,0,112,0,1.1,34,1.1,tg); mesh(G.cyl,wM,0,136,0,.6,20,.6,tg); TKS.beacon=mesh(G.sph,new THREE.MeshBasicMaterial({color:0xff2020}),0,147,0,.9,.9,.9,tg);
+    const glow=new THREE.Mesh(G.sph,new THREE.MeshBasicMaterial({color:0xff7a30,transparent:true,opacity:.1,blending:THREE.AdditiveBlending,depthWrite:false,fog:false})); }
+  // the skyline behind: tall dark towers with red aviation lights
+  TKS.avia=[]; for(let i=0;i<(LOW?16:30);i++){ const x=rand(-240,240), z=-D/2-rand(120,420), h=rand(60,180), t=wt[i%4].clone(); t.needsUpdate=true; t.repeat.set(5,Math.round(h/8)); if(Math.abs(x)<30&&z>-D/2-260) continue;
+    tksBox(g,rand(20,40),h,rand(20,34),new THREE.MeshBasicMaterial({map:t}),x,h/2,z); const a=new THREE.MeshBasicMaterial({color:0xff2020}); mesh(G.sph,a,x,h+.6,z,.6,.6,.6,g); TKS.avia.push(a); }
+  // flying cars crossing above the street
+  TKS.fly=[]; for(let i=0;i<(LOW?3:5);i++){ const fg=new THREE.Group(); g.add(fg); tksBox(fg,4,1,1.8,M('#1a1c24'),0,0,0); tksBox(fg,1.8,.6,1.4,M('#0c0e16'),.2,.6,0); tksBox(fg,.1,.18,1.5,M('#ff3a5a',{glow:2}),-2.02,0,0); tksBox(fg,.1,.18,1.5,M('#a8d8ff',{glow:2}),2.02,0,0);
+    const tr=new THREE.Mesh(G.plane,new THREE.MeshBasicMaterial({color:0xff4a6a,transparent:true,opacity:.25,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})); tr.scale.set(14,.25,1); tr.position.x=-9; fg.add(tr);
+    TKS.fly.push({g:fg,y:rand(26,58),z:rand(-D/2-60,D/2-40),sp:rand(10,18)*(i%2?1:-1),x:rand(-150,150)}); }
+  // steam rising from vents
+  TKS.steam=[]; const stT=shTex(64,64,(x)=>{ const gr=x.createRadialGradient(32,32,2,32,32,30); gr.addColorStop(0,'rgba(220,225,235,.7)'); gr.addColorStop(1,'rgba(220,225,235,0)'); x.fillStyle=gr; x.fillRect(0,0,64,64); });
+  [[-11,48],[9,8],[-10,-20],[11,60]].forEach(([x,z])=>{ for(let k=0;k<4;k++){ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:stT,transparent:true,opacity:.35,depthWrite:false})); sp.position.set(x,1,z); g.add(sp); TKS.steam.push({sp,x,z,ph:k/4}); } });
+  // rain: short streaks around the camera
+  { const N=LOW?700:1600, pos=new Float32Array(N*6); for(let i=0;i<N;i++){ const x=rand(-18,18), y=rand(0,24), z=rand(-18,18); pos.set([x,y,z,x+.05,y+.7,z],i*6); }
+    const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(pos,3)); const rn=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:0x9ab4d8,transparent:true,opacity:.38,depthWrite:false})); rn.frustumCulled=false; scene.add(rn); TKS.rain=rn; rn.visible=false; }
+  // people in dark coats under umbrellas, walking both ways
+  const coat=()=>{ const c=pick(['#15161c','#1e1c1a','#2a2620','#101014','#3a3430','#22252c']); return {top:'long',topColor:pick(['#101014','#1a1a1e','#2a2a2e']),outer:'kimono',outerColor:c,bottom:pick(['cargo','flare']),bottomColor:'#101014',shoes:'boots',shoeColor:'#0c0c0e',hairStyle:pick(['buzz','bob','long','bald']),hairColor:'#0e0c0c',head:'none',face:'none',extra:'none'}; };
+  const umb=(P,clear)=>{ const u=new THREE.Group(); u.position.set(.12,2.0,0); P.root.add(u); mesh(G.cone,clear?M('#d8e4f0',{op:.35}):M(pick(['#0c0c10','#14161e','#1a1418'])),0,.22,0,.72,.32,.72,u); mesh(G.cyl,M('#888'),0,-.35,0,.015,.75,.015,u); if(clear) mesh(G.cyl,M('#ffffff',{op:.6}),0,.06,0,.73,.02,.73,u); };
+  for(let i=0;i<(LOW?14:30);i++){ const s=i%2?1:-1, S=addNPC(coat(),{x:R.cx+s*(9+rand(-1.6,1.6)),z:R.cz+rand(-D/2,D/2)},0,'walk',{talk:true}); S.tks={dir:Math.random()<.5?1:-1,spd:rand(1,1.5)}; if(Math.random()<.75) umb(S.P,Math.random()<.35); TKS.walkers.push(S); mine.push(S.P); }
+  for(let i=0;i<(LOW?6:12);i++){ const s=Math.random()<.5?1:-1, S=addNPC(coat(),{x:R.cx+s*rand(8.5,11.5),z:R.cz+rand(-D/2+10,D/2-10)},rand(0,6.3),'idle',{talk:true}); if(Math.random()<.7) umb(S.P,Math.random()<.4); mine.push(S.P); }
   mine.forEach(P=>{ if(!ALLP.includes(P)) ALLP.push(P); }); SNPC.forEach(S=>{ if(S.talk&&mine.includes(S.P)&&!TALKP.includes(S.P)) TALKP.push(S.P); });
   // doors
   INTER.push({pos:()=>MAP==='tokyo'&&inGame&&TK.room==='st'?{x:R.cx+TKS_FUKU.lx+1,z:R.cz+TKS_FUKU.z}:FARV,r:3,prio:2,label:'후쿠토쿠 빌딩 · B1 水戯庵으로 내려가기',act:()=>{ const L=TK_R.b1; tkGo('b1',L.cx,L.cz+L.d/2-2.6,Math.PI,'계단을 내려와 지하 1층 로비예요. 끝의 소나무 그림 벽 한 칸이 水戯庵 문이에요'); }});
   INTER.push({pos:()=>MAP==='tokyo'&&inGame&&TK.room==='st'?{x:R.cx+TKS_ATOM.lx-1,z:R.cz+TKS_ATOM.z}:FARV,r:3,prio:2,label:'ATOM TOKYO 들어가기',act:()=>atGo('ah','ATOM TOKYO 1층 입구 홀이에요. 안쪽 엘리베이터로만 올라가요',true)});
   INTER.push({pos:()=>MAP==='tokyo'&&inGame&&TK.room==='b1'?{x:TK_R.b1.cx,z:TK_R.b1.cz+TK_R.b1.d/2-1.4}:FARV,r:2.2,prio:1,label:'계단으로 1층 거리로 나가기',act:()=>tksGo('도쿄 거리예요. 길 끝에 도쿄타워가 빛나요',{x:R.cx+TKS_FUKU.lx+2,z:R.cz+TKS_FUKU.z,face:Math.PI/2})});
-  INTER.push({pos:()=>MAP==='tokyo'&&inGame&&TK.room==='ah'?{x:TK_R.ah.cx,z:TK_R.ah.cz+TK_R.ah.d/2-1.2}:FARV,r:2.2,prio:1,label:'거리로 나가기',act:()=>tksGo('도쿄 거리예요',{x:R.cx+TKS_ATOM.lx-2,z:R.cz+TKS_ATOM.z,face:-Math.PI/2})}); }
-function tksFx(t,dt){ const u=sky.material.uniforms; u.top.value.set(0x040616); u.hor.value.set(0x3a2444); u.bot.value.set(0x0c0a14); scene.fog.color.set(0x1a1424); scene.fog.near=160; scene.fog.far=LOW?900:1500;
-  hemi.intensity=.75; hemi.color.set(0xffe0f0); hemi.groundColor.set(0x302038); renderer.setClearColor(scene.fog.color);
+  INTER.push({pos:()=>MAP==='tokyo'&&inGame&&TK.room==='ah'?{x:TK_R.ah.cx,z:TK_R.ah.cz+TK_R.ah.d/2-1.2}:FARV,r:2.2,prio:1,label:'거리로 나가기',act:()=>tksGo('도쿄 거리예요',{x:R.cx+TKS_ATOM.lx-2,z:R.cz+TKS_ATOM.z,face:-Math.PI/2})});
+  updaters.push(tksRainVis); }
+function tksRainVis(){ if(TKS.rain){ const on=MAP==='tokyo'&&TK.room==='st'&&inGame; if(TKS.rain.visible!==on) TKS.rain.visible=on; } }
+function tksFx(t,dt){ const u=sky.material.uniforms; u.top.value.set(0x05070e); u.hor.value.set(0x22242e); u.bot.value.set(0x0a0c12); scene.fog.color.set(0x12151e); scene.fog.near=40; scene.fog.far=LOW?480:620; if(stars) stars.visible=false; if(moon) moon.visible=false;
+  hemi.intensity=.6; hemi.color.set(0xc8d4ff); hemi.groundColor.set(0x181a24); renderer.setClearColor(scene.fog.color);
   const R=TK_R.st; for(const S of TKS.walkers){ const p=S.P.root.position, T=S.tks; p.z+=T.dir*T.spd*dt; if(p.z>R.cz+R.d/2) p.z=R.cz-R.d/2; if(p.z<R.cz-R.d/2) p.z=R.cz+R.d/2; S.P.root.rotation.y=T.dir>0?0:Math.PI; }
-  if(!TK.seen.tower){ TK.seen.tower=true; setTimeout(()=>{ if(TK.room==='st') toast('길 끝에 도쿄타워가 보여요. 왼쪽 후쿠토쿠 빌딩 지하에 水戯庵, 오른쪽 핑크 네온이 ATOM TOKYO예요'); },2500); } }
+  // rain follows the camera
+  if(TKS.rain){ const rn=TKS.rain, A=rn.geometry.attributes.position, a=A.array; rn.position.set(camera.position.x,0,camera.position.z); const fall=dt*26;
+    for(let i=0;i<A.count;i+=2){ const j=i*3; a[j+1]-=fall; a[j+4]-=fall; if(a[j+1]<0){ const y=22+Math.random()*4; a[j+1]=y; a[j+4]=y+.7; } } A.needsUpdate=true; }
+  if(TKS.bill){ const f=.82+.18*Math.sin(t*23)*Math.sin(t*3.1); TKS.bill.color.setScalar(Math.random()<.01?.5:f); }
+  TKS.fly.forEach(F=>{ F.x+=F.sp*dt; if(F.x>170) F.x=-170; if(F.x<-170) F.x=170; F.g.position.set(F.x,F.y+Math.sin(t*.8+F.z)*.6,F.z); F.g.rotation.y=F.sp>0?0:Math.PI; });
+  TKS.steam.forEach(S=>{ const k=(t*.18+S.ph)%1; S.sp.position.set(S.x+Math.sin(t+S.ph*6)*.4,1+k*7,S.z); const sc=1.5+k*5; S.sp.scale.set(sc,sc,1); S.sp.material.opacity=.32*(1-k); });
+  { const on=Math.floor(t*1.2)%2===0; if(TKS.beacon) TKS.beacon.visible=on; TKS.avia.forEach((m,i)=>m.color.setScalar(((t+i*.37)%2)<1?1:.15).multiply(_tkRed)); }
+  if(!TK.seen.tower){ TK.seen.tower=true; setTimeout(()=>{ if(TK.room==='st') toast('비 내리는 도쿄의 밤이에요. 길 끝에 도쿄타워, 왼쪽 거대한 홀로그램 광고 아래 후쿠토쿠 빌딩(水戯庵), 오른쪽 핑크 네온이 ATOM TOKYO예요'); },2500); } }
+const _tkRed=new THREE.Color(0xff2020);
 
 function renderBoothListSH(){ const ul=$('#boothList'); if(ul.hidden) return;
   const row=(s,i)=>`<li><span class='dot' style='background:${s.cp?(CP_V[s.cp]?CP_V[s.cp].col:'#ffffff'):s.ins?INS_F[s.ins].col:s.room==='green'?'#3dff6a':s.room==='lift'?'#b04dff':s.room?'#ffffff':s.cat==='ins'?'#ffb040':'#46d6ff'}'></span><span class='nm'>${s.n}${s.x!==undefined&&SHG.room==='out'?`<small>${Math.round(Math.hypot(s.x-pState.x,s.z-pState.z))}m</small>`:''}</span><button data-shs='${i}'>가기</button></li>`;
