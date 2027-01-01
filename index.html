@@ -8724,8 +8724,7 @@ function buildTokyoStreet(){ const R=TK_R.st, g=new THREE.Group(); g.position.se
     shPlane(g,new THREE.MeshBasicMaterial({map:smallSign('B1 水戯庵 SUIGIAN ↓','#ffd27a'),transparent:true}),3.2,.8,-12.95,3.8,z,Math.PI/2); refl('#ffd8a0',-8,z-2,4,10,.25); }
   // ATOM TOKYO (right): black, a tall vertical neon ATOM and the name over the door
   { const z=TKS_ATOM.z, x=13+8; tksBox(g,16,48,24,M('#07070c'),x,24,z);
-    const v=new THREE.MeshBasicMaterial({map:tksNeonText('ATOM','#ff3da8',true,'900 150px "Arial Black",sans-serif',256,800),side:THREE.DoubleSide}); const p=shPlane(g,v,2.6,10,11.4,14,z+6,0); p.rotation.y=Math.PI/2;
-    shPlane(g,new THREE.MeshBasicMaterial({map:atNeon('ATOM TOKYO','#ff3da8',1024,256,'900 118px "Arial Black",sans-serif')}),7,1.75,12.97,4.2,z,-Math.PI/2); shPlane(g,M('#1a1424'),3,3,12.96,1.5,z,-Math.PI/2); shPlane(g,M('#9b6bff',{glow:1.2}),3.2,.1,12.95,3.05,z,-Math.PI/2); refl('#ff3da8',7,z-6,3,14,.3);
+    shPlane(g,M('#1a1424'),3,3,12.96,1.5,z,-Math.PI/2); shPlane(g,M('#9b6bff',{glow:1.2}),3.2,.1,12.95,3.05,z,-Math.PI/2); refl('#ff3da8',7,z-6,3,14,.3);
     mine.push(addNPC({top:'long',topColor:'#0c0c0e',outer:'vest',outerColor:'#0c0c0e',bottom:'cargo',bottomColor:'#0c0c0e',shoes:'boots',shoeColor:'#0c0c0e',hairStyle:'bald',face:'shades',head:'none',extra:'none'},{x:R.cx+11.3,z:R.cz+z+2.4},-Math.PI/2,'idle',{}).P);
     for(let i=0;i<5;i++) mine.push(futureNPC({x:R.cx+11.4-(i%2)*.6,z:R.cz+z-3-i*1.1},-Math.PI/2+rand(-.3,.3),'talk',{talk:true}).P); }
   // an elevated highway crossing the street, lights along its edge
@@ -8957,6 +8956,60 @@ function buildSakeDoor(g){ const z=SK.door.z, fx=-12.95;
 function skFx(room,t){ scene.fog.color.set(room==='sk'?0x140c1c:0x060404); scene.fog.near=20; scene.fog.far=60; hemi.intensity=room==='sk'?.8:.45; hemi.color.set(room==='sk'?0xd8c8ff:0xffe0c0); hemi.groundColor.set(0x181018); renderer.setClearColor(scene.fog.color);
   if(room==='sk2'&&SK.lamp) SK.lamp.emissiveIntensity=1.6+.4*Math.sin(t*7)*Math.sin(t*2.3);
   if(!SK.seen[room]){ SK.seen[room]=true; if(room==='sk') setTimeout(()=>{ if(TK.room==='sk') toast('바텐더가 1.8리터 사케병을 따라 줘요. 안쪽 커튼 너머에 방이 하나 더 있어요'); },5000); } }
+
+/* ================= TOKYO: hologram entrance signs in 3D neon =================
+   Extruded 3D neon letters (Latin text) with a glow shell, kanji built from stacked neon layers so they read as solid,
+   and a floating hologram over each entrance on a projector base: a spinning atom for ATOM TOKYO, a turning crest for
+   水戯庵 SUIGIAN, a turning sake bottle for the hidden bar. */
+const HOLO={font:null,wait:[],spin:[],flick:[],cones:[],cyc:[]};
+function holoFont(cb){ if(HOLO.font){ cb(HOLO.font); return; } HOLO.wait.push(cb); if(HOLO.wait.length>1) return;
+  try{ new THREE.FontLoader().load('assets/fonts/helvetiker_bold.typeface.json',f=>{ HOLO.font=f; HOLO.wait.forEach(c=>{ try{ c(f); }catch(e){} }); HOLO.wait=[]; },undefined,()=>{ HOLO.wait=[]; }); }catch(e){} }
+// 3D extruded neon text: a bright face, darker sides, and an additive glow shell around it
+function holoText(par,text,size,col,x,y,z,ry,o){ o=o||{}; const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry||0; par.add(g);
+  holoFont(f=>{ const geo=new THREE.TextGeometry(text,{font:f,size,height:o.depth||size*.35,curveSegments:LOW?3:5,bevelEnabled:true,bevelThickness:size*.06,bevelSize:size*.04,bevelSegments:2}); geo.computeBoundingBox(); const bb=geo.boundingBox; geo.translate(-(bb.max.x+bb.min.x)/2,-(bb.max.y+bb.min.y)/2,-(bb.max.z+bb.min.z)/2);
+    const c=new THREE.Color(col), face=new THREE.MeshBasicMaterial({color:c.clone().lerp(new THREE.Color(0xffffff),.45)}), side=new THREE.MeshBasicMaterial({color:c.clone().multiplyScalar(.55)});
+    g.add(new THREE.Mesh(geo,[face,side])); if(o.cycle) HOLO.cyc.push({face,side,h0:Math.random()}); const sh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.28,blending:THREE.AdditiveBlending,depthWrite:false})); sh.scale.setScalar(1.08); g.add(sh); HOLO.flick.push({m:sh.material,base:.28,ph:Math.random()*9}); if(o.cycle) HOLO.cyc.push({shell:sh.material,h0:HOLO.cyc[HOLO.cyc.length-1].h0});
+    if(o.frame){ const w=bb.max.x-bb.min.x+size*.9, h=bb.max.y-bb.min.y+size*.7, fm=M(col,{glow:2}); [[0,h/2,w,.05],[0,-h/2,w,.05],[w/2,0,.05,h],[-w/2,0,.05,h]].forEach(([fx,fy,fw,fh])=>{ const b=new THREE.Mesh(G.box,fm); b.scale.set(fw,fh,.05); b.position.set(fx,fy,-size*.2); g.add(b); }); const bg=new THREE.Mesh(G.plane,new THREE.MeshBasicMaterial({color:0x06040c,transparent:true,opacity:.7})); bg.scale.set(w,h,1); bg.position.z=-size*.25; g.add(bg); } });
+  return g; }
+// solid-looking neon from stacked canvas layers (for kanji): the front layer is white-hot, the ones behind fade into the colour
+function holoLayers(par,text,col,w,h,x,y,z,ry,vert,n){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry||0; par.add(g); n=n||(LOW?4:7);
+  const W=vert?256:1024, H=vert?1024:256, tex=shTex(W,H,(c)=>{ c.clearRect(0,0,W,H); c.textAlign='center'; c.textBaseline='middle'; c.font=vert?'900 220px "Hiragino Mincho ProN","Noto Serif JP",serif':'900 190px "Hiragino Sans","Noto Sans JP",sans-serif'; c.fillStyle='#fff'; c.shadowColor='#fff'; c.shadowBlur=14;
+    if(vert){ const ch=[...text], st=H/(ch.length+.3); ch.forEach((q,i)=>c.fillText(q,W/2,st*(i+.65))); } else c.fillText(text,W/2,H/2+6); });
+  for(let i=0;i<n;i++){ const k=i/(n-1), m=new THREE.MeshBasicMaterial({map:tex,color:new THREE.Color(col).lerp(new THREE.Color(0xffffff),i===0?.6:0).multiplyScalar(i===0?1:.9-k*.5),transparent:true,opacity:i===0?1:.75-k*.5,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+    const p=new THREE.Mesh(G.plane,m); p.scale.set(w,h,1); p.position.z=-i*.045; g.add(p); if(i===0) HOLO.flick.push({m,base:1,ph:Math.random()*9}); }
+  const halo=new THREE.Mesh(G.plane,new THREE.MeshBasicMaterial({map:tex,color:new THREE.Color(col),transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false})); halo.scale.set(w*1.25,h*1.12,1); halo.position.z=-n*.045-.02; g.add(halo);
+  return g; }
+// a hologram projector: a dark base with a glowing ring and a cone of light; obj floats and turns above it
+function holoProjector(par,x,y,z,col,obj,r){ const g=new THREE.Group(); g.position.set(x,y,z); par.add(g); r=r||1;
+  mesh(G.cyl,M('#101016'),0,0,0,.45*r,.18,.45*r,g); const ring=new THREE.Mesh(new THREE.TorusGeometry(.42*r,.025,6,32),M(col,{glow:2})); ring.rotation.x=Math.PI/2; ring.position.y=.1; g.add(ring);
+  const cm=new THREE.MeshBasicMaterial({color:new THREE.Color(col),transparent:true,opacity:.12,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}); const cone=new THREE.Mesh(new THREE.CylinderGeometry(1.5*r,.38*r,2.4*r,24,1,true),cm); cone.position.y=1.3*r; g.add(cone); HOLO.cones.push(cm);
+  obj.position.y=1.5*r; g.add(obj); HOLO.spin.push({o:obj,sp:.8,bob:.08*r,y0:obj.position.y,ph:Math.random()*6}); return g; }
+function holoAtom(col){ const g=new THREE.Group(); const m=M(col,{glow:2}), add=c=>new THREE.MeshBasicMaterial({color:new THREE.Color(c),transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false});
+  mesh(G.sph,M('#ffffff',{glow:2}),0,0,0,.22,.22,.22,g); mesh(G.sph,add(col),0,0,0,.42,.42,.42,g);
+  [0,Math.PI/3,-Math.PI/3].forEach((a,i)=>{ const og=new THREE.Group(); og.rotation.z=a; g.add(og); const t=new THREE.Mesh(new THREE.TorusGeometry(1,.028,6,64),m); t.scale.set(1,.38,1); og.add(t); const e=mesh(G.sph,M(['#46d6ff','#ffffff','#ffd23d'][i],{glow:2.2}),1,0,0,.09,.09,.09,og); HOLO.spin.push({o:og,sp:0,el:e,ph:i*2.1,orb:1.4+i*.3}); });
+  return g; }
+function holoCrest(col){ const tex=shTex(512,512,(x,w,h)=>{ x.clearRect(0,0,w,h); const cx=w/2, cy=h/2; x.strokeStyle='#fff'; x.fillStyle='#fff'; x.lineWidth=10; x.beginPath(); x.arc(cx,cy,220,0,Math.PI*2); x.stroke();
+    x.beginPath(); x.ellipse(cx,cy-50,170,90,0,Math.PI,0); x.fill(); x.globalCompositeOperation='destination-out'; x.lineWidth=8; for(let i=-4;i<=4;i++){ x.beginPath(); x.moveTo(cx+i*34,cy-136); x.lineTo(cx+i*26,cy-56); x.stroke(); } x.globalCompositeOperation='source-over';
+    x.lineWidth=7; for(let i=0;i<5;i++){ x.beginPath(); x.arc(cx+(i%2?-16:16),cy+20,34+i*4,0,Math.PI*2); x.stroke(); } for(let i=-1;i<=1;i++){ x.beginPath(); x.arc(cx+i*100,cy+140,52,Math.PI,0); x.fill(); } });
+  const g=new THREE.Group(); [0,1].forEach(k=>{ const m=new THREE.MeshBasicMaterial({map:tex,color:new THREE.Color(col).lerp(new THREE.Color(0xffffff),k?0:.4),transparent:true,opacity:k?.4:.95,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}); const p=new THREE.Mesh(G.plane,m); p.scale.setScalar(k?2.3:1.9); p.position.z=k?-.06:0; g.add(p); }); return g; }
+function holoBottle(col){ const pts=[[0,0],[.22,0],[.24,.05],[.24,.62],[.2,.72],[.09,.82],[.08,1.02],[.1,1.06],[0,1.06]].map(([a,b])=>new THREE.Vector2(a,b)); const geo=new THREE.LatheGeometry(pts,LOW?12:20);
+  const g=new THREE.Group(); const w=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:new THREE.Color(col),wireframe:true,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false})); const f=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:new THREE.Color(col),transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  [w,f].forEach(m=>{ m.scale.setScalar(1.3); m.position.y=-.7; g.add(m); }); const lab=new THREE.Mesh(G.plane,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})); lab.scale.set(.32,.4,1); lab.position.set(0,-.2,.32); g.add(lab); return g; }
+function buildHoloSigns(){ const g=TKS.g; if(!g) return; const A=TKS_ATOM, F=TKS_FUKU, S=SK.door;
+  // ATOM TOKYO: 3D neon name jutting out over the door, a big 3D ATOM up the facade, a spinning atom above the queue
+  { tksBox(g,3.4,.12,.12,M('#2a2a34'),11.4,5.6,A.z); holoText(g,'ATOM TOKYO',.95,'#ff3da8',10.2,5.6,A.z,-Math.PI/2,{depth:.35,cycle:true,frame:true});
+    holoText(g,'ATOM',2.6,'#46d6ff',11.4,14.5,A.z-3,-Math.PI/2,{depth:.8,cycle:true}); holoLayers(g,'クラブ','#ff3da8',1.8,6.4,10.8,10,A.z+6.4,-Math.PI/2+.25,true);
+    tksBox(g,4,.12,.12,M('#2a2a34'),11,9.2,A.z+1.5); holoProjector(g,9.2,9.3,A.z+1.5,'#ff3da8',holoAtom('#ff3da8'),1.5); }
+  // 水戯庵 SUIGIAN (in the Fukutoku building): 3D SUIGIAN, a stacked 水戯庵 banner and the turning crest
+  { holoText(g,'SUIGIAN',.85,'#ffb070',-10.6,5.4,F.z+2,Math.PI/2,{depth:.3,frame:true}); tksBox(g,3,.1,.1,M('#2a2a34'),-11.6,5.4,F.z+2);
+    holoLayers(g,'水戯庵','#ffd27a',1.9,6.6,-10.9,10,F.z-5.5,Math.PI/2-.25,true); tksBox(g,3.6,.1,.1,M('#2a2a34'),-11.3,9.2,F.z+4.5); holoProjector(g,-9.6,9.3,F.z+4.5,'#ffb070',holoCrest('#ffb070'),1.4); }
+  // the hidden sake bar: a small stacked 酒 and a turning sake bottle just above its door
+  { holoLayers(g,'酒','#ff3a7a',1.3,5.2,-12.1,3.6,S.z-2,Math.PI/2,true,LOW?4:6); tksBox(g,1.2,.08,.08,M('#2a2a34'),-12.4,3.1,S.z+1.1); holoProjector(g,-11.8,3.15,S.z+1.1,'#ff3a7a',holoBottle('#ff5a9a'),.6); }
+  updaters.push(holoTick); }
+function holoTick(t){ if(MAP!=='tokyo'||TK.room!=='st') return;
+  for(const s of HOLO.spin){ if(s.el){ const a=t*s.orb+s.ph; s.el.position.set(Math.cos(a),Math.sin(a)*.38,0); continue; } s.o.rotation.y=t*s.sp+s.ph; s.o.position.y=s.y0+Math.sin(t*1.4+s.ph)*s.bob; }
+  for(const f of HOLO.flick){ f.m.opacity=f.base*(Math.random()<.012?.35:.86+.14*Math.sin(t*17+f.ph)); } for(const c of HOLO.cones) c.opacity=.09+.05*Math.sin(t*6);
+  for(const c of HOLO.cyc){ const h=(t*.08+c.h0)%1; if(c.face) c.face.color.setHSL(h,1,.78); if(c.side) c.side.color.setHSL(h,1,.32); if(c.shell) c.shell.color.setHSL((h+.08)%1,1,.55); } }
 
 function renderBoothListSH(){ const ul=$('#boothList'); if(ul.hidden) return;
   const row=(s,i)=>`<li><span class='dot' style='background:${s.cp?(CP_V[s.cp]?CP_V[s.cp].col:'#ffffff'):s.ins?INS_F[s.ins].col:s.room==='green'?'#3dff6a':s.room==='lift'?'#b04dff':s.room?'#ffffff':s.cat==='ins'?'#ffb040':'#46d6ff'}'></span><span class='nm'>${s.n}${s.x!==undefined&&SHG.room==='out'?`<small>${Math.round(Math.hypot(s.x-pState.x,s.z-pState.z))}m</small>`:''}</span><button data-shs='${i}'>가기</button></li>`;
@@ -9673,7 +9726,7 @@ updaters.push(t=>{ if(t-(NS.ck||0)<.5) return; NS.ck=t; const A=nsActive();
 const fontsReady=Promise.race([Promise.all([document.fonts?document.fonts.ready:null,document.fonts?document.fonts.load('130px "Black Han Sans"').catch(()=>{}):null,I18N.ready]),new Promise(r=>setTimeout(r,4000))]);
 fontsReady.then(()=>{
   for(let i=BOOTHS.length-1;i>=0;i--) if(BOOTH_CUT.includes(BOOTHS[i].id)) BOOTHS.splice(i,1);
-  buildWorld(); buildInstallations(); buildMarket(); buildCamp(); spawnNPCs(); buildSpaces(); initBurn(); initArt2(); buildCrowd(); postRave(); postSocial(); buildItaewon(); upgradeShelter(); upgradePaper(); buildClubStairs(); updaters.push(mcTick); buildITStreet(); buildTeller(); buildRing(); buildItaewonExtras(); buildStudio(); buildNami(); buildHut(); buildSphere(); buildSphereExtras(); buildSphereShow(); buildOasis(); buildShanghai(); buildINS(); buildCPark(); buildTokyo(); buildAtom(); buildAtom45(); buildSakeBar(); buildTokyoStreet(); admRestore(); updaters.push(admTick); updaters.push(musicArbiter); applyTime(); rebuildPlayer(); renderOpts();
+  buildWorld(); buildInstallations(); buildMarket(); buildCamp(); spawnNPCs(); buildSpaces(); initBurn(); initArt2(); buildCrowd(); postRave(); postSocial(); buildItaewon(); upgradeShelter(); upgradePaper(); buildClubStairs(); updaters.push(mcTick); buildITStreet(); buildTeller(); buildRing(); buildItaewonExtras(); buildStudio(); buildNami(); buildHut(); buildSphere(); buildSphereExtras(); buildSphereShow(); buildOasis(); buildShanghai(); buildINS(); buildCPark(); buildTokyo(); buildAtom(); buildAtom45(); buildSakeBar(); buildTokyoStreet(); buildHoloSigns(); admRestore(); updaters.push(admTick); updaters.push(musicArbiter); applyTime(); rebuildPlayer(); renderOpts();
   npBooth=nearest().b; renderTracks();
   { const L=$('#loading'), wait=Math.max(0,1400-performance.now()); setTimeout(()=>{ L.classList.add('out'); setTimeout(()=>{ L.hidden=true; },520); },wait); } $('#creator').hidden=false;
   if(innerWidth<=760 && innerHeight<720){ $('#creator').classList.add('min'); $('#sheetToggle').textContent='펼치기'; $('#sheetToggle').setAttribute('aria-expanded','false'); }
