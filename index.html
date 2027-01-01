@@ -4714,7 +4714,7 @@ function musicTarget(){ let best=null, bv=.02;
   if(best.kind==='booth') return Object.assign(best,{name:best.b.name+' 부스',key:'booth:'+best.b.id});
   const Z=best.Z, nz=(typeof NM!=='undefined'&&NM.zones||[]).find(z=>z.Z===Z);
   return Object.assign(best,{name:nz?nz.name:(MC_ZN[Z.id]||Z.id),key:'zone:'+Z.id}); }
-const MC_ZN={'tk-sk':'도쿄 숨은 사케 바','tk-sk2':'사케 바 안쪽 방','tk-sui':'도쿄 B1 水戯庵 SUIGIAN','tk-a2':'ATOM TOKYO 2F ANISON','tk-a3':'ATOM TOKYO 3F HIP HOP','tk-a4':'ATOM TOKYO 1F SUPERCAR','tk-a5':'ATOM TOKYO 2F HOLO','sh-cp1':'C·PARK 白雪 BAISUE','sh-cp2':'C·PARK 黑白 BLACK & WHITE','sh-cp3':'C·PARK CEDAR LAND','sh-lift':'상하이 화물 엘리베이터','sh-hall':'상하이 4F SYSTEM 홀','sh-green':'상하이 5F 그린 룸','sh-i2':'INS 2F HUSH','sh-i3':'INS 3F KEZEE','sh-i4':'INS 4F DIRTY HOUSE','sh-i5':'INS 5F FRIENDS','sh-i6':'INS 6F 점프 스테이지',studio:'익스텐디드 스튜디오',ring:'링',teller:'B1 텔러',shelter:'4F 쉘터',paper:'5F 페이퍼',sphere:'스피어',jazz:'재즈 라운지',disco:'디스코',potty:'파티 포티','bm-war':'테크노 아트카','bm-bus':'하우스 아트카 버스'};
+const MC_ZN={'tk-sk':'도쿄 숨은 사케 바','tk-sk2':'사케 바 안쪽 방','tk-st':'도쿄 거리 고가 아래 DJ','tk-sui':'도쿄 B1 水戯庵 SUIGIAN','tk-a2':'ATOM TOKYO 2F ANISON','tk-a3':'ATOM TOKYO 3F HIP HOP','tk-a4':'ATOM TOKYO 1F SUPERCAR','tk-a5':'ATOM TOKYO 2F HOLO','sh-cp1':'C·PARK 白雪 BAISUE','sh-cp2':'C·PARK 黑白 BLACK & WHITE','sh-cp3':'C·PARK CEDAR LAND','sh-lift':'상하이 화물 엘리베이터','sh-hall':'상하이 4F SYSTEM 홀','sh-green':'상하이 5F 그린 룸','sh-i2':'INS 2F HUSH','sh-i3':'INS 3F KEZEE','sh-i4':'INS 4F DIRTY HOUSE','sh-i5':'INS 5F FRIENDS','sh-i6':'INS 6F 점프 스테이지',studio:'익스텐디드 스튜디오',ring:'링',teller:'B1 텔러',shelter:'4F 쉘터',paper:'5F 페이퍼',sphere:'스피어',jazz:'재즈 라운지',disco:'디스코',potty:'파티 포티','bm-war':'테크노 아트카','bm-bus':'하우스 아트카 버스'};
 // each genre pulls recent shows from official DJ / label channels
 // each genre: Korean name, official DJ / label channels, and the Mixcloud tag whose most-played mixes join the pool
 const MC_G={techno:['테크노',['residentadvisor','CarlCox'],'techno'],house:['하우스',['Defectedrecords'],'house'],afro:['아프로 하우스',['keinemusik'],'afro-house'],
@@ -4728,7 +4728,7 @@ function mcMusicOnly(c){ const n=c&&c.name||'', a=c&&c.audio_length||0; return !
 const MC_ORIGIN='https://player-widget.mixcloud.com';
 const MC_NOVOL=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const MC={iframe:null,target:null,genre:'',list:[],idx:0,cur:null,playing:false,paused:false,vol:-1,mid:0,fails:0,cache:{},showT:0};
-const MC_DEF={'tk-sk':'deephouse','tk-sk2':'deephouse','tk-sui':'melodic','tk-a2':'edm','tk-a3':'dubstep','tk-a4':'dubstep','tk-a5':'edm',edm:'edm','sh-cp1':'house','sh-cp2':'deephouse','sh-cp3':'house','sh-lift':'techno','sh-hall':'techno','sh-green':'house','sh-i2':'deephouse','sh-i3':'edm','sh-i4':'techno','sh-i5':'house','sh-i6':'edm',studio:'house',ring:'house',teller:'techno',techno:'techno',house:'house',afro:'afro',melodic:'melodic',trance:'trance',dnb:'dnb',psy:'psy',dubstep:'dubstep',hardstyle:'hardstyle',
+const MC_DEF={'tk-sk':'techno','tk-sk2':'hardstyle','tk-st':'techno','tk-sui':'melodic','tk-a2':'edm','tk-a3':'dubstep','tk-a4':'dubstep','tk-a5':'edm',edm:'edm','sh-cp1':'house','sh-cp2':'deephouse','sh-cp3':'house','sh-lift':'techno','sh-hall':'techno','sh-green':'house','sh-i2':'deephouse','sh-i3':'edm','sh-i4':'techno','sh-i5':'house','sh-i6':'edm',studio:'house',ring:'house',teller:'techno',techno:'techno',house:'house',afro:'afro',melodic:'melodic',trance:'trance',dnb:'dnb',psy:'psy',dubstep:'dubstep',hardstyle:'hardstyle',
   shelter:'techno',paper:'house',sphere:'edm',jazz:'jazz',disco:'house',potty:'house','nm-jandi':'house','nm-hanok':'afro','nm-soop':'techno','nm-exp':'eclectic','nm-hut':'deephouse','nm-aero':'house','bm-war':'techno','bm-bus':'house'};
 // every stage plays only its own genre
 function mcDefault(T){ return MC_DEF[T.kind==='booth'?T.b.id:T.Z.id]||'deephouse'; }
@@ -8543,7 +8543,7 @@ function buildTokyo(){ const mine=[];
   mine.push(addNPC({top:'long',topColor:'#f8f6f2',outer:'kimono',outerColor:'#f8f6f2',bottom:'flare',bottomColor:'#c8281e',shoes:'sneakers',shoeColor:'#f4efe6',hairStyle:'long',hairColor:'#0e0c0c',head:'none',face:'none',extra:'none'},{x:S.cx+3.3,z:S.cz-10.2},-.25,'dance',{dance:'sway',y:.8}).P); // the shrine maiden
   mine.push(addNPC({top:'long',topColor:'#e8e4f4',outer:'kimono',outerColor:'#d8d0ee',bottom:'flare',bottomColor:'#e8e4f4',shoes:'boots',shoeColor:'#e8e4f4',hairStyle:'long',hairColor:'#1b1412',head:'none',face:'none',extra:'none'},{x:S.cx-3.4,z:S.cz-10},.3,'idle',{y:.8}).P); // the singer, in silence between the notes
   // the composer at a white table beside the stage, a laptop and a small mixer
-  B(1.7,.05,.8,M('#ece6da'),-9.2,.78,-6.6,g); B(1.6,.74,.7,M('#2a1a12'),-9.2,.37,-6.6,g); B(.38,.02,.27,M('#c0c4cc'),-9.25,.82,-6.6,g); B(.02,.26,.37,M('#cfe2ff',{glow:.8}),-9.05,.95,-6.6,g); B(.3,.05,.22,M('#1a1a1a'),-9.4,.83,-6.25,g);
+  B(1.7,.05,.8,M('#ece6da'),-9.2,.78,-6.6,g); B(1.6,.74,.7,M('#2a1a12'),-9.2,.37,-6.6,g); djRig(g,-9.2,.805,-6.6,Math.PI/2,{s:1.15,col:'#ff8fb1'});
   TK.zone=makeZone('tk-sui',S.cx,S.cz-7,24,TK_TR.sui); TK.zone.vol=.9;
   mine.push(addNPC({top:'long',topColor:'#101012',outer:'none',bottom:'cargo',bottomColor:'#101012',shoes:'boots',shoeColor:'#0c0c0e',hairStyle:'buzz',hairColor:'#c0c4cc',head:'none',face:'shades',extra:'none'},{x:S.cx-10.1,z:S.cz-6.6},Math.PI/2,'dj',{zone:TK.zone,keepLook:true}).P);
   // low tables in rows facing the stage: lacquer trays, a sake cup, a glass and candles; red cushions on the floor
@@ -8664,7 +8664,7 @@ function buildAtom(){ const mine=[];
     const ce=shPlane(g,M('#07060a'),80,80,0,H,0,0); ce.rotation.x=Math.PI/2;
     for(let k=0;k<3;k++){ const m=new THREE.MeshBasicMaterial({color:[0xffd23d,0xff3d6e,0x46d6ff][k]}); const tr=new THREE.Mesh(new THREE.TorusGeometry(3+k*3,.07,6,LOW?32:64),m); tr.rotation.x=Math.PI/2; tr.position.y=H-.25-k*.12; g.add(tr); AT.rings.push(m); }
     // the DJ in the middle on a round booth
-    mesh(G.cyl,M('#0c0c10'),0,.55,0,1.7,1.1,1.7,g); mesh(G.cyl,M('#ffd23d',{glow:1.3}),0,1.11,0,1.72,.04,1.72,g); mesh(G.cyl,M('#1a1a1e'),0,1.2,0,.9,.18,.9,g);
+    mesh(G.cyl,M('#0c0c10'),0,.55,0,1.7,1.1,1.7,g); mesh(G.cyl,M('#ffd23d',{glow:1.3}),0,1.11,0,1.72,.04,1.72,g); mesh(G.cyl,M('#1a1a1e'),0,1.2,0,.9,.18,.9,g); djRig(g,0,1.29,.3,0,{s:1.3,col:'#ffd23d'});
     AT.z3=makeZone('tk-a3',R.cx,R.cz,22,AT_TR.a3); AT.z3.vol=.95;
     mine.push(addNPC(hiphopLook(),{x:R.cx,z:R.cz-.4},0,'dj',{zone:AT.z3,keepLook:true}).P);
     // speaker stacks against the wall
@@ -8757,7 +8757,11 @@ function buildTokyoStreet(){ const R=TK_R.st, g=new THREE.Group(); g.position.se
   // an elevated highway crossing the street, lights along its edge
   { const hz=-34, hy=13; tksBox(g,120,1.8,9,M('#15161c'),0,hy,hz); tksBox(g,120,.9,.3,M('#22232a'),0,hy+1.3,hz-4.4); tksBox(g,120,.9,.3,M('#22232a'),0,hy+1.3,hz+4.4);
     for(let x=-56;x<=56;x+=4){ mesh(G.sph,M('#ffd890',{glow:1.6}),x,hy-1,hz+4.6,.14,.14,.14,g); } [-1,1].forEach(s=>{ tksBox(g,2.2,hy,2.2,M('#1a1b22'),s*16,hy/2,hz); });
-    refl('#ffd890',0,hz+5,14,12,.12); }
+    refl('#ffd890',0,hz+5,14,12,.12);
+    B(1.4,1,2.4,M('#101014'),-10,.5,hz,g); B(1.42,.04,2.42,M('#46d6ff',{glow:1.6}),-10,1.01,hz,g); djRig(g,-9.9,1.03,hz,Math.PI/2,{s:1.3,col:'#46d6ff'});
+    TKS.zone=makeZone('tk-st',R.cx-9,R.cz+hz,20,SK_TR.st); TKS.zone.vol=.8; mine.push(futureNPC({x:R.cx-10.7,z:R.cz+hz},Math.PI/2,'dj',{zone:TKS.zone,keepLook:true}).P);
+    [-1,1].forEach(k=>B(.8,1.9,.7,M('#0c0c10'),-11.6,.95,hz+k*1.9,g));
+    for(let i=0;i<(LOW?6:12);i++){ const x=rand(-8.5,-5), z=hz+rand(-4,4); mine.push(futureNPC({x:R.cx+x,z:R.cz+z},-Math.PI/2+rand(-.4,.4),'dance',{dance:pick(['pump','jack','stomp','hands']),zone:TKS.zone}).P); } }
   // street lamps: thin poles, cold white light
   for(let z=-D/2;z<D/2;z+=16) [-1,1].forEach(s=>{ mesh(G.cyl,M('#2a2c34'),s*7.6,3,z,.07,6,.07,g); tksBox(g,1.2,.08,.25,M('#e8f2ff',{glow:1.8}),s*7.1,6,z); });
   // dark cars waiting with their tail lights on
@@ -8843,7 +8847,7 @@ function buildAtom45(){ const mine=[], tl=new THREE.TextureLoader(), img=(f,m,co
     for(let k=0;k<(LOW?24:44);k++){ const a=k/(LOW?24:44)*Math.PI*2, r=6.5; B(.08,rand(1.6,3.4),.08,M(k%3?'#ffb060':'#ff3da8',{glow:1.6}),Math.cos(a)*r,H-1.6,-D/2+8+Math.sin(a)*r,g); }
     const ringM=M('#ffb060',{glow:1.5}); const rg=new THREE.Mesh(new THREE.TorusGeometry(6.5,.08,6,48),ringM); rg.rotation.x=Math.PI/2; rg.position.set(0,H-.3,-D/2+8); g.add(rg);
     // DJ deck under the column
-    mesh(G.cyl,M('#0c0c10'),0,.55,-D/2+8,2.4,1.1,2.4,g); mesh(G.cyl,M('#ff3da8',{glow:1.4}),0,1.11,-D/2+8,2.42,.04,2.42,g);
+    mesh(G.cyl,M('#0c0c10'),0,.55,-D/2+8,2.4,1.1,2.4,g); mesh(G.cyl,M('#ff3da8',{glow:1.4}),0,1.11,-D/2+8,2.42,.04,2.42,g); djRig(g,0,1.13,-D/2+7.55,0,{s:1.35,col:'#ffb060'});
     AT.z4=makeZone('tk-a4',R.cx,R.cz-D/2+8,26,AT_TR.a4); AT.z4.vol=.95; mine.push(futureNPC({x:R.cx,z:R.cz-D/2+6.8},0,'dj',{zone:AT.z4,keepLook:true}).P);
     // supercars on glowing round platforms, one turning slowly, dancers on two of the roofs
     const spots=[[-10,-3,.6,'#a8acb6','#ffd890'],[10,-2,-.7,'#5a5e6a','#46d6ff'],[-8,7,2.4,'#d8dce4','#ffb060'],[9,8,-2.2,'#3a3448','#ff3da8']];
@@ -8872,7 +8876,7 @@ function buildAtom45(){ const mine=[], tl=new THREE.TextureLoader(), img=(f,m,co
     for(let i=0;i<(LOW?5:10);i++){ const a=Math.PI*1.45+i/(LOW?5:10)*Math.PI*1.1; mine.push(futureNPC({x:R.cx+Math.cos(a)*(r-1.6),z:R.cz-Math.sin(a)*(r-1.6)},Math.atan2(-Math.cos(a),Math.sin(a)),'dance',{dance:'sway',y:5}).P); }
     // the LED column with the face and the round DJ booth at its foot
     const cm=new THREE.MeshBasicMaterial({color:0x301040}); img('billboard-face.jpg',cm); const col=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,7.5,32,1,true),cm); col.position.set(0,5.6,-3); g.add(col); AT.col5=cm;
-    mesh(G.cyl,M('#0c0c10'),0,.6,-3,3.4,1.2,3.4,g); mesh(G.cyl,M('#ff3da8',{glow:1.5}),0,1.21,-3,3.42,.05,3.42,g); for(let k=0;k<12;k++){ const a=k/12*Math.PI*2; B(.08,1.1,.08,M(k%2?'#46d6ff':'#ff3da8',{glow:1.6}),Math.cos(a)*3.44,.6,-3+Math.sin(a)*3.44,g); }
+    mesh(G.cyl,M('#0c0c10'),0,.6,-3,3.4,1.2,3.4,g); mesh(G.cyl,M('#ff3da8',{glow:1.5}),0,1.21,-3,3.42,.05,3.42,g); djRig(g,0,1.235,-.05,0,{s:1.35,col:'#46d6ff'}); for(let k=0;k<12;k++){ const a=k/12*Math.PI*2; B(.08,1.1,.08,M(k%2?'#46d6ff':'#ff3da8',{glow:1.6}),Math.cos(a)*3.44,.6,-3+Math.sin(a)*3.44,g); }
     AT.z5=makeZone('tk-a5',R.cx,R.cz-3,24,AT_TR.a5); AT.z5.vol=.95; mine.push(futureNPC({x:R.cx,z:R.cz-3+2.4},0,'dj',{zone:AT.z5,keepLook:true,y:1.22}).P);
     // the round hologram over the floor: two anime heroines clashing, inside a glowing ring
     const hm=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}); img('holo-battle.jpg',hm);
@@ -8905,8 +8909,9 @@ function atFx45(room,t){ if(room==='a4'){ const Z=AT.z4, b=Z&&Z.running?boothBea
    hanging glass tube, a lantern glowing on the counter. */
 Object.assign(TK_R,{ sk:{cx:TKX+1800,cz:TKZ,w:4.6,d:16,h:3.2}, sk2:{cx:TKX+1800,cz:TKZ-40,w:10,d:10,h:4} });
 const SK={door:{lx:-12.6,z:-5},zone:null,zone2:null,tube:null,lamp:null,seen:{}};
-const SK_TR={ sk:{name:'사케 바 로파이',bpm:78,root:36,kick:'x.......x.x.....',hat:'..x...x...x...x.',bass:'0.......5.......',bt:'sub',prog:[[0,'min7'],[5,'min7'],[3,'maj7'],[-2,'maj7']],chord:'x.......x.......',ct:'pad'},
-  sk2:{name:'안쪽 방 앰비언트',bpm:64,root:38,kick:'x...............',hat:'........x.......',bass:'0...............',bt:'sub',prog:[[0,'maj7'],[5,'maj7'],[-3,'min7'],[2,'maj7']],chord:'x...............',ct:'pad'} };
+const SK_TR={ sk:{name:'사케 바 미니멀 테크노',bpm:124,root:33,kick:K4,hat:OFF,h16:1,rim:'..x...x...x..x..',bass:'.0.0.0.0.0.0.0.0',bt:'rumble',prog:[[0,'min'],[0,'min'],[-2,'min'],[0,'min']]},
+  sk2:{name:'안쪽 방 딥 테크노',bpm:118,root:31,kick:K4,hat:OFF,bass:'0...0...0...0...',bt:'rumble',prog:[[0,'min'],[0,'min'],[-2,'min'],[0,'min']]},
+  st:{name:'고가 아래 테크노',bpm:130,root:32,kick:K4,hat:OFF,clap:CL,bass:'.0.0.0.0.0.0.0.0',bt:'acid',prog:[[0,'min'],[0,'min'],[1,'min'],[0,'min']]} };
 function skGo(room,msg){ const R=TK_R[room]; if(room==='sk') tkGo('sk',R.cx-1.6,R.cz+R.d/2-1.4,Math.PI,msg); else tkGo('sk2',R.cx,R.cz+R.d/2-1.2,Math.PI,msg); setTimeout(()=>{ camDist=room==='sk'?3.6:4.6; pitch=.18; },420); }
 function skClamp(r){ const R=TK_R[r]; pState.x=clamp(pState.x,R.cx-R.w/2+.35,R.cx+R.w/2-.35); pState.z=clamp(pState.z,R.cz-R.d/2+.35,R.cz+R.d/2-.35);
   const lx=pState.x-R.cx, lz=pState.z-R.cz;
@@ -8939,7 +8944,9 @@ function buildSakeBar(){ const mine=[];
     const bot=M('#1a0e08',{op:.92}), lab=M('#eef0f8',{glow:.3});
     [[.35,-3.2],[-.3,-1.2],[.2,2.4]].forEach(([x,z])=>{ mesh(G.cyl,bot,x,1.42,z,.055,.72,.055,g); mesh(G.cyl,bot,x,1.86,z,.025,.2,.025,g); B(.09,.16,.02,lab,x,1.3,z+.056,g); B(.03,.12,.01,lab,x+.02,1.56,z+.056,g); });
     for(let i=0;i<8;i++){ const x=(i%2?.45:-.45), z=-D/2+2.2+i*1.3; mesh(G.cyl,M('#e8f0ff',{op:.4}),x,1.12,z,.045,.12,.045,g); if(i%3===0) mesh(G.cyl,M('#f4f0e8'),x+.12*(x<0?1:-1),1.09,z+.12,.04,.05,.04,g); }
-    SK.zone=makeZone('tk-sk',R.cx,R.cz,11,SK_TR.sk); SK.zone.vol=.55;
+    SK.zone=makeZone('tk-sk',R.cx,R.cz-D/2+2,14,SK_TR.sk); SK.zone.vol=.75;
+    djRig(g,0,1.065,-D/2+1.9,0,{s:1.25,col:'#ff3a7a'}); mine.push(futureNPC({x:R.cx,z:R.cz-D/2+.95},0,'dj',{zone:SK.zone,keepLook:true}).P);
+    [-1,1].forEach(k=>{ B(.5,1.5,.45,M('#0c0c10'),k*1.75,.75,-D/2+.5,g); mesh(G.cyl,M('#2a2a34'),k*1.75,1.05,-D/2+.73,.16,.02,.16,g).rotation.x=Math.PI/2; mesh(G.cyl,M('#2a2a34'),k*1.75,.5,-D/2+.73,.12,.02,.12,g).rotation.x=Math.PI/2; });
     // the bartender in a black turtleneck behind the right side, guests leaning on the left
     mine.push(addNPC({top:'long',topColor:'#0c0c0e',outer:'none',bottom:'cargo',bottomColor:'#0c0c0e',shoes:'boots',shoeColor:'#0c0c0e',hairStyle:'buns',hairColor:'#0e0c0c',head:'none',face:'none',extra:'none'},{x:R.cx+1.55,z:R.cz-2.2},-Math.PI/2,'talk',{talk:true}).P);
     [[-1.55,-3.4],[-1.55,0.6],[1.55,2.8]].forEach(([x,z])=>mine.push(futureNPC({x:R.cx+x,z:R.cz+z},x<0?Math.PI/2:-Math.PI/2,'talk',{talk:true}).P));
@@ -8958,7 +8965,8 @@ function buildSakeBar(){ const mine=[];
     // a lantern, a bottle, glasses
     SK.lamp=new THREE.MeshLambertMaterial({color:0xffb040,emissive:0xffb040,emissiveIntensity:2}); mesh(G.cyl,M('#2a1a10'),2.5,1.0,2.5,.1,.08,.1,g); mesh(G.cyl,SK.lamp,2.5,1.13,2.5,.06,.18,.06,g); mesh(G.cyl,M('#fff0d8',{op:.3}),2.5,1.13,2.5,.08,.22,.08,g);
     mesh(G.cyl,M('#e8f0ff',{op:.45}),2.9,1.38,-1.2,.05,.9,.05,g); [[-2.4,2.9],[2.2,-2.9],[-2.9,-1]].forEach(([x,z])=>mesh(G.cyl,M('#e8f0ff',{op:.4}),x,1.02,z,.045,.12,.045,g));
-    SK.zone2=makeZone('tk-sk2',R.cx,R.cz,9,SK_TR.sk2); SK.zone2.vol=.4;
+    SK.zone2=makeZone('tk-sk2',R.cx,R.cz,10,SK_TR.sk2); SK.zone2.vol=.6;
+    djRig(g,0,.965,-2.95,0,{s:1.2,col:'#ffb040'}); mine.push(futureNPC({x:R.cx,z:R.cz-3.85},0,'dj',{zone:SK.zone2,keepLook:true}).P);
     [[-4.2,1.5],[4.1,-1.2],[1,4.2]].forEach(([x,z])=>mine.push(futureNPC({x:R.cx+x,z:R.cz+z},Math.atan2(-x,-z),'talk',{talk:true}).P));
     INTER.push({pos:()=>MAP==='tokyo'&&inGame&&TK.room==='sk2'?{x:R.cx,z:R.cz+R.d/2-.8}:FARV,r:1.8,prio:1,label:'커튼 밖 카운터 바로',act:()=>{ const S=TK_R.sk; tkGo('sk',S.cx+1.6,S.cz-S.d/2+1.6,0,'긴 카운터 바로 돌아왔어요'); setTimeout(()=>{ camDist=3.6; },420); }}); }
   mine.forEach(P=>{ if(!ALLP.includes(P)) ALLP.push(P); }); SNPC.forEach(S=>{ if(S.talk&&mine.includes(S.P)&&!TALKP.includes(S.P)) TALKP.push(S.P); }); }
@@ -9347,7 +9355,7 @@ const NPC={sig:'',t:0};
 const npEq="<span class='eq' aria-hidden='true'><i></i><i></i><i></i><i></i></span>";
 function npPic(c,big){ const P=c&&c.pictures; const u=P&&(big?(P['320wx320h']||P.large||P.extra_large||P.medium):(P.medium||P.small)); return u?`url("${String(u).replace(/["'()\\\s]/g,'')}")`:''; }
 function npNow(){ const T=musicTarget(), g=mcDefault(T); return {T,g,gn:MC_G[g][0],near:mcNear(T),mine:!!(MC.cur&&MC.target&&MC.target.key===T.key)}; }
-function npColor(T){ return T.kind==='booth'&&T.b.col?T.b.col:({'tk-sk':'#ff3a7a','tk-sui':'#ff8fb1','tk-a2':'#ff4fa8','tk-a3':'#ffd23d','tk-a4':'#ffb060','tk-a5':'#46d6ff',shelter:'#ff3d6e',paper:'#ffd23d',sphere:'#46d6ff',ring:'#3dff6a',studio:'#bcd0ff','sh-lift':'#b04dff','sh-hall':'#ffffff','sh-cp1':'#ff3d8a','sh-cp2':'#e8e8e8','sh-cp3':'#7aff4a','sh-green':'#3dff6a','sh-i2':'#ff7a2a','sh-i3':'#b06bff','sh-i4':'#ff2a2a','sh-i5':'#ffb020','sh-i6':'#ffe040'}[T.Z&&T.Z.id]||'#b06bff'); }
+function npColor(T){ return T.kind==='booth'&&T.b.col?T.b.col:({'tk-sk':'#ff3a7a','tk-sk2':'#ffb040','tk-st':'#46d6ff','tk-sui':'#ff8fb1','tk-a2':'#ff4fa8','tk-a3':'#ffd23d','tk-a4':'#ffb060','tk-a5':'#46d6ff',shelter:'#ff3d6e',paper:'#ffd23d',sphere:'#46d6ff',ring:'#3dff6a',studio:'#bcd0ff','sh-lift':'#b04dff','sh-hall':'#ffffff','sh-cp1':'#ff3d8a','sh-cp2':'#e8e8e8','sh-cp3':'#7aff4a','sh-green':'#3dff6a','sh-i2':'#ff7a2a','sh-i3':'#b06bff','sh-i4':'#ff2a2a','sh-i5':'#ffb020','sh-i6':'#ffe040'}[T.Z&&T.Z.id]||'#b06bff'); }
 function npRender(){ if(!inGame) return; const np=$('#np'); if(!np) return;
   const {T,g,gn,near,mine}=npNow(), c=mine?MC.cur:null; favSync(c,T); const open=!np.classList.contains('collapsed'), col=npColor(T);
   // the card waits until you reach a stage (or a set is playing); it stays out of the way on the desert drive and at the gate
@@ -9383,7 +9391,7 @@ const LU_AREAS=[['playa','🏜 사막점',[['booth:techno','테크노 부스'],[
   ['nami','🌲 남이섬',[['zone:nm-jandi','JANDI 스테이지'],['zone:nm-hanok','HANOK 스테이지'],['zone:nm-soop','SOOP 스테이지'],['zone:nm-exp','익스페리멘탈 사운드 존'],['zone:nm-hut','명상 오두막'],['zone:nm-aero','에어로빅 코너']]],
   ['sphere','🔮 라스베가스',[['zone:sphere','스피어']]],
   ['shanghai','🇨🇳 상하이',[['zone:sh-lift','화물 엘리베이터 (드럼통 DJ)'],['zone:sh-hall','4F SYSTEM 홀'],['zone:sh-green','5F 그린 룸'],['zone:sh-i2','INS 2F HUSH'],['zone:sh-i3','INS 3F KEZEE'],['zone:sh-i4','INS 4F DIRTY HOUSE'],['zone:sh-i5','INS 5F FRIENDS'],['zone:sh-i6','INS 6F 점프 스테이지 팡팡'],['zone:sh-cp1','C·PARK 白雪 BAISUE'],['zone:sh-cp2','C·PARK 黑白 BLACK & WHITE'],['zone:sh-cp3','C·PARK CEDAR LAND']]],
-  ['tokyo','🇯🇵 도쿄',[['zone:tk-sui','B1 水戯庵 SUIGIAN 노 무대'],['zone:tk-a4','ATOM 1F SUPERCAR (힙합)'],['zone:tk-a5','ATOM 2F HOLO (애니송)'],['zone:tk-a3','ATOM 3F HIP HOP (원형)'],['zone:tk-sk','숨은 사케 바']]]];
+  ['tokyo','🇯🇵 도쿄',[['zone:tk-sui','B1 水戯庵 SUIGIAN 노 무대'],['zone:tk-a4','ATOM 1F SUPERCAR (힙합)'],['zone:tk-a5','ATOM 2F HOLO (애니송)'],['zone:tk-a3','ATOM 3F HIP HOP (원형)'],['zone:tk-sk','숨은 사케 바 (테크노)'],['zone:tk-sk2','사케 바 안쪽 방 (딥 테크노)'],['zone:tk-st','도쿄 거리 고가 아래 DJ (테크노)']]]];
 const LU_INFO={}; LU_AREAS.forEach(([m,a,L])=>L.forEach(([k,n])=>LU_INFO[k]={map:m,area:a,name:n}));
 if(isSteam()){ ['shanghai','tokyo'].forEach(m=>{ const i=LU_AREAS.findIndex(a=>a[0]===m); if(i>=0) LU_AREAS.splice(i,1); }); } // Steam build: the Shanghai map (real venue names) is left out
 const LU={tab:'',sel:null,auto:false};
