@@ -297,7 +297,7 @@ const AREAS=[
   ['🌲 남이섬',[['zone:nm-jandi','JANDI 스테이지'],['zone:nm-hanok','HANOK 스테이지'],['zone:nm-soop','SOOP 스테이지'],['zone:nm-exp','익스페리멘탈 사운드 존'],['zone:nm-hut','명상 오두막'],['zone:nm-aero','에어로빅 코너']]],
   ['🔮 라스베가스',[['zone:sphere','스피어']]],
   ['🇨🇳 상하이',[['zone:sh-lift','화물 엘리베이터 (드럼통 DJ · 테크노)'],['zone:sh-hall','4F SYSTEM 홀 (실험 테크노)'],['zone:sh-green','5F 그린 룸 (하우스 · 디스코)'],['zone:sh-i2','INS 2F HUSH (베이스 · 하우스 · 팝)'],['zone:sh-i3','INS 3F KEZEE · RADI (EDM · 하우스)'],['zone:sh-i4','INS 4F DIRTY HOUSE (테크노)'],['zone:sh-i5','INS 5F FRIENDS (하우스 · 디스코 · 팝)'],['zone:sh-i6','INS 6F 점프 스테이지 팡팡 (EDM · 베이스)'],['zone:sh-cp1','C·PARK 白雪 BAISUE (하우스 · 디스코)'],['zone:sh-cp2','C·PARK 黑白 BLACK & WHITE (앰비언트 · 실험)'],['zone:sh-cp3','C·PARK CEDAR LAND (하우스 · 디스코 · 베이스)']]],
-  ['🇯🇵 도쿄',[['zone:tk-sui','B1 水戯庵 SUIGIAN 노 무대 (앰비언트 · 멜로딕 · 실험)'],['zone:tk-a4','ATOM 1F SUPERCAR (힙합 · 베이스)'],['zone:tk-a5','ATOM 2F HOLO (애니송 · 팝 · EDM)'],['zone:tk-a3','ATOM 3F HIP HOP (원형 · 베이스)'],['zone:tk-sk','숨은 사케 바 (테크노)'],['zone:tk-sk2','사케 바 안쪽 방 (딥 테크노)'],['zone:tk-st','도쿄 거리 고가 아래 DJ (테크노)']]]];
+  ['🇯🇵 도쿄',[['zone:tk-sui','B1 水戯庵 SUIGIAN 노 무대 (앰비언트 · 멜로딕 · 실험)'],['zone:tk-a4','ATOM 1F SUPERCAR (힙합 · 베이스)'],['zone:tk-a5','ATOM 2F HOLO (애니송 · 팝 · EDM)'],['zone:tk-sk','숨은 사케 바 (테크노)'],['zone:tk-sk2','사케 바 안쪽 방 (딥 테크노)'],['zone:tk-st','도쿄 거리 고가 아래 DJ (테크노)']]]];
 const NAME={}; AREAS.forEach(([a,L])=>L.forEach(([k,n])=>NAME[k]=`${n} · ${a.replace(/^\S+\s/,'')}`));
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let token=''; try{ token=localStorage.getItem('playa-admin-token')||''; }catch(e){}
