@@ -9023,6 +9023,62 @@ function tkMerge(group,skip){ if(!group) return 0; group.updateMatrixWorld(true)
   return saved; }
 function tkBatchAll(){ try{ const skip=new Set([TKS.beacon,AT.ring5,...(AT.tubes||[]),...(AT.spinCols||[])].filter(Boolean)); let n=0;
   [TKS.g,TKS.tower,TK.gL,TK.gS,AT.g4,AT.g5,SK.g1,SK.g2].forEach(g=>{ n+=tkMerge(g,skip); }); console.info('tokyo batching: -'+n+' draw calls'); }catch(e){ console.warn('tokyo batching',e&&e.message); } }
+/* ================= ATOM TOKYO: packed floors, flying hologram cars, a hologram duel =================
+   The crowd is instanced (a handful of draw calls for a hundred-plus people) and bobs on the beat. On 1F wireframe hologram
+   supercars fly laps under the ceiling; on 2F two hologram heroines circle the LED column in mid-air and dash in to clash. */
+function atCrowd(R,pts,face){ const n=pts.length; if(!n) return null;
+  const mk=(geo,mat)=>{ const m=new THREE.InstancedMesh(geo,mat||new THREE.MeshLambertMaterial({color:0xffffff}),n); m.position.set(R.cx,0,R.cz); m.frustumCulled=false; m.visible=false; scene.add(m); return m; };
+  const bx=(w,h,dd,x,y,z,rz)=>{ const b=new THREE.BoxGeometry(w,h,dd); if(rz) b.rotateZ(rz); b.translate(x,y,z); return b; };
+  const merge=(parts)=>{ const pos=[], nor=[], idx=[]; let o=0; parts.forEach(gm=>{ pos.push(...gm.attributes.position.array); nor.push(...gm.attributes.normal.array); idx.push(...Array.from(gm.index.array,v=>v+o)); o+=gm.attributes.position.count; }); const g2=new THREE.BufferGeometry(); g2.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g2.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3)); g2.setIndex(idx); return g2; };
+  const L={ legs:mk(merge([bx(.15,.8,.2,-.09,.42,0),bx(.15,.8,.2,.09,.42,0)])), body:mk(bx(.46,.64,.27,0,1.14,0)), head:mk(new THREE.SphereGeometry(.13,8,6).translate(0,1.6,0)),
+    hair:mk(new THREE.SphereGeometry(.142,8,5,0,Math.PI*2,0,Math.PI*.55).translate(0,1.63,0)), up:mk(merge([bx(.09,.62,.09,-.28,1.74,0,.15),bx(.09,.62,.09,.28,1.74,0,-.15)])), dn:mk(merge([bx(.09,.6,.09,-.3,1.08,0,-.08),bx(.09,.6,.09,.3,1.08,0,.08)])),
+    visor:mk(bx(.26,.06,.04,0,1.62,.12),new THREE.MeshBasicMaterial({color:0xffffff})) };
+  const d=new THREE.Object3D(), c=new THREE.Color(), SKN=['#c69a7a','#a8764e','#7a5238','#d8b090','#e8c4a8'], OUT=['#08080a','#101014','#18181e','#c0c4cc','#d8dce4','#e8e8f0','#2a1a3a','#f4f4f8'], HR=['#f2ead8','#e8e8f0','#0e0c0c','#9b6bff','#46d6ff','#ff4fa8','#c0c4cc'];
+  const P=pts.map(([x,z],i)=>{ const q={x,z,ry:face(x,z)+rand(-.5,.5),s:rand(.9,1.08),ph:Math.random()*6,up:Math.random()<.45,vi:Math.random()<.55};
+    L.legs.setColorAt(i,c.set(pick(OUT))); L.body.setColorAt(i,c.set(pick(OUT))); L.head.setColorAt(i,c.set(pick(SKN))); L.hair.setColorAt(i,c.set(pick(HR))); const sk=pick(SKN); L.up.setColorAt(i,c.set(sk)); L.dn.setColorAt(i,c.set(Math.random()<.5?pick(OUT):sk)); L.visor.setColorAt(i,c.set(pick(['#46d6ff','#ff3da8','#ffffff','#c6ff3d']))); return q; });
+  const Z0=new THREE.Matrix4().makeScale(0,0,0), keys=Object.keys(L), only=(k,q)=>k==='legs'||k==='body'||k==='head'||k==='hair'||(k==='up'&&q.up)||(k==='dn'&&!q.up)||(k==='visor'&&q.vi);
+  const put=(i,b)=>{ const q=P[i]; d.position.set(q.x,b,q.z); d.rotation.set(0,q.ry,Math.sin(b*9+q.ph)*.05); d.scale.setScalar(q.s); d.updateMatrix(); for(const k of keys) L[k].setMatrixAt(i,only(k,q)?d.matrix:Z0); };
+  P.forEach((q,i)=>put(i,0)); keys.forEach(k=>{ L[k].instanceMatrix.needsUpdate=true; if(L[k].instanceColor) L[k].instanceColor.needsUpdate=true; });
+  return {L:keys.map(k=>L[k]),P,put,room:null,tick:0}; }
+function atCrowdTick(C,beat,t){ if(!C) return; C.tick++; if(LOW&&C.tick%2) return; const ph=((beat%1)+1)%1, k=Math.exp(-ph*4);
+  for(let i=0;i<C.P.length;i++){ const q=C.P[i]; C.put(i,Math.abs(Math.sin((beat+q.ph)*Math.PI))*.11*k+.02); } C.L.forEach(m=>m.instanceMatrix.needsUpdate=true); }
+// places for a crowd: random spots in a rectangle or a ring, away from the given circles
+function atSpots(n,gen,avoid){ const out=[]; let guard=0; while(out.length<n&&guard++<n*30){ const p=gen(); if(avoid.some(([x,z,r])=>Math.hypot(p[0]-x,p[1]-z)<r)) continue; if(out.some(o=>Math.hypot(o[0]-p[0],o[1]-p[1])<.62)) continue; out.push(p); } return out; }
+function atHoloCar(col){ const tmp=new THREE.Group(); atCar(tmp,0,0,0,'#ffffff','#ffffff'); const wm=new THREE.MeshBasicMaterial({color:new THREE.Color(col),wireframe:true,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}),
+  fm=new THREE.MeshBasicMaterial({color:new THREE.Color(col),transparent:true,opacity:.14,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+  const car=tmp.children[0]; const out=new THREE.Group(); car.traverse(o=>{ if(o.isMesh){ const a=new THREE.Mesh(o.geometry,wm), b=new THREE.Mesh(o.geometry,fm); [a,b].forEach(m=>{ m.position.copy(o.position); m.rotation.copy(o.rotation); m.scale.copy(o.scale); out.add(m); }); } });
+  const tr=new THREE.Mesh(G.plane,new THREE.MeshBasicMaterial({color:new THREE.Color(col),transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})); tr.scale.set(.9,7,1); tr.rotation.x=Math.PI/2; tr.position.set(0,.7,5.5); out.add(tr);
+  return out; }
+function buildAtomFx(){ const mine=[];
+  // ---------- 1F: packed floor and flying hologram cars ----------
+  { const R=TK_R.a4, W=R.w, D=R.d, spots=[[-10,-3],[10,-2],[-8,7],[9,8]], avoid=spots.map(([x,z])=>[x,z,3.9]).concat([[0,-D/2+8,3.2],[1,D/2-1.5,3.2],[4,D/2-1.2,1.6]]);
+    AT.crowd4=atCrowd(R,atSpots(LOW?80:170,()=>[rand(-W/2+1,W/2-1),rand(-D/2+3,D/2-1.2)],avoid),(x,z)=>Math.atan2(-x,-D/2+8-z));
+    AT.hcars=[]; ['#46d6ff','#ff3da8','#ffd890','#9b6bff'].slice(0,LOW?3:4).forEach((col,i)=>{ const c=atHoloCar(col); c.scale.setScalar(1.25); AT.g4.add(c); AT.hcars.push({c,r:7+i*2.2,h:6.2+i*.9,sp:(.28+i*.06)*(i%2?-1:1),ph:i*1.7}); }); }
+  // ---------- 2F: packed floor and the hologram duel in mid-air ----------
+  { const R=TK_R.a5, avoid=[[0,-3,4],[-9,-5,1.6],[9,-5,1.6],[-10,5,1.6],[10,5,1.6],[0,R.r-.8,2.6]];
+    AT.crowd5=atCrowd(R,atSpots(LOW?70:150,()=>{ const a=rand(0,Math.PI*2), d=Math.sqrt(rand(.1,1))*(R.r-1.2); return [Math.cos(a)*d,Math.sin(a)*d]; },avoid),(x,z)=>Math.atan2(-x,-3-z));
+    const mkS=(col)=>{ const sm=new THREE.SpriteMaterial({color:new THREE.Color(col),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}); const sp=new THREE.Sprite(sm); sp.scale.set(5.2,9.3,1); sp.visible=false; AT.g5.add(sp); return sp; };
+    AT.duelA=mkS(0,'#e8f4ff'); AT.duelB=mkS(.5,'#ffd8f0');
+    [[AT.duelA,'duel-a.png'],[AT.duelB,'duel-b.png']].forEach(([sp,f])=>new THREE.TextureLoader().load('assets/tokyo/'+f,t=>{ t.wrapS=THREE.RepeatWrapping; sp.material.map=t; sp.material.fog=false; sp.material.color.set(0xffffff); sp.material.blending=THREE.AdditiveBlending; sp.material.needsUpdate=true; sp.visible=true; }));
+    const burst=new THREE.Sprite(new THREE.SpriteMaterial({map:shTex(128,128,(x)=>{ const g=x.createRadialGradient(64,64,2,64,64,62); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.3,'rgba(255,200,255,.8)'); g.addColorStop(1,'rgba(120,60,255,0)'); x.fillStyle=g; x.fillRect(0,0,128,128); x.strokeStyle='rgba(255,255,255,.9)'; x.lineWidth=3; for(let i=0;i<16;i++){ const a=i/16*Math.PI*2; x.beginPath(); x.moveTo(64+Math.cos(a)*14,64+Math.sin(a)*14); x.lineTo(64+Math.cos(a)*62,64+Math.sin(a)*62); x.stroke(); } }),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}));
+    burst.scale.set(5,5,1); AT.g5.add(burst); AT.burst=burst;
+    const slash=new THREE.Mesh(G.plane,new THREE.MeshBasicMaterial({color:0xff9af0,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})); slash.scale.set(7,.18,1); AT.g5.add(slash); AT.slash=slash; }
+  updaters.push(atFxTick); }
+function atFxTick(t){ const r=MAP==='tokyo'?TK.room:''; if(r!==AT.fxRoom){ AT.fxRoom=r; [[AT.crowd4,'a4'],[AT.crowd5,'a5']].forEach(([C,k])=>{ if(C) C.L.forEach(m=>m.visible=r===k); }); } if(!r) return;
+  if(r==='a4'){ const Z=AT.z4, b=Z&&Z.running?boothBeat(Z,t):t*1.6; atCrowdTick(AT.crowd4,b,t);
+    (AT.hcars||[]).forEach(H=>{ const a=t*H.sp+H.ph; H.c.position.set(Math.cos(a)*H.r,H.h+Math.sin(t*1.3+H.ph)*.5,-3+Math.sin(a)*H.r*.7); H.c.rotation.set(Math.sin(t+H.ph)*.08,-a+(H.sp>0?Math.PI:0),Math.sin(a)*.18*(H.sp>0?1:-1)); }); }
+  if(r==='a5'){ const Z=AT.z5, b=Z&&Z.running?boothBeat(Z,t):t*2.33; atCrowdTick(AT.crowd5,b,t);
+    if(AT.duelA){ const cyc=t%5, dash=cyc<.7?cyc/.7:cyc<1.3?1:cyc<2.2?1-(cyc-1.3)/.9:0, base=t*.35, gap=Math.PI*(1-dash*.93), rr=6.2, y=7.6;
+      const a1=base-gap/2, a2=base+gap/2; AT.duelA.position.set(Math.cos(a1)*rr,y+Math.sin(t*2)*.3,-3+Math.sin(a1)*rr); AT.duelB.position.set(Math.cos(a2)*rr,y+Math.cos(t*2)*.3,-3+Math.sin(a2)*rr);
+      const hit=dash>.92; AT.duelA.material.rotation=hit?Math.sin(t*40)*.12:Math.sin(t*1.5)*.1; AT.duelB.material.rotation=hit?-Math.sin(t*40)*.12:-Math.sin(t*1.5)*.1;
+      const mx=(AT.duelA.position.x+AT.duelB.position.x)/2, mz=(AT.duelA.position.z+AT.duelB.position.z)/2; AT.burst.position.set(mx,y,mz); AT.burst.material.opacity=hit?.6+.4*Math.random():Math.max(0,AT.burst.material.opacity-.06); const sc=hit?4+Math.random()*3:5; AT.burst.scale.set(sc,sc,1);
+      AT.slash.position.set(mx,y,mz); AT.slash.rotation.set(0,-base,Math.sin(t*23)*.9); AT.slash.material.opacity=hit?.8:Math.max(0,AT.slash.material.opacity-.08);
+      const f=.85+.15*Math.sin(t*19); AT.duelA.material.opacity=f; AT.duelB.material.opacity=f;
+      // keep them facing each other from wherever you look: the cyan one faces right, the pink one left, so flip both when the cyan one is on the right
+      const cr=_atV.setFromMatrixColumn(camera.matrixWorld,0), flip=(AT.duelA.position.x-AT.duelB.position.x)*cr.x+(AT.duelA.position.z-AT.duelB.position.z)*cr.z>0;
+      [AT.duelA,AT.duelB].forEach(sp=>{ const m=sp.material.map; if(m&&(m.repeat.x<0)!==flip){ m.repeat.x=flip?-1:1; m.offset.x=flip?1:0; } }); } } }
+const _atV=new THREE.Vector3();
+
 function renderBoothListSH(){ const ul=$('#boothList'); if(ul.hidden) return;
   const row=(s,i)=>`<li><span class='dot' style='background:${s.cp?(CP_V[s.cp]?CP_V[s.cp].col:'#ffffff'):s.ins?INS_F[s.ins].col:s.room==='green'?'#3dff6a':s.room==='lift'?'#b04dff':s.room?'#ffffff':s.cat==='ins'?'#ffb040':'#46d6ff'}'></span><span class='nm'>${s.n}${s.x!==undefined&&SHG.room==='out'?`<small>${Math.round(Math.hypot(s.x-pState.x,s.z-pState.z))}m</small>`:''}</span><button data-shs='${i}'>가기</button></li>`;
   const sec=(cat,title,sub,big)=>{ const L=SH_SPOTS.map((s,i)=>[s,i]).filter(([s])=>s.cat===cat); return `<li class='cat'><button disabled style='${big?'font-size:15px;font-weight:900;letter-spacing:.02em':''}'>${title}<small>${sub||L.length+'곳'}</small></button></li>`+L.map(([s,i])=>row(s,i)).join(''); };
@@ -9738,7 +9794,7 @@ updaters.push(t=>{ if(t-(NS.ck||0)<.5) return; NS.ck=t; const A=nsActive();
 const fontsReady=Promise.race([Promise.all([document.fonts?document.fonts.ready:null,document.fonts?document.fonts.load('130px "Black Han Sans"').catch(()=>{}):null,I18N.ready]),new Promise(r=>setTimeout(r,4000))]);
 fontsReady.then(()=>{
   for(let i=BOOTHS.length-1;i>=0;i--) if(BOOTH_CUT.includes(BOOTHS[i].id)) BOOTHS.splice(i,1);
-  buildWorld(); buildInstallations(); buildMarket(); buildCamp(); spawnNPCs(); buildSpaces(); initBurn(); initArt2(); buildCrowd(); postRave(); postSocial(); buildItaewon(); upgradeShelter(); upgradePaper(); buildClubStairs(); updaters.push(mcTick); buildITStreet(); buildTeller(); buildRing(); buildItaewonExtras(); buildStudio(); buildNami(); buildHut(); buildSphere(); buildSphereExtras(); buildSphereShow(); buildOasis(); buildShanghai(); buildINS(); buildCPark(); buildTokyo(); buildAtom(); buildAtom45(); buildSakeBar(); buildTokyoStreet(); buildHoloSigns(); tkBatchAll(); admRestore(); updaters.push(admTick); updaters.push(musicArbiter); applyTime(); rebuildPlayer(); renderOpts();
+  buildWorld(); buildInstallations(); buildMarket(); buildCamp(); spawnNPCs(); buildSpaces(); initBurn(); initArt2(); buildCrowd(); postRave(); postSocial(); buildItaewon(); upgradeShelter(); upgradePaper(); buildClubStairs(); updaters.push(mcTick); buildITStreet(); buildTeller(); buildRing(); buildItaewonExtras(); buildStudio(); buildNami(); buildHut(); buildSphere(); buildSphereExtras(); buildSphereShow(); buildOasis(); buildShanghai(); buildINS(); buildCPark(); buildTokyo(); buildAtom(); buildAtom45(); buildSakeBar(); buildTokyoStreet(); buildHoloSigns(); buildAtomFx(); tkBatchAll(); admRestore(); updaters.push(admTick); updaters.push(musicArbiter); applyTime(); rebuildPlayer(); renderOpts();
   npBooth=nearest().b; renderTracks();
   { const L=$('#loading'), wait=Math.max(0,1400-performance.now()); setTimeout(()=>{ L.classList.add('out'); setTimeout(()=>{ L.hidden=true; },520); },wait); } $('#creator').hidden=false;
   if(innerWidth<=760 && innerHeight<720){ $('#creator').classList.add('min'); $('#sheetToggle').textContent='펼치기'; $('#sheetToggle').setAttribute('aria-expanded','false'); }
